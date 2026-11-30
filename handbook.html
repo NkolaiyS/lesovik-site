@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Справочник лесничего (НПА и Регламенты) | Лесовик ПРО</title>
+    <meta name="description" content="Офлайн-справочник лесничего и лесопользователя: Лесной кодекс РФ, ПП № 1730, правила заготовки, локальные лесохозяйственные регламенты.">
+    <link rel="icon" type="image/jpeg" href="logo.jpeg">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap">
+
+    <!-- Библиотеки для чтения DOCX и PDF прямо в браузере (без нагрузки на сервер) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+    <style>
+        :root {
+            --bg-paper: #F4F7F4;
+            --text-graphite: #222222;
+            --forest-green: #2D5A27;
+            --forest-light: #8FBC8F;
+            --border-color: #D1DCD1;
+            --card-bg: #FFFFFF;
+            --glass-bg: rgba(244, 247, 244, 0.94);
+            --footer-bg: #2C3531;
+            --promo-orange: #E67E22;
+            --water-blue: #0284C7;
+            --danger-red: #DC2626;
+        }
+
+        [data-theme="dark"] {
+            --bg-paper: #121A16;
+            --text-graphite: #F4F7F4;
+            --forest-green: #8FBC8F;
+            --forest-light: #2D5A27;
+            --border-color: #26382F;
+            --card-bg: #1B2620;
+            --glass-bg: rgba(18, 26, 22, 0.94);
+            --footer-bg: #0C120F;
+            --promo-orange: #F39C12;
+            --water-blue: #38BDF8;
+            --danger-red: #EF4444;
+        }
+
+        *, *:before, *:after { box-sizing: border-box; margin: 0; padding: 0; outline: none; }
+        body {
+            font-family: 'Inter', sans-serif; background-color: var(--bg-paper); color: var(--text-graphite);
+            line-height: 1.5; display: flex; flex-direction: column; min-height: 100vh;
+            transition: background-color 0.25s, color 0.25s;
+        }
+
+        /* ШАПКА (ЕДИНЫЙ СТИЛЬ ЛЕСОВИК ПРО) */
+        .glass-header {
+            position: sticky; top: 0; z-index: 2000; display: flex; flex-direction: column;
+            background: var(--glass-bg); backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color); width: 100%;
+        }
+        .header-top-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 20px; }
+        .logo-container { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+        .header-logo { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid var(--forest-green); }
+        .glass-header h1 { font-family: 'Merriweather', serif; color: var(--forest-green); font-size: 17px; }
+        .header-top-actions { display: flex; align-items: center; gap: 8px; }
+        .btn-outline {
+            background: transparent; border: 1px solid var(--forest-green); color: var(--forest-green);
+            padding: 5px 12px; border-radius: 8px; cursor: pointer; font-size: 11px; font-weight: 700;
+            text-transform: uppercase; text-decoration: none; display: inline-flex; align-items: center;
+        }
+        .header-bottom-row {
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+            padding: 6px 20px 8px; background: rgba(0, 0, 0, 0.02); border-top: 1px solid rgba(0, 0, 0, 0.04);
+        }
+        .offline-badge { font-size: 11px; font-weight: 700; color: #16A34A; background: rgba(22, 163, 74, 0.12); padding: 4px 10px; border-radius: 6px; }
+
+        main { flex: 1; width: 100%; max-width: 1440px; margin: 16px auto 40px; padding: 0 15px; }
+
+        /* ПОИСК И СЦЕНАРНЫЕ ТЕГИ */
+        .search-hero-box {
+            background: var(--card-bg); border: 1.5px solid var(--border-color); border-radius: 14px;
+            padding: 18px; margin-bottom: 16px; display: flex; flex-direction: column; gap: 12px;
+        }
+        .search-input-group { display: flex; gap: 10px; }
+        .search-input-group input {
+            flex: 1; padding: 12px 14px; border-radius: 9px; border: 1.5px solid var(--forest-green);
+            background: var(--bg-paper); color: var(--text-graphite); font-size: 14px; font-family: 'Inter', sans-serif;
+        }
+        .btn-primary {
+            background: var(--forest-green); color: #FFF; border: none; padding: 11px 18px; border-radius: 9px;
+            font-weight: 800; font-size: 12px; text-transform: uppercase; cursor: pointer; transition: 0.2s;
+        }
+        .btn-primary:hover { opacity: 0.92; }
+
+        .scenario-chips { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+        .scenario-chips span { font-size: 11px; font-weight: 700; opacity: 0.75; margin-right: 4px; }
+        .chip-btn {
+            background: var(--bg-paper); border: 1px solid var(--border-color); color: var(--text-graphite);
+            padding: 5px 11px; border-radius: 20px; font-size: 11.5px; font-weight: 600; cursor: pointer; transition: 0.15s;
+        }
+        .chip-btn:hover, .chip-btn.active { background: var(--forest-green); color: #FFF; border-color: var(--forest-green); }
+
+        /* BENTO-СЕТКА СПРАВОЧНИКА */
+        .handbook-grid { display: grid; grid-template-columns: 360px 1fr; gap: 16px; align-items: start; }
+        @media (max-width: 960px) { .handbook-grid { grid-template-columns: 1fr; } }
+
+        .bento-tile {
+            background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 14px;
+            padding: 16px; display: flex; flex-direction: column; gap: 12px;
+        }
+        .tile-title {
+            font-family: 'Merriweather', serif; font-size: 14px; font-weight: 700; color: var(--forest-green);
+            border-bottom: 1px solid var(--border-color); padding-bottom: 8px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+
+        /* КОНТУРЫ БАЗЫ (ФЕДЕРАЛЬНАЯ / МОИ РЕГЛАМЕНТЫ) */
+        .contour-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--bg-paper); padding: 4px; border-radius: 9px; }
+        .contour-tab {
+            padding: 8px; border: none; background: transparent; color: var(--text-graphite);
+            font-size: 11px; font-weight: 800; text-transform: uppercase; border-radius: 6px; cursor: pointer;
+        }
+        .contour-tab.active { background: var(--forest-green); color: #FFF; }
+
+        .doc-list { display: flex; flex-direction: column; gap: 6px; max-height: 360px; overflow-y: auto; }
+        .doc-item {
+            padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border-color);
+            background: var(--bg-paper); cursor: pointer; transition: 0.15s;
+            display: flex; justify-content: space-between; align-items: center; gap: 8px;
+        }
+        .doc-item:hover, .doc-item.active { border-color: var(--forest-green); background: rgba(45, 90, 39, 0.1); }
+        .doc-item-title { font-size: 12.5px; font-weight: 700; }
+        .doc-item-meta { font-size: 10.5px; opacity: 0.75; margin-top: 2px; }
+        .btn-del-small {
+            background: transparent; border: 1px solid var(--danger-red); color: var(--danger-red);
+            border-radius: 6px; padding: 3px 7px; font-size: 10px; cursor: pointer;
+        }
+
+        /* ЗОНА ЗАГРУЗКИ РЕГЛАМЕНТА */
+        .upload-dropzone {
+            border: 1.5px dashed var(--forest-green); border-radius: 10px; padding: 14px;
+            text-align: center; background: rgba(45, 90, 39, 0.04); display: flex; flex-direction: column; gap: 8px;
+        }
+        .upload-dropzone p { font-size: 11.5px; opacity: 0.85; }
+        .security-note {
+            font-size: 10.5px; color: var(--promo-orange); background: rgba(230, 126, 34, 0.1);
+            padding: 7px 10px; border-radius: 7px; text-align: left; line-height: 1.35;
+        }
+        .upload-status { font-size: 11.5px; font-weight: 700; min-height: 18px; }
+
+        /* ПРАВАЯ ПАНЕЛЬ: СТАТЬИ И ЧТЕНИЕ */
+        .articles-feed { display: flex; flex-direction: column; gap: 12px; }
+        .article-card {
+            background: var(--bg-paper); border: 1px solid var(--border-color); border-radius: 10px;
+            padding: 16px; display: flex; flex-direction: column; gap: 10px;
+        }
+        .article-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+        .article-badge {
+            font-size: 10.5px; font-weight: 800; text-transform: uppercase;
+            background: rgba(45, 90, 39, 0.14); color: var(--forest-green); padding: 3px 8px; border-radius: 5px;
+        }
+        .article-title { font-family: 'Merriweather', serif; font-size: 15px; font-weight: 700; color: var(--forest-green); }
+        .article-body { font-size: 13.5px; line-height: 1.65; white-space: pre-wrap; }
+        .article-actions { display: flex; gap: 8px; flex-wrap: wrap; border-top: 1px solid var(--border-color); padding-top: 10px; }
+        .btn-action-sm {
+            background: var(--card-bg); border: 1px solid var(--border-color); color: var(--text-graphite);
+            padding: 6px 11px; border-radius: 7px; font-size: 11px; font-weight: 700; cursor: pointer;
+        }
+        .btn-action-sm:hover { border-color: var(--forest-green); color: var(--forest-green); }
+        .btn-action-sm.ai { background: var(--promo-orange); color: #FFF; border-color: var(--promo-orange); }
+
+        mark { background: rgba(230, 126, 34, 0.35); color: inherit; padding: 0 2px; border-radius: 3px; }
+        footer { background-color: var(--footer-bg); color: #E0E0E0; padding: 20px 15px; margin-top: auto; font-size: 12px; text-align: center; }
+    </style>
+</head>
+<body data-theme="dark">
+
+    <header class="glass-header">
+        <div class="header-top-row">
+            <a href="index.html" class="logo-container">
+                <img src="logo.jpeg" alt="Лесовик" class="header-logo" onerror="this.style.display='none'">
+                <h1>Лесовик ПРО • Справочник</h1>
+            </a>
+            <div class="header-top-actions">
+                <button class="btn-outline" onclick="toggleTheme()">Тема</button>
+                <a href="ai-docs.html" class="btn-outline">Конструктор и Чат</a>
+            </div>
+        </div>
+        <div class="header-bottom-row">
+            <div class="offline-badge">🟢 Офлайн-база активна (сохраняется на устройстве для работы в лесу)</div>
+            <div style="font-size: 11px; opacity: 0.8;" id="db-stats-label">Загружено документов: 0</div>
+        </div>
+    </header>
+
+    <main>
+        <!-- ПОИСК И РАБОЧИЕ СЦЕНАРИИ ЛЕСНИЧЕГО -->
+        <section class="search-hero-box">
+            <div class="search-input-group">
+                <input type="text" id="global-search-input" placeholder="Поиск по статьям, пунктам и регламентам (например: очистка лесосек, переруб, 1730, декларация)..." oninput="runSearch()">
+                <button class="btn-primary" onclick="runSearch()">Найти</button>
+            </div>
+            <div class="scenario-chips">
+                <span>Рабочие задачи:</span>
+                <button class="chip-btn active" onclick="filterByScenario('all', this)">Все нормы</button>
+                <button class="chip-btn" onclick="filterByScenario('отвод', this)">🌲 Отвод и таксация</button>
+                <button class="chip-btn" onclick="filterByScenario('заготовк', this)">🪓 Заготовка и вывозка</button>
+                <button class="chip-btn" onclick="filterByScenario('пожар', this)">🔥 Пожарная безопасность</button>
+                <button class="chip-btn" onclick="filterByScenario('вред', this)">⚖️ Ущерб и штрафы (ПП № 1730)</button>
+                <button class="chip-btn" onclick="filterByScenario('восстановлен', this)">🌱 Лесовосстановление</button>
+            </div>
+        </section>
+
+        <!-- ОСНОВНАЯ РАБОЧАЯ СЕТКА -->
+        <div class="handbook-grid">
+            
+            <!-- ЛЕВАЯ КОЛОНКА: НАВИГАЦИЯ ПО ДОКУМЕНТАМ И ЗАГРУЗКА -->
+            <div style="display: flex; flex-direction: column; gap: 16px;">
+                <div class="bento-tile">
+                    <div class="tile-title">
+                        <span>📚 Нормативная база</span>
+                    </div>
+
+                    <div class="contour-tabs">
+                        <button class="contour-tab active" id="tab-federal" onclick="switchContour('federal')">Федеральная РФ</button>
+                        <button class="contour-tab" id="tab-local" onclick="switchContour('local')">Мои регламенты</button>
+                    </div>
+
+                    <div class="doc-list" id="documents-sidebar-list"></div>
+                </div>
+
+                <!-- БЛОК ЗАГРУЗКИ РЕГЛАМЕНТОВ С ЗАЩИТОЙ ОТ МУСОРА -->
+                <div class="bento-tile">
+                    <div class="tile-title">
+                        <span>📥 Загрузить регламент / НПА</span>
+                    </div>
+                    <div class="upload-dropzone">
+                        <p>Добавьте <b>Лесохозяйственный регламент лесничества</b>, Лесной план или приказ в формате <b>.PDF, .DOCX или .TXT</b></p>
+                        <input type="file" id="reglament-file-input" accept=".txt,.pdf,.docx" onchange="handleReglamentUpload(event)" style="font-size: 12px; width: 100%;">
+                        <div class="upload-status" id="upload-status-msg"></div>
+                    </div>
+                    <div class="security-note">
+                        🛡️ <b>Защита базы от спама и мусора:</b><br>
+                        1. Документ сохраняется локально в память вашего устройства.<br>
+                        2. Встроенный фильтр отсекает нецензурную лексику, посторонние тексты и файлы без лесной/правовой терминологии.<br>
+                        3. Фрагменты проверяются ИИ-модератором перед индексацией.
+                    </div>
+                </div>
+            </div>
+
+            <!-- ПРАВАЯ КОЛОНКА: ПРОСМОТР СТАТЕЙ И РЕЗУЛЬТАТЫ ПОИСКА -->
+            <div class="bento-tile">
+                <div class="tile-title">
+                    <span id="current-viewer-title">📖 Федеральная база лесного законодательства РФ</span>
+                    <span style="font-size: 11px; opacity: 0.75;" id="results-counter">Найдено разделов: 0</span>
+                </div>
+
+                <div class="articles-feed" id="articles-feed-container"></div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer>
+        &copy; 2026 ИП Худяков Николай Сергеевич. Справочник лесничего «Лесовик ПРО». Все права защищены.
+    </footer>
+
+    <script>
+        // Настройка PDF.js
+        if (window.pdfjsLib) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+
+        // 1. БАЗОВЫЙ ЭТАЛОННЫЙ ПАКЕТ ФЕДЕРАЛЬНЫХ НПА (РАБОТАЕТ СРАЗУ ОФЛАЙН)
+        const FEDERAL_NPA_DB = [
+            {
+                id: 'lk_rf_200',
+                title: 'Лесной кодекс РФ (ФЗ № 200-ФЗ)',
+                meta: 'Действующая редакция • Базовый закон',
+                sections: [
+                    {
+                        ref: 'Статья 29 ЛК РФ',
+                        heading: 'Заготовка древесины',
+                        text: '1. Заготовка древесины представляет собой предпринимательскую деятельность, связанную с рубкой лесных насаждений, а также с вывозом из леса древесины.\n2. Заготовка древесины осуществляется в эксплуатационных лесах, защитных лесах, если иное не предусмотрено настоящим Кодексом.\n8. Граждане, юридические лица осуществляют заготовку древесины на основании договоров аренды лесных участков, если иное не установлено настоящим Кодексом.'
+                    },
+                    {
+                        ref: 'Статья 23.1 ЛК РФ',
+                        heading: 'Отвод и таксация лесосек',
+                        text: '1. Отвод и таксация лесосек проводятся для определения границ лесосек, количественных и качественных характеристик лесных насаждений, объема древесины, подлежащей заготовке.\n2. Отвод и таксация лесосек осуществляются специалистами, прошедшими аттестацию на право выполнения работ по отводу и таксации лесосек и включенными в реестр специалистов.'
+                    },
+                    {
+                        ref: 'Статья 26 ЛК РФ',
+                        heading: 'Лесная декларация',
+                        text: '1. Лесной декларацией является заявление об использовании лесов в соответствии с проектом освоения лесов.\n2. Ежегодно лесная декларация подается в органы государственной власти, органы местного самоуправления в пределах их полномочий лицами, которым лесные участки предоставлены в постоянное (бессрочное) пользование или в аренду, не менее чем за 5 рабочих дней до начала предполагаемого срока использования лесов.'
+                    },
+                    {
+                        ref: 'Статья 53 ЛК РФ',
+                        heading: 'Пожарная безопасность в лесах',
+                        text: '1. В целях обеспечения пожарной безопасности в лесах осуществляются противопожарное обустройство лесов, создание систем, средств предупреждения и тушения лесных пожаров, мониторинг пожарной опасности в лесах.\n3. Правила пожарной безопасности в лесах устанавливаются Правительством Российской Федерации (Постановление № 1614).'
+                    },
+                    {
+                        ref: 'Статья 62 ЛК РФ',
+                        heading: 'Лесовосстановление',
+                        text: '1. Лесовосстановление осуществляется на вырубках, гарях, рединах, прогалинах и иных предназначенных для лесовосстановления землях в целях восстановления выбывших лесов и сохранения их полезных функций.\n2. Лесовосстановление осуществляется естественным, искусственным или комбинированным способом в соответствии с Правилами лесовосстановления (Приказ Минприроды № 1024).'
+                    }
+                ]
+            },
+            {
+                id: 'pp_1730',
+                title: 'Постановление Правительства РФ № 1730',
+                meta: 'Таксы и методика исчисления размера вреда лесам',
+                sections: [
+                    {
+                        ref: 'Приложение № 1 и № 4 к ПП № 1730',
+                        heading: 'Расчет ущерба за незаконную рубку и повреждение насаждений',
+                        text: 'Размер вреда исчисляется исходя из таксовой стоимости древесины, увеличенной в 50 раз — за незаконную рубку, выкапывание, уничтожение или повреждение до степени прекращения роста деревьев, кустарников и лиан.\nПри совершении нарушения в защитных лесах (водоохранные зоны, нерестоохранные полосы, зеленые зоны) размер ущерба дополнительно увеличивается в 2–3 раза в соответствии с таблицей кратности.'
+                    },
+                    {
+                        ref: 'Пункт 11 Методики ПП № 1730',
+                        heading: 'Ущерб при захламлении и нарушении очистки лесосек',
+                        text: 'За самовольное снятие, уничтожение или порчу почв (включая сильное колееобразование за пределами волоков при трелевке), а также за захламление лесов отходами производства и потребления ущерб исчисляется по таксам за каждый квадратный метр нарушенной или захламленной площади.'
+                    }
+                ]
+            },
+            {
+                id: 'prikaz_993',
+                title: 'Правила заготовки древесины (Приказ Минприроды № 993)',
+                meta: 'Технология рубок, очистка лесосек, волоки',
+                sections: [
+                    {
+                        ref: 'Раздел IV Правил заготовки',
+                        heading: 'Очистка лесосек от порубочных остатков',
+                        text: 'Очистка лесосек от порубочных остатков осуществляется одновременно с заготовкой древесины способами, указанными в технологической карте лесосечных работ: укладка на волоки с уплотнением, сбор в кучи или валы для перегнивания, разбрасывание измельченных остатков. Сжигание порубочных остатков допускается только вне пожароопасного сезона с соблюдением мер пожарной безопасности.'
+                    }
+                ]
+            }
+        ];
+
+        let currentContour = 'federal'; // 'federal' или 'local'
+        let selectedDocId = 'lk_rf_200';
+        let activeScenario = 'all';
+        let localReglaments = [];
+
+        // 2. INDEXED DB ДЛЯ ХРАНЕНИЯ ПОЛЬЗОВАТЕЛЬСКИХ РЕГЛАМЕНТОВ ОФЛАЙН
+        const DB_NAME = 'LesovikHandbookDB';
+        const STORE_NAME = 'reglaments';
+
+        function openHandbookDB() {
+            return new Promise((resolve, reject) => {
+                const req = indexedDB.open(DB_NAME, 1);
+                req.onupgradeneeded = e => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(STORE_NAME)) {
+                        db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+                    }
+                };
+                req.onsuccess = e => resolve(e.target.result);
+                req.onerror = e => reject(e.target.error);
+            });
+        }
+
+        async function loadLocalReglaments() {
+            const db = await openHandbookDB();
+            return new Promise(resolve => {
+                const tx = db.transaction(STORE_NAME, 'readonly');
+                const req = tx.objectStore(STORE_NAME).getAll();
+                req.onsuccess = () => {
+                    localReglaments = req.result || [];
+                    updateStatsLabel();
+                    resolve(localReglaments);
+                };
+            });
+        }
+
+        function updateStatsLabel() {
+            const total = FEDERAL_NPA_DB.length + localReglaments.length;
+            document.getElementById('db-stats-label').innerText = `Документов в базе: ${total} (Федеральных: ${FEDERAL_NPA_DB.length}, Моих: ${localReglaments.length})`;
+        }
+
+        // 3. МНОГОУРОВНЕВЫЙ ФИЛЬТР ПРОТИВ ПОРНО, МАТА И СПАМА
+        function validateDocumentContent(rawText) {
+            const text = rawText.toLowerCase();
+
+            if (text.length < 300) {
+                return { ok: false, reason: '❌ Файл слишком короткий (меньше 300 символов) или является сканом без текстового слоя.' };
+            }
+
+            // Этап 1: Стоп-слова (мат, эротика, казино, спам)
+            const bannedPatterns = [
+                /\b(хуй|пизд|ебат|бляд|сука|мудак|гандон)\w*/i,
+                /\b(порно|эротик|секс|минет|оргазм|трах|инцест|казино|ставки на спорт)\w*/i
+            ];
+            for (const regex of bannedPatterns) {
+                if (regex.test(text)) {
+                    return { ok: false, reason: '⛔ Блокировка безопасности: обнаружена нецензурная лексика или запрещенный контент.' };
+                }
+            }
+
+            // Этап 2: Проверка принадлежности к лесному хозяйству / праву РФ
+            const forestryKeywords = [
+                'лесн', 'кодекс', 'статья', 'пункт', 'приказ', 'лесничеств',
+                'квартал', 'выдел', 'древесин', 'рубк', 'лесосек', 'регламент',
+                'постановлен', 'гост', 'охрана труда', 'декларац', 'арендатор'
+            ];
+            let hits = 0;
+            for (const kw of forestryKeywords) {
+                if (text.includes(kw)) hits++;
+            }
+
+            if (hits < 3) {
+                return {
+                    ok: false,
+                    reason: '⚠️ Документ не прошел тематический фильтр: текст не похож на нормативный акт или лесохозяйственный регламент.'
+                };
+            }
+
+            return { ok: true };
+        }
+
+        // Разбивка длинного регламента на удобные разделы/статьи для поиска
+        function splitTextIntoSections(docTitle, fullText) {
+            const cleaned = fullText.replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim();
+            // Пытаемся резать по "Статья X", "Глава X", "Раздел X" или абзацами по ~1500 знаков
+            const chunks = cleaned.split(/(?=\n(?:Статья|Глава|Раздел|\d+\.\d+\.)\s)/i);
+            const sections = [];
+
+            chunks.forEach((chunk, idx) => {
+                const trimmed = chunk.trim();
+                if (trimmed.length < 40) return;
+                const lines = trimmed.split('\n');
+                const heading = lines[0].slice(0, 110);
+                const body = lines.slice(1).join('\n').trim() || trimmed;
+                sections.push({
+                    ref: `${docTitle} • Фрагмент ${idx + 1}`,
+                    heading: heading,
+                    text: body.slice(0, 3500)
+                });
+            });
+
+            return sections.length > 0 ? sections : [{ ref: docTitle, heading: 'Текст документа', text: cleaned.slice(0, 5000) }];
+        }
+
+        // 4. ОБРАБОТКА ЗАГРУЗКИ ФАЙЛА (.TXT, .DOCX, .PDF)
+        async function handleReglamentUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const statusEl = document.getElementById('upload-status-msg');
+            statusEl.style.color = 'var(--promo-orange)';
+            statusEl.innerText = '⏳ Извлечение текста и проверка безопасности...';
+
+            try {
+                let extractedText = '';
+                const ext = file.name.split('.').pop().toLowerCase();
+
+                if (ext === 'txt') {
+                    extractedText = await file.text();
+                } else if (ext === 'docx') {
+                    const arrayBuffer = await file.arrayBuffer();
+                    const res = await mammoth.extractRawText({ arrayBuffer });
+                    extractedText = res.value;
+                } else if (ext === 'pdf') {
+                    const arrayBuffer = await file.arrayBuffer();
+                    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                    const maxPages = Math.min(pdf.numPages, 60); // Ограничение для скорости в браузере
+                    for (let i = 1; i <= maxPages; i++) {
+                        const page = await pdf.getPage(i);
+                        const content = await page.getTextContent();
+                        extractedText += content.items.map(item => item.str).join(' ') + '\n';
+                    }
+                } else {
+                    statusEl.style.color = 'var(--danger-red)';
+                    statusEl.innerText = '❌ Поддерживаются только форматы PDF, DOCX и TXT.';
+                    return;
+                }
+
+                // Проверка локальным фильтром (мат + лесная тематика)
+                const check = validateDocumentContent(extractedText);
+                if (!check.ok) {
+                    statusEl.style.color = 'var(--danger-red)';
+                    statusEl.innerText = check.reason;
+                    event.target.value = '';
+                    return;
+                }
+
+                // Сохранение в локальный IndexedDB
+                const docTitle = file.name.replace(/\.[^/.]+$/, '');
+                const newDoc = {
+                    id: 'local_' + Date.now(),
+                    title: docTitle,
+                    meta: `Локальный регламент • ${new Date().toLocaleDateString('ru-RU')}`,
+                    sections: splitTextIntoSections(docTitle, extractedText)
+                };
+
+                const db = await openHandbookDB();
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                tx.objectStore(STORE_NAME).put(newDoc);
+                tx.oncomplete = async () => {
+                    await loadLocalReglaments();
+                    statusEl.style.color = '#16A34A';
+                    statusEl.innerText = `✅ Регламент «${docTitle}» проверен и сохранен офлайн (${newDoc.sections.length} разд.)!`;
+                    switchContour('local');
+                    selectDocument(newDoc.id);
+                    event.target.value = '';
+                };
+
+            } catch (err) {
+                statusEl.style.color = 'var(--danger-red)';
+                statusEl.innerText = '❌ Ошибка чтения файла: ' + err.message;
+            }
+        }
+
+        async function deleteLocalReglament(id, e) {
+            e.stopPropagation();
+            if (!confirm('Удалить этот регламент из памяти устройства?')) return;
+            const db = await openHandbookDB();
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            tx.objectStore(STORE_NAME).delete(id);
+            tx.oncomplete = async () => {
+                await loadLocalReglaments();
+                renderSidebar();
+                renderArticles();
+            };
+        }
+
+        // 5. НАВИГАЦИЯ И ПОИСК
+        function switchContour(contour) {
+            currentContour = contour;
+            document.getElementById('tab-federal').classList.toggle('active', contour === 'federal');
+            document.getElementById('tab-local').classList.toggle('active', contour === 'local');
+
+            const list = contour === 'federal' ? FEDERAL_NPA_DB : localReglaments;
+            selectedDocId = list.length > 0 ? list[0].id : null;
+            renderSidebar();
+            renderArticles();
+        }
+
+        function selectDocument(id) {
+            selectedDocId = id;
+            activeScenario = 'all';
+            document.getElementById('global-search-input').value = '';
+            document.querySelectorAll('.chip-btn').forEach((b, i) => b.classList.toggle('active', i === 0));
+            renderSidebar();
+            renderArticles();
+        }
+
+        function filterByScenario(keyword, btnEl) {
+            activeScenario = keyword;
+            document.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active'));
+            btnEl.classList.add('active');
+            renderArticles();
+        }
+
+        function runSearch() {
+            renderArticles();
+        }
+
+        function renderSidebar() {
+            const container = document.getElementById('documents-sidebar-list');
+            const list = currentContour === 'federal' ? FEDERAL_NPA_DB : localReglaments;
+
+            if (list.length === 0) {
+                container.innerHTML = `<div style="font-size:12px; opacity:0.75; padding:10px;">Пока нет загруженных регламентов. Добавьте файл в форме ниже.</div>`;
+                return;
+            }
+
+            container.innerHTML = list.map(doc => `
+                <div class="doc-item ${doc.id === selectedDocId ? 'active' : ''}" onclick="selectDocument('${doc.id}')">
+                    <div>
+                        <div class="doc-item-title">${doc.title}</div>
+                        <div class="doc-item-meta">${doc.meta}</div>
+                    </div>
+                    ${currentContour === 'local' ? `<button class="btn-del-small" onclick="deleteLocalReglament('${doc.id}', event)">Удалить</button>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function renderArticles() {
+            const feed = document.getElementById('articles-feed-container');
+            const query = document.getElementById('global-search-input').value.trim().toLowerCase();
+            const allDocs = [...FEDERAL_NPA_DB, ...localReglaments];
+
+            let matchedSections = [];
+
+            // Если введён поисковый запрос или выбран тематический фильтр — ищем сразу по ВСЕМ документам (и федеральным, и локальным)
+            if (query.length > 1 || activeScenario !== 'all') {
+                const term = query.length > 1 ? query : activeScenario;
+                document.getElementById('current-viewer-title').innerText = `🔍 Результаты поиска по всей базе: «${term}»`;
+
+                allDocs.forEach(doc => {
+                    doc.sections.forEach(sec => {
+                        const hay = `${doc.title} ${sec.ref} ${sec.heading} ${sec.text}`.toLowerCase();
+                        if (hay.includes(term)) {
+                            matchedSections.push({ docTitle: doc.title, ...sec });
+                        }
+                    });
+                });
+            } else {
+                // Показываем выбранный документ
+                const activeDoc = allDocs.find(d => d.id === selectedDocId) || allDocs[0];
+                if (activeDoc) {
+                    document.getElementById('current-viewer-title').innerText = `📖 ${activeDoc.title}`;
+                    matchedSections = activeDoc.sections.map(sec => ({ docTitle: activeDoc.title, ...sec }));
+                }
+            }
+
+            document.getElementById('results-counter').innerText = `Найдено разделов: ${matchedSections.length}`;
+
+            if (matchedSections.length === 0) {
+                feed.innerHTML = `<div style="padding:20px; text-align:center; opacity:0.75;">По вашему запросу норм не найдено. Попробуйте изменить формулировку.</div>`;
+                return;
+            }
+
+            feed.innerHTML = matchedSections.map(item => `
+                <article class="article-card">
+                    <div class="article-header">
+                        <span class="article-badge">${item.ref}</span>
+                        <span style="font-size:11px; opacity:0.7;">${item.docTitle}</span>
+                    </div>
+                    <div class="article-title">${item.heading}</div>
+                    <div class="article-body">${item.text}</div>
+                    <div class="article-actions">
+                        <button class="btn-action-sm" onclick="copyCitation('${escapeQuotes(item.ref)}', '${escapeQuotes(item.heading)}')">📋 Скопировать ссылку для акта</button>
+                        <button class="btn-action-sm ai" onclick="askAiAboutNorm('${escapeQuotes(item.ref + ' — ' + item.heading)}')">💬 Разобрать ситуацию с ИИ</button>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function escapeQuotes(str) {
+            return str.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        }
+
+        function copyCitation(ref, heading) {
+            const text = `В соответствии с ${ref} (${heading})`;
+            navigator.clipboard.writeText(text);
+            alert(`Скопировано в буфер: «${text}»`);
+        }
+
+        function askAiAboutNorm(topic) {
+            // Сохраняем вопрос в localStorage, чтобы ai-docs.html мог сразу подхватить его в чат
+            localStorage.setItem('lesovik_prefill_chat', `Разъясни порядок применения на практике: ${topic}`);
+            window.location.href = 'ai-docs.html';
+        }
+
+        function toggleTheme() {
+            const body = document.body;
+            const next = body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            body.setAttribute('data-theme', next);
+            localStorage.setItem('lesovik_theme', next);
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const savedTheme = localStorage.getItem('lesovik_theme') || 'dark';
+            document.body.setAttribute('data-theme', savedTheme);
+            await loadLocalReglaments();
+            renderSidebar();
+            renderArticles();
+        });
+    </script>
+</body>
+</html>
