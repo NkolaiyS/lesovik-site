@@ -168,6 +168,7 @@ ym(109130409, 'init', {clickmap: true, trackLinks: true, accurateTrackBounce: tr
     .arch-item .t { flex: 1; min-width: 0; }
     .arch-item .t b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .arch-item .t span { font-size: .8em; color: var(--muted); }
+    #prn-img2 { width: 100%; max-height: 62vh; object-fit: contain; border: 1px solid var(--border); background: #fff; margin: 8px 0; }
     #prn-img { width: 100%; max-height: 62vh; object-fit: contain; border: 1px solid var(--border); background: #fff; display: block; margin: 8px 0; }
     #loupe { position: fixed; z-index: 100001; width: 132px; height: 132px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px #1D2A20, 0 6px 18px rgba(0,0,0,.4); display: none; pointer-events: none; overflow: hidden; background: #E9EDE8; }
     #loupe.on { display: block; } #loupe canvas { width: 100%; height: 100%; display: block; }
@@ -187,6 +188,8 @@ ym(109130409, 'init', {clickmap: true, trackLinks: true, accurateTrackBounce: tr
         body > *:not(#print-sheet) { display: none !important; }
         #print-sheet { display: block !important; }
         #print-sheet img { display: block; width: 210mm; height: 297mm; }
+        #print-sheet img + img { page-break-before: always; break-before: page; }
+        #ps-img2:not([src]) { display: none !important; }
     }
 
     /* ===== однострочная шапка, левая панель инструментов, подключение ядра ===== */
@@ -236,6 +239,7 @@ ym(109130409, 'init', {clickmap: true, trackLinks: true, accurateTrackBounce: tr
             <button class="btn" id="b-arch">📚 Архив</button>
             <button class="btn" id="b-tosave">💾 В архив</button>
             <button class="btn" id="b-print">🖨 Печать</button>
+            <button class="btn" id="b-share" title="Отправить ссылку на Абрис другу">🤝 Поделиться</button>
             <button class="btn" id="b-help">❓ Помощь</button>
             <button class="btn" id="b-pro" title="Расширенные настройки">⚙ Профи</button>
         </div>
@@ -348,6 +352,7 @@ ym(109130409, 'init', {clickmap: true, trackLinks: true, accurateTrackBounce: tr
             <div class="box" style="padding:8px 10px;margin:0 0 8px">
                 <label class="f" style="margin:0"><span>🧭 Склонение магнитной стрелки (с планшета), ° ′</span><input type="text" id="f-decl" inputmode="text" placeholder="например 17°24′ (без — оставьте пустым)"></label>
                 <div class="note" id="decl-note" style="margin-top:4px"></div>
+                <div class="row" style="margin-top:6px"><button class="btn" id="b-decl-auto" title="Расчёт по модели магнитного поля Земли">📡 Определить по координатам и дате</button></div>
             </div>
 
             <div class="row" style="margin-bottom:6px">
@@ -522,11 +527,19 @@ ym(109130409, 'init', {clickmap: true, trackLinks: true, accurateTrackBounce: tr
             <div class="box">
                 <h4>Выгрузить контур (для АВЕРС, ФГИС, навигатора)</h4>
                 <div class="row"><button class="btn" id="ex-gpx">GPX</button><button class="btn" id="ex-gj">GeoJSON</button></div>
-                <div class="note" style="margin-top:6px">Нужны координаты точек. GeoJSON подготовлен в структуре АВЕРС:МДО.</div>
+                <div class="row" style="margin-top:6px"><button class="btn" id="ex-kml">KML</button><button class="btn" id="ex-dxf">DXF (в метрах)</button></div>
+                <div class="note" style="margin-top:6px">Нужны координаты точек. GeoJSON подготовлен в структуре АВЕРС:МДО. KML открывается в навигаторах (Guru Maps, AlpineQuest, Locus), DXF — в программах для камеральной обработки.</div>
                 <div class="po" style="margin-top:8px">
                     <label class="chk"><input type="checkbox" id="ex-t0"> добавить столб Т.0 путевой точкой (GPX)</label>
                     <div class="row"><button class="btn" id="ex-png">Картинка экрана</button></div>
                 </div>
+            </div>
+            <div class="box">
+                <h4>Планшет в навигатор (KMZ)</h4>
+                <div class="row"><button class="btn" id="ex-kmz">🗺 Скачать KMZ со сканом</button></div>
+                <label class="chk" style="margin-top:6px"><input type="checkbox" id="ex-kmz-c" checked> добавить контур делянки</label>
+                <label class="chk"><input type="checkbox" id="ex-kmz-lb"> совместимый режим (если скан не виден в навигаторе)</label>
+                <div class="note" style="margin-top:6px">Привязанный скан планшета ложится на карту. В лесу видна ваша точка GPS прямо на планшете. Нужны координаты: привязка скана или координаты столба.</div>
             </div>
             <div class="box">
                 <h4>Вид</h4>
@@ -624,7 +637,7 @@ ym(109130409, 'init', {clickmap: true, trackLinks: true, accurateTrackBounce: tr
         <button class="btn" id="prn-shc">⊕ по центру</button><b id="prn-shv" style="font-size:.8em"></b>
     </div>
     <div class="note" id="prn-note" style="margin-top:4px"></div>
-    <img id="prn-img" alt="Предпросмотр листа">
+    <img id="prn-img" alt="Предпросмотр листа"><img id="prn-img2" alt="Предпросмотр листа 2" style="display:none">
     <div class="row"><button class="btn primary" id="prn-go">🖨 Печать</button><button class="btn" id="prn-pdf">⬇ PDF</button><button class="btn" id="prn-png">⬇ Картинка</button><button class="btn" id="prn-share">Поделиться</button><button class="btn" id="prn-close">Закрыть</button></div>
     <div class="note" style="margin-top:6px">Если окно печати не открывается (на телефоне), скачайте PDF и распечатайте из него. Чтобы масштаб сохранился, печатайте «в натуральную величину» (100 %), без «по размеру страницы».</div>
 </div></div>
@@ -633,7 +646,7 @@ ym(109130409, 'init', {clickmap: true, trackLinks: true, accurateTrackBounce: tr
 <div id="lens"></div>
 <div id="loupe"><canvas id="loupe-c" width="264" height="264"></canvas></div>
 <div id="toast"></div>
-<div id="print-sheet"><img id="ps-img" alt="Лист А4"></div>
+<div id="print-sheet"><img id="ps-img" alt="Лист А4"><img id="ps-img2" alt="Лист А4, 2"></div>
 
 <script src="lesovik-core.js"></script>
 <script>
@@ -684,6 +697,7 @@ ym(109130409, 'init', {clickmap: true, trackLinks: true, accurateTrackBounce: tr
             '<div style="' + c + ';border:2px solid #2D5A27"><div><b>Рабочая неделя</b><div style="font-size:.8em;opacity:.7">5 дней + 2 в подарок · 7 ₽ в день</div></div><button class="btn primary" data-p="week">49 ₽ · Купить</button></div>' +
             '<div style="' + c + '"><div><b>30 дней</b><div style="font-size:.8em;opacity:.7">6,6 ₽ в день</div></div><button class="btn" data-p="month">199 ₽ · Купить</button></div>' +
             '<p id="pg-msg" style="min-height:1.2em;font-size:.88em;margin:6px 0"></p>' +
+            '<p style="margin:0 0 10px;font-size:.88em"><b>Оплата действует на одном устройстве</b> — на том, с которого вы платите. Нужен доступ ещё и на компьютере — оплатите там отдельно (от 10 ₽).</p>' +
             '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button class="btn" id="pg-chk">Я оплатил — проверить</button><a class="btn" href="bg-abris.html" style="text-decoration:none;color:inherit">← Обычный Абрис ПРО</a></div>' +
             '<p style="font-size:.8em;opacity:.7;margin:0">Оплата через Т-Банк. Доступ привязан к этому устройству и после проверки работает без интернета до конца срока. Владельцам БГ-ХНС ПРО — бесплатно. ID устройства: ' + dev() + '</p>');
         ov.querySelectorAll('[data-p]').forEach(function (b) { b.onclick = function () { pay(b.dataset.p, b); }; });
@@ -2076,7 +2090,7 @@ function renderInfo() {
     var extra = '<div style="font-size:.88em;color:var(--muted);margin-top:3px">Периметр: ' + f1(R.perim) + ' м · вершин: ' + R.poly.length + '</div>';
     el.className = 'info ' + st.cls;
     var mid = R.kind === 'coords' ? '<div class="st" style="color:var(--muted)">Замкнуто на Т.' + R.c + ' (площадь по точкам Т.' + R.c + '–Т.' + (R.m - 1) + ')</div>' : (R.gap !== null ? '<div class="st">' + esc(gapText(R)) + '<br>' + esc(st.txt) + '</div>' : '<div class="st" style="color:var(--muted)">Замкнуто автоматически — невязка не проверена</div>');
-    el.innerHTML = '<div class="big">' + (R.area / 10000).toFixed(4) + ' га</div>' + mid + extra;
+    el.innerHTML = '<div class="big">' + (R.area / 10000).toFixed(4) + ' га</div>' + mid + extra + gapHint(R);
     return R;
 }
 var saveT = 0;
@@ -2992,6 +3006,182 @@ $('ex-gj').onclick = function () {
     });
     download('Poligons.json', new Blob([JSON.stringify({ type: 'FeatureCollection', features: feats }, null, '\t')], { type: 'application/json' }));
 };
+/* ---------- склонение по координатам (IGRF-14, степень 8) ---------- */
+var IGRF_DATA = 'g1,0,-29350.0,12.6;g1,1,-1410.3,10.0;h1,1,4545.5,-21.5;g2,0,-2556.2,-11.2;g2,1,2950.9,-5.3;h2,1,-3133.6,-27.3;g2,2,1648.7,-8.3;h2,2,-814.2,-11.1;g3,0,1360.9,-1.5;g3,1,-2404.2,-4.4;h3,1,-56.9,3.8;g3,2,1243.8,0.4;h3,2,237.6,-0.2;g3,3,453.4,-15.6;h3,3,-549.6,-3.9;g4,0,894.7,-1.7;g4,1,799.6,-2.3;h4,1,278.6,-1.3;g4,2,55.8,-5.8;h4,2,-134.0,4.1;g4,3,-281.1,5.4;h4,3,212.0,1.6;g4,4,12.0,-6.8;h4,4,-375.4,-4.1;g5,0,-232.9,0.6;g5,1,369.0,1.3;h5,1,45.3,-0.5;g5,2,187.2,0.0;h5,2,220.0,2.1;g5,3,-138.7,0.7;h5,3,-122.9,0.5;g5,4,-141.9,2.3;h5,4,42.9,1.7;g5,5,20.9,1.0;h5,5,106.2,1.9;g6,0,64.3,-0.2;g6,1,63.8,-0.3;h6,1,-18.4,0.3;g6,2,76.7,0.8;h6,2,16.8,-1.6;g6,3,-115.7,1.2;h6,3,48.9,-0.4;g6,4,-40.9,-0.8;h6,4,-59.8,0.8;g6,5,14.9,0.4;h6,5,10.9,0.7;g6,6,-60.8,0.9;h6,6,72.8,0.9;g7,0,79.6,-0.1;g7,1,-76.9,-0.1;h7,1,-48.9,0.6;g7,2,-8.8,-0.1;h7,2,-14.4,0.5;g7,3,59.3,0.5;h7,3,-1.0,-0.7;g7,4,15.8,-0.1;h7,4,23.5,0.0;g7,5,2.5,-0.8;h7,5,-7.4,-0.9;g7,6,-11.2,-0.8;h7,6,-25.1,0.5;g7,7,14.3,0.9;h7,7,-2.2,-0.3;g8,0,23.1,-0.1;g8,1,10.9,0.2;h8,1,7.2,-0.3;g8,2,-17.5,0.0;h8,2,-12.6,0.4;g8,3,2.0,0.4;h8,3,11.5,-0.3;g8,4,-21.8,-0.1;h8,4,-9.7,0.4;g8,5,16.9,0.3;h8,5,12.7,-0.5;g8,6,14.9,0.1;h8,6,0.7,-0.6;g8,7,-16.8,0.0;h8,7,-5.2,0.3;g8,8,1.0,0.3;h8,8,3.9,0.2';
+var IGRF_C = null;
+function igrfInit() {
+    if (IGRF_C) return IGRF_C; var N = 8, g = [], h = [], n, m;
+    for (n = 0; n <= N; n++) { g.push(new Array(N + 1).fill(0)); h.push(new Array(N + 1).fill(0)); }
+    IGRF_DATA.split(';').forEach(function (s) { var p = s.split(','), t = p[0].charAt(0), nn = +p[0].slice(1), mm = +p[1], a = +p[2], sv = +p[3]; (t === 'g' ? g : h)[nn][mm] = [a, sv]; });
+    for (n = 0; n <= N; n++) for (m = 0; m <= N; m++) { if (!g[n][m]) g[n][m] = [0, 0]; if (!h[n][m]) h[n][m] = [0, 0]; }
+    return (IGRF_C = { g: g, h: h, N: N });
+}
+/* магнитное склонение, ° (восточное +): модель IGRF-14, степень 8, эпоха 2025.0 + вековой ход. Точность порядка 0,5° */
+function magDecl(latDeg, lngDeg, date) {
+    var C = igrfInit(), N = C.N, d = date || new Date(), yr = d.getFullYear() + (d.getMonth() + d.getDate() / 31) / 12, dt = yr - 2025;
+    var a = 6378.137, f = 1 / 298.257223563, e2 = f * (2 - f), A = 6371.2, rad = Math.PI / 180;
+    var lat = latDeg * rad, lon = lngDeg * rad, sl = Math.sin(lat), cl = Math.cos(lat), Nn = a / Math.sqrt(1 - e2 * sl * sl);
+    var p = Nn * cl, z = Nn * (1 - e2) * sl, r = Math.sqrt(p * p + z * z), latc = Math.asin(z / r), psi = lat - latc;
+    var ct = Math.sin(latc), st = Math.cos(latc);          // cos θ, sin θ (θ — полярное расстояние)
+    // присоединённые функции Лежандра (Шмидт) и производные по θ
+    var P = [], dP = [], n, m;
+    for (n = 0; n <= N; n++) { P.push(new Array(N + 1).fill(0)); dP.push(new Array(N + 1).fill(0)); }
+    P[0][0] = 1; dP[0][0] = 0;
+    for (n = 1; n <= N; n++) for (m = 0; m <= n; m++) {
+        if (n === m) { var q0 = n === 1 ? 1 : Math.sqrt(1 - 1 / (2 * n)); P[n][m] = q0 * st * P[n - 1][m - 1]; dP[n][m] = q0 * (st * dP[n - 1][m - 1] + ct * P[n - 1][m - 1]); }
+        else {
+            var k1 = Math.sqrt(n * n - m * m), k2 = n >= 2 ? Math.sqrt((n - 1) * (n - 1) - m * m) : 0;
+            P[n][m] = ((2 * n - 1) * ct * P[n - 1][m] - (n >= 2 ? k2 * P[n - 2][m] : 0)) / k1;
+            dP[n][m] = ((2 * n - 1) * (ct * dP[n - 1][m] - st * P[n - 1][m]) - (n >= 2 ? k2 * dP[n - 2][m] : 0)) / k1;
+        }
+    }
+    var Br = 0, Bt = 0, Bp = 0, ar;
+    for (n = 1; n <= N; n++) {
+        ar = Math.pow(A / r, n + 2);
+        for (m = 0; m <= n; m++) {
+            var S = 1, gg = C.g[n][m][0] + C.g[n][m][1] * dt, hh = C.h[n][m][0] + C.h[n][m][1] * dt;
+            var cm = Math.cos(m * lon), sm = Math.sin(m * lon), q = gg * cm + hh * sm;
+            Br += ar * (n + 1) * q * S * P[n][m];
+            Bt -= ar * q * S * dP[n][m];
+            Bp += ar * m * (gg * sm - hh * cm) * S * P[n][m] / (st === 0 ? 1e-9 : st);
+        }
+    }
+    var X = -Bt * Math.cos(psi) - Br * Math.sin(psi), Y = Bp;
+    return Math.atan2(Y, X) / rad;
+}
+
+$('b-decl-auto').onclick = function () {
+    var o = originLL() || (llPoints() || [])[0];
+    if (!o) { toast('Нужны координаты места: введите координаты точек или столба (⚙ Профи), либо привяжите скан'); return; }
+    var now = new Date(), d = Math.round(magDecl(o.lat, o.lng, now) * 10) / 10, cur = dcl(), dd = now.toLocaleDateString('ru-RU');
+    var msg = 'По модели магнитного поля Земли (IGRF-14) на ' + dd + ' в этом месте склонение ≈ ' + declStr(d).replace('+', '+ ') + ' (восточное +).\n' +
+        (cur ? 'Сейчас в Абрисе стоит ' + declStr(cur) + ' (разница ' + (Math.round((d - cur) * 10) / 10).toString().replace('.', ',') + '°).\n' : '') +
+        'Точность модели около 0,5–1°, местные аномалии она не знает. Если вас проверяют по планшету, оставляйте значение планшета.\n\nПрименить ' + declStr(d) + ' к этому абрису?';
+    if (!confirm(msg)) return;
+    S.decl = d; $('f-decl').value = declStr(d); declNote(); renderTable(); renderCoords(); afterChange(); goal('decl_auto');
+};
+
+/* ---------- подсказка по невязке: какая линия вероятнее всего ошибочна ---------- */
+function gapHint(R) {
+    if (!R || S.kind === 'coords' || R.gap === null || R.gap === undefined || R.gap < 1 || !R.gapV || S.mode !== 'return') return '';
+    if (gapStatus(R).cls === 'ok') return '';
+    var P = R.pts, G = R.gap, gv = R.gapV, az = [], ln = [], j;
+    for (j = R.c; j < R.n; j++) {
+        var l = S.lines[j]; if (!l || l.g || !(l.d > 2)) continue;
+        var dx = P[j + 1].x - P[j].x, dy = P[j + 1].y - P[j].y, L = Math.hypot(dx, dy); if (L < 1e-6) continue;
+        var ux = dx / L, uy = dy / L, px = uy, py = -ux;
+        var along = gv.x * ux + gv.y * uy, perp = gv.x * px + gv.y * py;
+        var dA = perp / L * 180 / Math.PI;
+        if (Math.abs(along) / G < 0.3 && Math.abs(dA) < 20) az.push({ j: j, v: dA, r: Math.abs(along) / G });
+        if (Math.abs(perp) / G < 0.3 && Math.abs(along) < 0.3 * L) ln.push({ j: j, v: along, r: Math.abs(perp) / G });
+    }
+    az.sort(function (a, b) { return Math.abs(a.v) - Math.abs(b.v); }); ln.sort(function (a, b) { return Math.abs(a.v) - Math.abs(b.v); });
+    function nm(j) { return 'Т.' + j + '–Т.' + (j + 1); }
+    function sg(v, u, k) { return (v > 0 ? '+' : '−') + Math.abs(v).toFixed(k).replace('.', ',') + u; }
+    var parts = [];
+    az.slice(0, 2).forEach(function (a) { parts.push('азимут линии ' + nm(a.j) + ' на ' + sg(a.v, '°', 1)); });
+    ln.slice(0, 1).forEach(function (a) { parts.push('длина линии ' + nm(a.j) + ' на ' + sg(a.v, ' м', 1)); });
+    if (!parts.length) return '<div class="hint-gap" style="font-size:.84em;margin-top:6px;opacity:.85">Невязка ' + f1(G).replace('.', ',') + ' м не сводится к ошибке одной линии. Проверьте, нет ли пропущенной линии или сбоя в нескольких азимутах.</div>';
+    return '<div class="hint-gap" style="font-size:.84em;margin-top:6px;padding:6px 8px;border-left:3px solid #E67E22;background:var(--bento,#eef2ee);text-align:left">💡 Подсказка (предположение): невязка ' + f1(G).replace('.', ',') + ' м исчезла бы, если поправить ' + parts.join(' или ') + '. Перепроверьте эти линии в первую очередь.</div>';
+}
+
+/* ---------- экспорт: KML, DXF, KMZ с подложкой ---------- */
+var CRC_T = null;
+function crc32(u8) {
+    if (!CRC_T) { CRC_T = []; for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; CRC_T[n] = c >>> 0; } }
+    var crc = 0xFFFFFFFF; for (var i = 0; i < u8.length; i++) crc = CRC_T[(crc ^ u8[i]) & 255] ^ (crc >>> 8); return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+function zipStore(files) {   // files: [{name (ASCII), data: Uint8Array}] → Blob (zip без сжатия)
+    var parts = [], cen = [], off = 0, i;
+    function u16(v) { return [v & 255, (v >> 8) & 255]; } function u32(v) { return [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255]; }
+    var dt = 0x5821, dd = 0x5A21;   // фиксированная дата
+    files.forEach(function (f) {
+        var nm = []; for (i = 0; i < f.name.length; i++) nm.push(f.name.charCodeAt(i) & 127);
+        var crc = crc32(f.data), sz = f.data.length;
+        var lh = [].concat(u32(0x04034b50), u16(20), u16(0), u16(0), u16(dt), u16(dd), u32(crc), u32(sz), u32(sz), u16(nm.length), u16(0), nm);
+        parts.push(new Uint8Array(lh), f.data);
+        cen.push([].concat(u32(0x02014b50), u16(20), u16(20), u16(0), u16(0), u16(dt), u16(dd), u32(crc), u32(sz), u32(sz), u16(nm.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(off), nm));
+        off += lh.length + sz;
+    });
+    var cl = 0; cen.forEach(function (c) { parts.push(new Uint8Array(c)); cl += c.length; });
+    parts.push(new Uint8Array([].concat(u32(0x06054b50), u16(0), u16(0), u16(files.length), u16(files.length), u32(cl), u32(off), u16(0))));
+    return new Blob(parts, { type: 'application/vnd.google-earth.kmz' });
+}
+function kmlBody() {   // Placemark'и контуров, линий и знаков
+    var L = exportLayers(), s = '', MW = (S.marks || []).map(function (m, i) { return { m: m, l: markLL(m), i: i }; }).filter(function (o) { return o.l; });
+    function co(p) { return p.lng.toFixed(7) + ',' + p.lat.toFixed(7) + ',0'; }
+    L.forEach(function (o) {
+        if (o.closed) {
+            var ring = o.pts.concat([o.pts[0]]).map(co).join(' ');
+            s += '<Placemark><name>' + esc(o.name) + '</name><description>Площадь ' + (o.area / 10000).toFixed(4) + ' га</description><styleUrl>#c</styleUrl><Polygon><tessellate>1</tessellate><outerBoundaryIs><LinearRing><coordinates>' + ring + '</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>\n';
+        } else {
+            o.parts.forEach(function (pp) { s += '<Placemark><name>' + esc(o.name) + '</name><styleUrl>#c</styleUrl><LineString><tessellate>1</tessellate><coordinates>' + pp.map(co).join(' ') + '</coordinates></LineString></Placemark>\n'; });
+        }
+    });
+    MW.forEach(function (o) { s += '<Placemark><name>' + esc(markLab(o.i)) + '</name><description>' + esc(mkName(o.m.k)) + '</description><Point><coordinates>' + co(o.l) + '</coordinates></Point></Placemark>\n'; });
+    if ($('ex-t0') && $('ex-t0').checked && hasP0() && S.objs.length < 2) s += '<Placemark><name>Т.0 (столб)</name><Point><coordinates>' + co(S.p0) + '</coordinates></Point></Placemark>\n';
+    return { xml: s, n: L.length + MW.length };
+}
+var KML_HEAD = '<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2"><Document>\n<Style id="c"><LineStyle><color>ff3a6b2f</color><width>3</width></LineStyle><PolyStyle><color>403a6b2f</color></PolyStyle></Style>\n';
+$('ex-kml').onclick = function () {
+    if (schemeGuard()) return;
+    var k = kmlBody(); if (!k.n) { toast('Нет данных с координатами'); return; }
+    download((S.name || 'абрис') + '.kml', new Blob([KML_HEAD + '<name>' + esc(S.name || 'Абрис') + '</name>\n' + k.xml + '</Document></kml>\n'], { type: 'application/vnd.google-earth.kml+xml' })); goal('export_kml');
+};
+$('ex-dxf').onclick = function () {
+    if (schemeGuard()) return;
+    var L = exportLayers(); if (!L.length) { toast('Нет объектов с координатами'); return; }
+    var p00 = L[0].pts[0] || L[0].parts[0][0], k = mpd(p00.lat), out = [];
+    function xy(p) { return { x: ((p.lng - p00.lng) * k.lng).toFixed(3), y: ((p.lat - p00.lat) * k.lat).toFixed(3) }; }
+    function put() { for (var i = 0; i < arguments.length; i++) out.push(String(arguments[i])); }
+    function poly(layer, pts, closed) { put(0, 'POLYLINE', 8, layer, 66, 1, 70, closed ? 1 : 0); pts.forEach(function (p) { var q = xy(p); put(0, 'VERTEX', 8, layer, 10, q.x, 20, q.y, 30, 0); }); put(0, 'SEQEND', 8, layer); }
+    put(0, 'SECTION', 2, 'ENTITIES');
+    L.forEach(function (o) {
+        if (o.closed) { poly('KONTUR', o.pts, true); o.pts.forEach(function (p, i) { var q = xy(p); put(0, 'TEXT', 8, 'NOMERA', 10, q.x, 20, q.y, 30, 0, 40, 2, 1, i); }); }
+        else o.parts.forEach(function (pp) { poly('LINIYA', pp, false); });
+    });
+    (S.marks || []).forEach(function (m) { var l = markLL(m); if (l) { var q = xy(l); put(0, 'POINT', 8, 'ZNAKI', 10, q.x, 20, q.y, 30, 0); } });
+    put(0, 'ENDSEC', 0, 'EOF');
+    download((S.name || 'абрис') + '.dxf', new Blob([out.join('\r\n') + '\r\n'], { type: 'application/dxf' })); goal('export_dxf');
+    toast('DXF в метрах: X — на восток, Y — на север, начало — первая точка контура', 5200);
+};
+$('ex-kmz').onclick = function () {
+    if (schemeGuard()) return;
+    if (!scanImg || !S.scan || !S.scan.on || !S.scan.w) { toast('Сначала загрузите скан и привяжите его (масштаб и положение)'); return; }
+    var W0 = S.scan.w, H0 = S.scan.h, q = [[0, H0], [W0, H0], [W0, 0], [0, 0]].map(function (uv) { var w = pix2w(uv[0], uv[1]); return llOfWorld(w); });
+    if (q.some(function (x) { return !x || !isFinite(x.lat) || !isFinite(x.lng); })) { toast('Скану не хватает координат. Привяжите его по координатам или введите координаты столба (⚙ Профи)'); return; }
+    var scale = Math.min(1, 4096 / Math.max(scanImg.width || W0, scanImg.height || H0)), cw = Math.max(1, Math.round((scanImg.width || W0) * scale)), ch = Math.max(1, Math.round((scanImg.height || H0) * scale));
+    var c = document.createElement('canvas'); c.width = cw; c.height = ch; var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, cw, ch); x.drawImage(scanImg, 0, 0, cw, ch);
+    c.toBlob(function (b) {
+        if (!b) { toast('Не удалось подготовить картинку скана'); return; }
+        var fr = new FileReader(); fr.onload = function () {
+            var img = new Uint8Array(fr.result), geo;
+            if ($('ex-kmz-lb').checked) {   // совместимый режим: LatLonBox с поворотом
+                var c0 = { lat: (q[0].lat + q[2].lat) / 2, lng: (q[0].lng + q[2].lng) / 2 }, k = mpd(c0.lat);
+                var te = (q[2].lng - q[3].lng) * k.lng, tn = (q[2].lat - q[3].lat) * k.lat, le = (q[3].lng - q[0].lng) * k.lng, ln = (q[3].lat - q[0].lat) * k.lat;
+                var wM = Math.hypot(te, tn), hM = Math.hypot(le, ln), rot = Math.atan2(tn, te) * 180 / Math.PI;
+                geo = '<LatLonBox><north>' + (c0.lat + hM / 2 / k.lat).toFixed(8) + '</north><south>' + (c0.lat - hM / 2 / k.lat).toFixed(8) + '</south><east>' + (c0.lng + wM / 2 / k.lng).toFixed(8) + '</east><west>' + (c0.lng - wM / 2 / k.lng).toFixed(8) + '</west><rotation>' + rot.toFixed(4) + '</rotation></LatLonBox>';
+            } else geo = '<gx:LatLonQuad><coordinates>' + q.map(function (p) { return p.lng.toFixed(8) + ',' + p.lat.toFixed(8) + ',0'; }).join(' ') + '</coordinates></gx:LatLonQuad>';
+            var cont = $('ex-kmz-c').checked ? kmlBody().xml : '';
+            var kml = KML_HEAD + '<name>' + esc(S.name || 'Планшет') + '</name>\n<GroundOverlay><name>Планшет</name><color>ddffffff</color><Icon><href>files/scan.jpg</href></Icon>' + geo + '</GroundOverlay>\n' + cont + '</Document></kml>\n';
+            var kb = new TextEncoder().encode(kml);
+            download((S.name || 'планшет') + '.kmz', zipStore([{ name: 'doc.kml', data: kb }, { name: 'files/scan.jpg', data: img }])); goal('export_kmz');
+            toast('KMZ готов. Откройте его в навигаторе (Locus, OruxMaps, Guru Maps, Google Earth). Если скан не виден — отметьте «совместимый режим» и выгрузите ещё раз', 7000);
+        };
+        fr.readAsArrayBuffer(b);
+    }, 'image/jpeg', 0.88);
+};
+
+
+/* ---------- поделиться с другом ---------- */
+$('b-share').onclick = function () {
+    var url = 'https://lesovik-pro.ru/bg-abris.html?utm_source=share', text = 'Абрис ПРО — бесплатный абрис делянки: площадь, невязка, лист А4 по скану планшета и координатам, всё в телефоне. Попробуй:';
+    goal('share_abris');
+    if (navigator.share) { navigator.share({ title: 'Абрис ПРО — Лесовик PRO', text: text, url: url }).catch(function () { }); return; }
+    var all = text + ' ' + url;
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(all).then(function () { toast('Ссылка скопирована. Отправьте её другу в мессенджер', 4200); }, function () { prompt('Скопируйте и отправьте другу:', all); });
+    else prompt('Скопируйте и отправьте другу:', all);
+};
 $('ex-png').onclick = function () { paint(); cv.toBlob(function (b) { if (b) download((S.name || 'абрис') + '.png', b); }, 'image/png'); };
 
 /* ---------- печать: лист А4 (чертёж слева, ходы справа, координаты снизу) ---------- */
@@ -3173,6 +3363,8 @@ function renderSheet(opts) {
     if (scheme) bh = 273 - by - 2;
     else if (has) { var mm = one ? oneRows.length : ll.length, gg = mm <= 14 ? 1 : (mm <= 28 ? 2 : 3), cH = 9 + (Math.ceil(mm / gg) + 1) * 4.6; bh = Math.max(110, Math.min(273 - by - 2, 273 - by - cH - 2)); }
     else bh = Math.max(110, Math.min(200, 273 - by - 2));
+    var overS = !!(segs.length && !one && !scheme && ((bh - 6) / (segsG.length + 1 + (compact ? 1 : 0)) < 3.0));   // таблица ходов не помещается справа от чертежа
+    if (overS) bw = 186;
     var N = opts.scale > 0 ? opts.scale : autoScale(R, bw, bh), bb = ptsBounds(R);
     var fits = (bb.x1 - bb.x0) * 1000 / N <= bw * 0.96 && (bb.y1 - bb.y0) * 1000 / N <= bh * 0.96;
     left.forEach(function (r, i) { T(r[0], 12, rowsY + i * 4.6, 3.3, true); T(String(r[1] || ''), 12 + 31, rowsY + i * 4.6, 3.3, false, 'left', 58); });
@@ -3209,7 +3401,7 @@ function renderSheet(opts) {
     }
     // ходы — справа от чертежа
     var tx = 144, tw = 54, n = segs.length, nS = segsG.length;
-    if (n && !one) {
+    if (n && !one && !overS) {
         var extra = compact ? 1 : 0, rh = Math.min(5.4, (bh - 6) / (nS + 1 + extra)), fs = Math.min(3.2, rh * 0.64), cols = az ? [0, 19, 37, 54] : [0, 27, 54], ty = by, i, nc = cols.length - 1, nr = nS + 1 + extra;
         q.fillStyle = '#EEE'; q.fillRect(tx * PX, ty * PX, tw * PX, rh * PX);
         (az ? ['Ход', 'Азимут', 'Длина, м'] : ['Ход', 'Длина, м']).forEach(function (h, k) { T(h, tx + (cols[k] + cols[k + 1]) / 2, ty + rh * 0.7, fs, true, 'center'); });
@@ -3273,6 +3465,7 @@ function renderSheet(opts) {
         }
     }
     ln(8, 276, 202, 276, 0.3);
+    if (overS) T('Таблица ходов — на листе 2', 198, by - 0.9, 2.8, false, 'right');
     T('Съёмку и чертёж составил: ' + (S.stamp.author || ''), 12, 283, 3.4, false, 'left', 96);
     var dm = opts.dateMode || 'today', dtx = null;
     if (dm === 'today') dtx = new Date().toLocaleDateString('ru-RU');
@@ -3280,7 +3473,42 @@ function renderSheet(opts) {
     else if (dm === 'blank') dtx = '«__» ________ 20__ г.';
     if (dtx) T('Дата: ' + dtx, 112, 283, 3.4, false, 'left', 37);
     T('Подпись: ______________', 152, 283, 3.4, false);
-    return { canvas: c, N: N, fits: fits };
+
+    var c2 = null;
+    if (overS) {   // лист 2: таблица ходов крупно (при большом числе точек на листе 1 она нечитаема)
+        c2 = document.createElement('canvas'); c2.width = 210 * PX; c2.height = 297 * PX; var q2 = c2.getContext('2d'); q2.fillStyle = '#fff'; q2.fillRect(0, 0, c2.width, c2.height);
+        var q1 = q; q = q2; _lq = q2;
+        if (opts.frame) rc(8, 8, 194, 281, 0.6);
+        T('Приложение к абрису: ходы', 105, 17, 5, true, 'center');
+        T(((S.name || '') + (R.poly ? '   ·   площадь ' + areaGa(R) + ' га' : '')).trim(), 105, 23.5, 3.4, false, 'center', 180);
+        var ty3 = 29, av3 = 272 - ty3, m3 = segsG.length, g3, rw3;
+        for (g3 = 1; g3 <= 4; g3++) { rw3 = Math.ceil(m3 / g3); if (av3 / (rw3 + 1) >= 4.4) break; }
+        if (g3 > 4) g3 = 4; rw3 = Math.ceil(m3 / g3);
+        var rh3 = Math.min(5.2, av3 / (rw3 + 1)), fs3 = Math.min(3.3, rh3 * 0.66), gw3 = 186 / g3, kk3, rr3, sum3 = 0;
+        for (kk3 = 0; kk3 < g3; kk3++) {
+            var gx3 = 12 + kk3 * gw3, wt3 = gw3 - 2, cnt3 = Math.min(rw3, m3 - kk3 * rw3); if (cnt3 <= 0) break;
+            var cx3 = az ? [0, wt3 * 0.34, wt3 * 0.68, wt3] : [0, wt3 * 0.5, wt3], nc3 = cx3.length - 1;
+            q.fillStyle = '#EEE'; q.fillRect(gx3 * PX, ty3 * PX, wt3 * PX, rh3 * PX);
+            (az ? ['Ход', 'Азимут', 'Длина, м'] : ['Ход', 'Длина, м']).forEach(function (h, k) { T(h, gx3 + (cx3[k] + cx3[k + 1]) / 2, ty3 + rh3 * 0.7, fs3, true, 'center'); });
+            for (rr3 = 0; rr3 < cnt3; rr3++) {
+                var sg3 = segsG[kk3 * rw3 + rr3], yy3 = ty3 + rh3 * (rr3 + 1);
+                if (sg3.head) { q.fillStyle = '#EEE'; q.fillRect(gx3 * PX, yy3 * PX, wt3 * PX, rh3 * PX); T(sg3.text, gx3 + 1.5, yy3 + rh3 * 0.7, fs3, true, 'left', wt3 - 3); continue; }
+                T(sg3.la + '–' + sg3.lb + (sg3.tie ? '*' : ''), gx3 + (cx3[0] + cx3[1]) / 2, yy3 + rh3 * 0.7, fs3, false, 'center', cx3[1] - 1);
+                if (az) T(f1(sg3.az) + '°', gx3 + (cx3[1] + cx3[2]) / 2, yy3 + rh3 * 0.7, fs3, false, 'center', cx3[1] - 1);
+                T(f2(sg3.d), gx3 + (cx3[nc3 - 1] + cx3[nc3]) / 2, yy3 + rh3 * 0.7, fs3, false, 'center', cx3[1] - 1);
+            }
+            for (rr3 = 0; rr3 <= cnt3 + 1; rr3++) ln(gx3, ty3 + rh3 * rr3, gx3 + wt3, ty3 + rh3 * rr3, 0.15);
+            for (rr3 = 0; rr3 <= cnt3; rr3++) { var hd4 = rr3 > 0 && segsG[kk3 * rw3 + rr3 - 1].head; (hd4 ? [0, wt3] : cx3).forEach(function (x) { ln(gx3 + x, ty3 + rh3 * rr3, gx3 + x, ty3 + rh3 * (rr3 + 1), 0.15); }); }
+        }
+        segs.forEach(function (z) { if (!z.tie) sum3 += z.d; });
+        var ny3 = ty3 + rh3 * (rw3 + 1) + 4;
+        T('Периметр / длина хода: ' + f2(sum3) + ' м', 12, ny3, 3.2, false); ny3 += 4.4;
+        if (segs.some(function (s) { return s.tie; })) { T('* — привязка от столба', 12, ny3, 2.8, false); ny3 += 4; }
+        if (az && dcl()) T('Азимуты магнитные, склонение ' + declStr(dcl()) + (dcl() > 0 ? ' (В)' : ' (З)'), 12, ny3, 2.8, false);
+        ln(8, 276, 202, 276, 0.3); T('Лист 2 из 2', 198, 283, 3.4, false, 'right');
+        q = q1; _lq = q1;
+    }
+    return { canvas: c, canvas2: c2, N: N, fits: fits };
 }
 var lastSheet = null, printMode = 'full';
 var shDx = 0, shDy = 0;
@@ -3289,7 +3517,7 @@ function refreshPreview() {
     printMode = $('prn-mode').value; $('prn-sarea-w').style.display = printMode === 'scheme' ? '' : 'none'; $('prn-az-w').style.display = (printMode === 'full' || printMode === 'one') ? '' : 'none';
     var sc = parseInt($('prn-scale').value, 10) || 0, r = renderSheet({ scale: sc, scan: $('prn-scan').checked && !!(scanImg && S.scan.on), mode: printMode, az: $('prn-az').checked, sarea: $('prn-sarea').checked, frame: $('prn-frame').checked, dateMode: S.dateMode, dateVal: S.dateVal, legend: !!(S.legend && S.legend.on), dx: shDx, dy: shDy });
     $('prn-shv').textContent = (shDx || shDy) ? ('сдвиг ' + shDx + '; ' + shDy + ' мм') : 'по центру';
-    lastSheet = r; $('prn-img').src = r.canvas.toDataURL('image/png');
+    lastSheet = r; $('prn-img').src = r.canvas.toDataURL('image/png'); var i2 = $('prn-img2'); if (r.canvas2) { i2.src = r.canvas2.toDataURL('image/png'); i2.style.display = 'block'; } else { i2.removeAttribute('src'); i2.style.display = 'none'; }
     $('prn-note').textContent = 'Чертёж в масштабе 1:' + r.N.toLocaleString('ru-RU') + (sc ? '' : ' (подобран автоматически)') + (r.fits ? '' : '. Не помещается на лист — выберите более мелкий масштаб.');
 }
 function openPrint() {
@@ -3317,29 +3545,33 @@ document.querySelectorAll('[data-sh]').forEach(function (b) {
 });
 $('prn-shc').onclick = function () { shDx = 0; shDy = 0; refreshPreview(); };
 $('prn-close').onclick = function () { $('m-prn').classList.remove('on'); };
-$('prn-go').onclick = function () { if (!lastSheet) return; $('ps-img').src = lastSheet.canvas.toDataURL('image/png'); setTimeout(function () { window.print(); }, 250); };
-$('prn-png').onclick = function () { if (lastSheet) lastSheet.canvas.toBlob(function (b) { if (b) download((S.name || 'абрис') + '.png', b); }, 'image/png'); };
-function makePdf(canvas) {
-    var bin = atob(canvas.toDataURL('image/jpeg', 0.92).split(',')[1]), n = bin.length, img = new Uint8Array(n), i;
-    for (i = 0; i < n; i++) img[i] = bin.charCodeAt(i);
-    var parts = [], offs = [], len = 0;
+$('prn-go').onclick = function () { if (!lastSheet) return; $('ps-img').src = lastSheet.canvas.toDataURL('image/png'); if (lastSheet.canvas2) $('ps-img2').src = lastSheet.canvas2.toDataURL('image/png'); else $('ps-img2').removeAttribute('src'); setTimeout(function () { window.print(); }, 250); };
+$('prn-png').onclick = function () { if (!lastSheet) return; lastSheet.canvas.toBlob(function (b) { if (b) download((S.name || 'абрис') + '.png', b); }, 'image/png'); if (lastSheet.canvas2) lastSheet.canvas2.toBlob(function (b) { if (b) setTimeout(function () { download((S.name || 'абрис') + ' (лист 2).png', b); }, 400); }, 'image/png'); };
+function makePdf(canvases) {
+    var cvs = Array.isArray(canvases) ? canvases.filter(Boolean) : [canvases], np = cvs.length;
+    var parts = [], offs = [], len = 0, i;
     function push(u8) { parts.push(u8); len += u8.length; }
     function pushS(s) { var a = new Uint8Array(s.length); for (var k = 0; k < s.length; k++) a[k] = s.charCodeAt(k) & 255; push(a); }
     pushS('%PDF-1.4\n');
     offs[1] = len; pushS('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
-    offs[2] = len; pushS('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
-    offs[3] = len; pushS('3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 5 0 R >> >> /Contents 4 0 R >>\nendobj\n');
-    var cs = 'q 595.28 0 0 841.89 0 0 cm /Im0 Do Q';
-    offs[4] = len; pushS('4 0 obj\n<< /Length ' + cs.length + ' >>\nstream\n' + cs + '\nendstream\nendobj\n');
-    offs[5] = len; pushS('5 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + canvas.width + ' /Height ' + canvas.height + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + n + ' >>\nstream\n'); push(img); pushS('\nendstream\nendobj\n');
-    var xr = len, x = 'xref\n0 6\n0000000000 65535 f \n';
-    for (i = 1; i <= 5; i++) x += ('0000000000' + offs[i]).slice(-10) + ' 00000 n \n';
-    pushS(x + 'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xr + '\n%%EOF');
+    var kids = []; for (i = 0; i < np; i++) kids.push((3 + 3 * i) + ' 0 R');
+    offs[2] = len; pushS('2 0 obj\n<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + np + ' >>\nendobj\n');
+    cvs.forEach(function (canvas, pi) {
+        var bin = atob(canvas.toDataURL('image/jpeg', 0.92).split(',')[1]), n = bin.length, img = new Uint8Array(n), k, o = 3 + 3 * pi;
+        for (k = 0; k < n; k++) img[k] = bin.charCodeAt(k);
+        offs[o] = len; pushS(o + ' 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 ' + (o + 2) + ' 0 R >> >> /Contents ' + (o + 1) + ' 0 R >>\nendobj\n');
+        var cs = 'q 595.28 0 0 841.89 0 0 cm /Im0 Do Q';
+        offs[o + 1] = len; pushS((o + 1) + ' 0 obj\n<< /Length ' + cs.length + ' >>\nstream\n' + cs + '\nendstream\nendobj\n');
+        offs[o + 2] = len; pushS((o + 2) + ' 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + canvas.width + ' /Height ' + canvas.height + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + n + ' >>\nstream\n'); push(img); pushS('\nendstream\nendobj\n');
+    });
+    var total = 3 + 3 * np, xr = len, x = 'xref\n0 ' + total + '\n0000000000 65535 f \n';
+    for (i = 1; i < total; i++) x += ('0000000000' + offs[i]).slice(-10) + ' 00000 n \n';
+    pushS(x + 'trailer\n<< /Size ' + total + ' /Root 1 0 R >>\nstartxref\n' + xr + '\n%%EOF');
     return new Blob(parts, { type: 'application/pdf' });
 }
-$('prn-pdf').onclick = function () { if (!lastSheet) return; goal('abris_pdf'); download((S.name || 'абрис') + '.pdf', makePdf(lastSheet.canvas)); toast('PDF сохранён. Откройте его и печатайте.'); };
+$('prn-pdf').onclick = function () { if (!lastSheet) return; goal('abris_pdf'); download((S.name || 'абрис') + '.pdf', makePdf([lastSheet.canvas, lastSheet.canvas2])); toast('PDF сохранён. Откройте его и печатайте.'); };
 $('prn-share').onclick = function () {
-    if (!lastSheet) return; var f = new File([makePdf(lastSheet.canvas)], (S.name || 'абрис') + '.pdf', { type: 'application/pdf' });
+    if (!lastSheet) return; var f = new File([makePdf([lastSheet.canvas, lastSheet.canvas2])], (S.name || 'абрис') + '.pdf', { type: 'application/pdf' });
     if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], title: 'Абрис делянки' }).catch(noop); else toast('Поделиться файлом нельзя — скачайте PDF.');
 };
 $('b-print').onclick = openPrint; $('b-print2').onclick = openPrint;
@@ -3429,7 +3661,7 @@ window.__abris = {
     llPoints: llPoints, azToRumb: azToRumb, rumbToAz: rumbToAz, scanScale: scanScale, scanRotSigned: scanRotSigned, newState: newState, fromRows: fromRows,
     w2s: w2s, s2w: s2w, pix2w: pix2w, w2pix: w2pix, ui: ui, get V() { return V; }, setMethod: setMethod, archSave: archSave, archOpen: archOpen, archNew: archNew,
     renderSheet: renderSheet, makePdf: makePdf, runExample: runExample, afterChange: afterChange, renderCoords: renderCoords, renderTable: renderTable, syncFields: syncFields,
-    objOrg: objOrg, startPick: startPick, pickAt: pickAt, setTool: setTool, hitPoint: hitPoint, get scanImg() { return scanImg; }
+    objOrg: objOrg, magDecl: magDecl, gapHint: gapHint, exportLayers: exportLayers, zipStore: zipStore, startPick: startPick, pickAt: pickAt, setTool: setTool, hitPoint: hitPoint, get scanImg() { return scanImg; }
 };
 init();
 })();
