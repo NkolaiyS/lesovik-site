@@ -918,6 +918,7 @@
                 <button class="btn-canvas-ctrl" onclick="zoomCanvas(1.25)">+</button>
                 <button class="btn-canvas-ctrl" onclick="zoomCanvas(0.8)">−</button>
                 <button class="btn-canvas-ctrl" onclick="recenterCanvasOnUser()">🎯</button>
+                <button class="btn-canvas-ctrl" id="bgpos-b2" onclick="BgPos.toggle()" title="Откуда брать стрелку «я здесь»">📍</button>
             </div>
             <canvas id="fs-polygon-canvas"></canvas>
         </div>
@@ -1386,11 +1387,13 @@
                         <button class="btn-canvas-ctrl" onclick="zoomCanvas(1.25)" title="Увеличить чертеж">+</button>
                         <button class="btn-canvas-ctrl" onclick="zoomCanvas(0.8)" title="Уменьшить чертеж">−</button>
                         <button class="btn-canvas-ctrl" onclick="recenterCanvasOnUser()" title="Я здесь (Сброс сдвига и центрирование)">🎯</button>
+                        <button class="btn-canvas-ctrl" id="bgpos-b1" onclick="BgPos.toggle()" title="Откуда брать стрелку «я здесь»: по ходу или по GPS">📍</button>
                     </div>
 
                     <canvas id="polygon-canvas" width="400" height="400"></canvas>
                     <div id="area-display" class="area-badge">Площадь: 0.0000 га</div>
                     <div id="bgw-info"></div>
+                    <div style="margin:8px 0 0"><button class="btn-action btn-reset-zero" style="padding:8px 12px;font-size:12.5px" onclick="BgCheck.open()">🎯 Проверка повторяемости компаса</button></div>
                 </div>
                 
                 <div id="scan-bar" style="margin-top:12px;padding:10px;border:1px solid var(--border-color);border-radius:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">
@@ -4114,12 +4117,7 @@
         let approxAz = false;
         let valueToRecord;
         if (isGpsMode) valueToRecord = round1(calculatedGpsAzimuth);                  // истинный GPS-азимут
-        else if (isLevel || currentSystemMode !== 'magnetic') valueToRecord = round1(getSmoothedBufferAzimuth());   // усреднённый магнитный азимут
-        else {
-            const stA = bgwStableAz();
-            if (stA !== null) valueToRecord = round1(stA);
-            else { valueToRecord = round1(getSmoothedBufferAzimuth()); approxAz = true; }
-        }
+        else { const ca = bgwCaptureAz(); valueToRecord = round1(ca.az); approxAz = ca.approx; }
 
         let calculatedDist = 0; // 0 = «длина не задана» (подсвечивается красным), а не выдуманные 20 м
         let startPoint = null;
@@ -4494,12 +4492,15 @@
 
         // Маркер текущей позиции таксатора
         const markOrigin = traverseOrigin || (window.BgScan && BgScan.origin());
-        if (gpsFixed && markOrigin) {
-            let userLocal = latLngToLocal(markOrigin, currentLat, currentLng);
+        const _trackMode = (function () { try { return localStorage.getItem('bgw_pos') !== 'gps'; } catch (e) { return true; } })() && currentSystemMode !== 'gps_heading';
+        const _posTrack = _trackMode && canvas.id !== 'bgm-canvas' && points.length > 0;
+        if ((gpsFixed && markOrigin && !_trackMode) || _posTrack) {
+            let userLocal = _posTrack ? points[points.length - 1] : latLngToLocal(markOrigin, currentLat, currentLng);
+            const _acc = _posTrack ? 0 : currentAccuracy;
             let userPixel = toPixel(userLocal);
 
             if (userPixel.x >= 0 && userPixel.x <= width && userPixel.y >= 0 && userPixel.y <= height) {
-                if (currentAccuracy > 0) { ctx.save(); ctx.beginPath(); ctx.arc(userPixel.x, userPixel.y, Math.min(Math.max(currentAccuracy * scale, 6), 140), 0, 6.2832); ctx.fillStyle = 'rgba(0,255,102,0.12)'; ctx.fill(); ctx.strokeStyle = 'rgba(0,160,70,0.55)'; ctx.lineWidth = 1; ctx.stroke(); ctx.restore(); }
+                if (_acc > 0) { ctx.save(); ctx.beginPath(); ctx.arc(userPixel.x, userPixel.y, Math.min(Math.max(currentAccuracy * scale, 6), 140), 0, 6.2832); ctx.fillStyle = 'rgba(0,255,102,0.12)'; ctx.fill(); ctx.strokeStyle = 'rgba(0,160,70,0.55)'; ctx.lineWidth = 1; ctx.stroke(); ctx.restore(); }
                 ctx.save();
                 ctx.translate(userPixel.x, userPixel.y);
                 ctx.rotate((currentAzimuth * Math.PI) / 180);
@@ -5753,12 +5754,67 @@ body.bgw-simple #bgw-b-plan, body.bgw-simple #bgw-b-planundo, body.bgw-simple #b
 <div id="bgw-float"><button onclick="captureMeasurement()">➕ ЗАПИСАТЬ ТОЧКУ</button></div>
 <script>
 /* ===== Простой/Полный режим, створ, намётка, засечки, целые градусы, сглаживание GPS (БГ-ХНС ПРО) ===== */
+
+/* Стрелка «я здесь»: «по ходу» — в конце последней записанной линии (как на бумажном абрисе), «по GPS» — по спутникам (под кроной уходит на 5–15 м) */
+var BgPos = (function () {
+    function mode() { try { return localStorage.getItem('bgw_pos') === 'gps' ? 'gps' : 'track'; } catch (e) { return 'track'; } }
+    return {
+        mode: mode,
+        toggle: function () {
+            var m = mode() === 'gps' ? 'track' : 'gps';
+            try { localStorage.setItem('bgw_pos', m); } catch (e) { }
+            showToast(m === 'track' ? '📍 Стрелка «я здесь»: по ходу — в конце последней линии' : '📍 Стрелка «я здесь»: по GPS (под кроной смещается на 5–15 м)');
+            if (typeof drawPolygon === 'function') drawPolygon();
+        }
+    };
+})();
+/* Проверка повторяемости: наведите на один ориентир и сделайте несколько замеров. Малый разброс — компас и алгоритм в порядке */
+var BgCheck = (function () {
+    var vals = [], box = null, timer = 0;
+    function circ(a) { var s = 0, c = 0; a.forEach(function (v) { var r = v * Math.PI / 180; s += Math.sin(r); c += Math.cos(r); }); return (Math.atan2(s, c) * 180 / Math.PI + 360) % 360; }
+    function dev(v, m) { return ((v - m + 540) % 360) - 180; }
+    function stats() {
+        if (!vals.length) return '';
+        var m = circ(vals), d = vals.map(function (v) { return dev(v, m); }), mx = Math.max.apply(null, d), mn = Math.min.apply(null, d), sp = mx - mn;
+        var verdict = vals.length < 3 ? 'Сделайте ещё замеры (лучше 5).' : sp <= 1.5 ? '✅ Разброс небольшой: датчик и запись работают стабильно.' : sp <= 3.5 ? '⚠️ Заметный разброс. Отойдите от металла и электроники, снимите чехол с магнитом, при необходимости выполните калибровку «восьмёркой».' : '❌ Большой разброс: компас сильно «плавает» (помехи, магнит, сбитая калибровка). Откалибруйте и повторите вдали от ЛЭП, техники и металла.';
+        return 'Замеров: ' + vals.length + ' · среднее ' + m.toFixed(1) + '° · разброс ' + sp.toFixed(1) + '° (от ' + mn.toFixed(1) + ' до +' + mx.toFixed(1) + ')<br>' + verdict;
+    }
+    function render() {
+        if (!box) return;
+        var live = (typeof getSmoothedBufferAzimuth === 'function' && azimuthRingBuffer && azimuthRingBuffer.length) ? getSmoothedBufferAzimuth() : currentAzimuth;
+        box.querySelector('#bgc-live').textContent = (+live).toFixed(1) + '°';
+        box.querySelector('#bgc-list').textContent = vals.length ? vals.map(function (v) { return v.toFixed(1) + '°'; }).join(' · ') : 'пока нет замеров';
+        box.querySelector('#bgc-res').innerHTML = stats();
+    }
+    function close() { if (box) { box.remove(); box = null; } clearInterval(timer); }
+    return {
+        open: function () {
+            if (box) return;
+            box = document.createElement('div');
+            box.style.cssText = 'position:fixed;inset:0;z-index:100003;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px';
+            box.innerHTML = '<div style="background:var(--card-bg,#fff);color:var(--text-graphite,#222);border-radius:14px;padding:16px;max-width:420px;width:100%;font-size:14px;line-height:1.4"><b style="font-size:16px">🎯 Проверка повторяемости компаса</b><p style="margin:8px 0">Встаньте на одном месте, наведите визир или лимб на один дальний ориентир и нажимайте «Замер» 5 раз, каждый раз заново наводясь на ориентир. Запись в журнал не идёт.</p><div style="font-size:26px;font-weight:700;text-align:center;margin:6px 0" id="bgc-live">—</div><div style="text-align:center;font-size:12px;opacity:.7">текущий азимут</div><div id="bgc-list" style="margin:10px 0;font-size:13px"></div><div id="bgc-res" style="margin:8px 0;font-size:13px"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-action btn-set-zero" style="flex:1" id="bgc-go">➕ Замер</button><button class="btn-action btn-reset-zero" id="bgc-rs">Сброс</button><button class="btn-action btn-reset-zero" id="bgc-x">Закрыть</button></div></div>';
+            document.body.appendChild(box);
+            box.querySelector('#bgc-go').onclick = function () { var c = bgwCaptureAz(); vals.push(c.az); if (navigator.vibrate) navigator.vibrate(30); render(); };
+            box.querySelector('#bgc-rs').onclick = function () { vals = []; render(); };
+            box.querySelector('#bgc-x').onclick = close;
+            vals = []; render(); timer = setInterval(render, 300);
+        }
+    };
+})();
+
 var bgwSt = [];
 function bgwStablePush(az) { var t = Date.now(); bgwSt.push({ t: t, az: az }); while (bgwSt.length && t - bgwSt[0].t > 8000) bgwSt.shift(); }
 function bgwStableAz() {
-    var t = Date.now(), a = bgwSt.filter(function (e) { return t - e.t <= 6000; }).slice(-20); if (!a.length) return null;
+    var t = Date.now(), a = bgwSt.filter(function (e) { return t - e.t <= 700; }).slice(-12); if (!a.length) return null;
     var s = 0, c = 0; a.forEach(function (e) { var r = e.az * Math.PI / 180; s += Math.sin(r); c += Math.cos(r); });
     return (Math.atan2(s, c) * 180 / Math.PI + 360) % 360;
+}
+/* Азимут для записи: то же значение берёт «Проверка повторяемости». Ровно — сглаженное; чуть наклонён — только свежие (≤0,7 с) ровные отсчёты, иначе текущее с пометкой ≈ */
+function bgwCaptureAz() {
+    if (isLevel || currentSystemMode !== 'magnetic') return { az: getSmoothedBufferAzimuth(), approx: false };
+    var st = bgwStableAz();
+    if (st !== null) return { az: st, approx: false };
+    return { az: getSmoothedBufferAzimuth(), approx: true };
 }
 function bgwIntMode() { try { return localStorage.getItem('bgw_int') !== '0'; } catch (e) { return true; } }
 function bgwSimple() { try { return localStorage.getItem('bgw_mode') !== 'full'; } catch (e) { return true; } }
