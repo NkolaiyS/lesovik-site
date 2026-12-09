@@ -1283,7 +1283,7 @@
                     <div id="gyro-ring" class="horizon-gyro-scope"></div>
                     
                     <div class="overlay-data-box top-left-status">
-                        <span id="label-live-mode">АЗИМУТ:</span> <span id="live-azimuth" style="color:#8FBC8F; font-weight:bold;">0.0°</span><br>
+                        <span id="label-live-mode">АЗИМУТ:</span> <span id="live-azimuth" style="color:#8FBC8F; font-weight:bold;">0.0°</span><span id="live-rumb" style="color:#8FBC8F; font-weight:bold;"></span><br>
                         УГОЛ X: <span id="live-pitch">0°</span>
                         <div id="live-gps-acc-badge" class="gps-accuracy-indicator gps-acc-low">GPS: поиск...</div>
                     </div>
@@ -1328,6 +1328,7 @@
 
                     <button class="btn-action btn-set-zero" id="bgm-b-open" style="grid-column: span 2; background:#0F2A3A; border:1px solid #38BDF8; color:#7DD3FC;" onclick="BgManual.open()">✍️ Ввести азимут и длину вручную</button>
                     <button class="btn-action btn-reset-zero" id="bgw-b-mode" style="grid-column: span 2;" onclick="BgWalk.toggleMode()">🎛 Режим</button>
+                    <button class="btn-action" id="bgd-btn" style="grid-column: span 2;" onclick="BgDir.cycle()">🧭 Направления: АЗИМУТЫ</button>
                     <button class="btn-action btn-set-zero" id="bgw-b-lock" style="grid-column: span 1; background:#14301A; border:1px solid #16A34A; color:#9BE7A8;" onclick="BgWalk.lock()">🎯 Створ: взять курс</button>
                     <button class="btn-action btn-set-zero" id="bgw-b-plan" style="grid-column: span 1; background:#2A1B4D; border:1px solid #7C3AED; color:#C4B5FD;" onclick="BgWalk.planAdd()">📐 Наметить сторону</button>
                     <button class="btn-action btn-reset-zero" id="bgw-b-planundo" style="grid-column: span 1;" onclick="BgWalk.planUndo()">↩ Убрать намётку</button>
@@ -3919,6 +3920,7 @@
         let altText = altitudeText();
 
         document.getElementById('dms-azimuth-text').innerText = dmsText;
+        if (window.BgDir) BgDir.live((currentSystemMode === 'magnetic' || currentSystemMode === 'theodolite') ? currentAzimuth : sensorAzimuth);
         document.getElementById('dms-coords-text').innerText = coordsText;
         document.getElementById('altitude-text').innerText = altText;
 
@@ -4261,7 +4263,7 @@
                 <tr>
                     <td class="row-lens-cell" data-row-id="${m.id}"><b>№${m.id}</b>${m.approx ? '<span title="Азимут ориентировочный: телефон был наклонён" style="color:#D97706;font-weight:700"> ≈</span>' : ''}${m.ticks && m.ticks.length ? '<span title="Засечки по ходу" style="font-size:10px;color:#B45309"> 📍' + m.ticks.length + '</span>' : ''}<span class="mode-tag ${m.systemMode === 'theodolite' ? '' : (m.systemMode === 'gps_heading' ? 'gps' : 'visir')}">${m.systemMode === 'theodolite' ? '🧭 лимб' : (m.systemMode === 'gps_heading' ? '📡 GPS' : '👁 визир')}</span></td>
                     <td>
-                        <input type="number" class="input-dist" value="${m.azimuth}" step="0.1" style="color:var(--forest-green); font-weight:700;" onfocus="this.select()" oninput="changeLineAzimuth(${m.id}, this.value)">
+                        ${typeof bgdAzCell === 'function' ? bgdAzCell(m) : '<input type="number" class="input-dist" value="' + m.azimuth + '" step="0.1" onfocus="this.select()" oninput="changeLineAzimuth(' + m.id + ', this.value)">'}
                     </td>
                     <td>${distDisplayHTML}</td>
                     <td class="row-lens-cell" data-row-id="${m.id}"><span style="font-size:9px; font-family:monospace; display:block; white-space:normal; word-break:break-all; line-height:1.2;">${coordsHTML}</span></td>
@@ -4661,7 +4663,7 @@
         if (dataToExport.length === 0) { showToast("Архив пуст!"); return; }
         
         let csvContent = "\uFEFF"; 
-        csvContent += "Название делянки;Дата;Линия;Азимут;Длина (м);Широта начала DMS;Долгота начала DMS;Широта начала DD;Долгота начала DD;Высота (м);Режим замера\n";
+        csvContent += "Название делянки;Дата;Линия;Азимут;" + ((window.BgDir && BgDir.mode() !== 'az') ? "Румб;" : "") + "Длина (м);Широта начала DMS;Долгота начала DMS;Широта начала DD;Долгота начала DD;Высота (м);Режим замера\n";
         
         dataToExport.forEach(proj => {
             (proj.log || []).forEach(m => {
@@ -4673,7 +4675,7 @@
                 let altVal = (m.altitude !== null && m.altitude !== undefined) ? m.altitude : "";
                 csvContent += [
                     csvCell(proj.name), csvCell(proj.timestamp), csvCell(`№${m.id}`),
-                    csvCell(m.azimuth), csvCell(m.distance),
+                    csvCell(m.azimuth), ...((window.BgDir && BgDir.mode() !== 'az') ? [csvCell(BgDir.fmt(m.azimuth))] : []), csvCell(m.distance),
                     csvCell(dmsLat), csvCell(dmsLng), csvCell(ddLat), csvCell(ddLng), csvCell(altVal),
                     csvCell(m.systemMode === 'theodolite' ? 'Лимб' : (m.systemMode === 'gps_heading' ? 'GPS-курс' : 'Визир'))
                 ].join(';') + "\n";
@@ -6063,16 +6065,84 @@ var BgWalk = (function () {
       </div>
       <div id="bgm-hint" style="display:none;font-size:11.5px;opacity:.8;margin:2px 0 4px">Азимут из координат — истинный. Магнитный = истинный − склонение. Если вписан замер буссолью, в журнал идёт он (точнее и не зависит от склонения), а склонение служит для проверки: в таблице видно расхождение Δ.</div>
       <div class="bgm-row" id="bgm-row-az">
-        <label>Азимут, °<input id="bgm-az" type="text" inputmode="decimal" autocomplete="off" placeholder="137,5"></label>
+        <label>Азимут или румб<input id="bgm-az" type="text" autocomplete="off" placeholder="137,5 или ЮВ 42°30′" oninput="BgManual.prev()"></label>
         <label>Длина, м<input id="bgm-d" type="text" inputmode="decimal" autocomplete="off" placeholder="120"></label>
         <button id="bgm-add" type="button" onclick="BgManual.add()">＋ Линия</button>
       </div>
+      <div id="bgm-azprev" style="font-size:12px;opacity:.85;min-height:15px;margin:0 0 2px"></div>
       <div id="bgm-sum">Введите первую линию</div>
       <div class="bgm-btns"><button type="button" onclick="BgManual.undo()">↩ Удалить последнюю</button><button type="button" onclick="BgManual.close_()">⭕ Замкнуть на начало</button></div>
       <table><thead><tr><th>№</th><th>Азимут</th><th>Длина</th><th>Δ</th><th></th></tr></thead><tbody id="bgm-list"></tbody></table>
     </div>
   </div>
 </div>
+<script>
+/* ===== Румбы: только отображение и ввод; в журнале и расчётах всегда хранится азимут 0–360 ===== */
+(function () {
+    'use strict';
+    var KEY = 'bg_dirmode', mode = 'az';
+    try { var v = localStorage.getItem(KEY); if (v === 'rumb' || v === 'both') mode = v; } catch (e) { }
+    function norm(a) { a = a % 360; return a < 0 ? a + 360 : a; }
+    function rumbFmt(az) {
+        az = norm(+az);
+        var C = { 0: 'С', 90: 'В', 180: 'Ю', 270: 'З' };
+        if (C[az] !== undefined) return C[az];
+        var q, a;
+        if (az < 90) { q = 'СВ'; a = az; } else if (az < 180) { q = 'ЮВ'; a = 180 - az; } else if (az < 270) { q = 'ЮЗ'; a = az - 180; } else { q = 'СЗ'; a = 360 - az; }
+        var d = Math.floor(a + 1e-9), m = Math.round((a - d) * 60);
+        if (m === 60) { d++; m = 0; }
+        if (!m && d === 0) return q.charAt(0); if (!m && d === 90) return q.charAt(1);
+        return q + ' ' + d + '°' + (m ? (m < 10 ? '0' : '') + m + '′' : '');
+    }
+    function rumbParse(str) {
+        var s = String(str || '').trim().toUpperCase().replace(/,/g, '.').replace(/[NSEW]/g, function (c) { return { N: 'С', S: 'Ю', E: 'В', W: 'З' }[c]; }).replace(/\s+/g, ' ');
+        var m = s.match(/^(СВ|СЗ|ЮВ|ЮЗ|С|Ю|В|З)\s*(.*)$/); if (!m) return null;
+        if (m[2] === '') { var c = { 'С': 0, 'В': 90, 'Ю': 180, 'З': 270 }[m[1]]; return c === undefined ? null : c; }
+        var r = m[2].match(/^(\d+(?:\.\d+)?)\s*[°\s]?\s*(?:(\d+(?:\.\d+)?)\s*['’′]?)?\s*(?:(\d+(?:\.\d+)?)\s*["″]?)?$/); if (!r) return null;
+        var val = parseFloat(r[1]) + (r[2] ? parseFloat(r[2]) / 60 : 0) + (r[3] ? parseFloat(r[3]) / 3600 : 0);
+        if (val < 0 || val > 90) return null;
+        var R = { 'СВ': val, 'ЮВ': 180 - val, 'ЮЗ': 180 + val, 'СЗ': 360 - val }[m[1]];
+        return R === undefined ? null : norm(R);
+    }
+    function label() { return mode === 'rumb' ? '🧭 Направления: РУМБЫ' : mode === 'both' ? '🧭 Направления: АЗИМУТЫ + РУМБЫ' : '🧭 Направления: АЗИМУТЫ'; }
+    function liveSet(az) {
+        var r = document.getElementById('live-rumb'), a = document.getElementById('live-azimuth'), l = document.getElementById('label-live-mode');
+        if (!r) return;
+        if (mode === 'az' || az === undefined || az === null || !isFinite(az)) { r.textContent = ''; if (a) a.style.display = ''; return; }
+        r.textContent = (mode === 'both' ? ' · ' : '') + rumbFmt(az);
+        if (a) a.style.display = mode === 'rumb' ? 'none' : '';
+    }
+    var lastAz = null;
+    window.BgDir = {
+        mode: function () { return mode; },
+        fmt: rumbFmt, parse: rumbParse,
+        live: function (az) { lastAz = az; liveSet(az); },
+        cycle: function () {
+            mode = mode === 'az' ? 'rumb' : mode === 'rumb' ? 'both' : 'az';
+            try { localStorage.setItem(KEY, mode); } catch (e) { }
+            var b = document.getElementById('bgd-btn'); if (b) b.textContent = label();
+            liveSet(lastAz);
+            try { renderLogTable(); } catch (e) { }
+            if (window.BgManual && BgManual.refresh) try { BgManual.refresh(); } catch (e) { }
+            if (typeof showToast === 'function') showToast(mode === 'az' ? 'Показываем азимуты' : mode === 'rumb' ? 'Показываем румбы (в журнале хранятся азимуты)' : 'Азимуты и румбы');
+        },
+        init: function () { var b = document.getElementById('bgd-btn'); if (b) b.textContent = label(); }
+    };
+    window.bgdAzCell = function (m) {
+        var inp = '<input type="number" class="input-dist" value="' + m.azimuth + '" step="0.1" style="color:var(--forest-green); font-weight:700;" onfocus="this.select()" oninput="changeLineAzimuth(' + m.id + ', this.value)">';
+        if (mode === 'az') return inp;
+        var cap = '<div style="font-size:10.5px;opacity:.75;white-space:nowrap">' + rumbFmt(m.azimuth) + '</div>';
+        if (mode === 'both') return inp + cap;
+        return '<input type="text" class="input-dist" value="' + rumbFmt(m.azimuth) + '" style="color:var(--forest-green); font-weight:700;" onfocus="this.select()" onchange="bgdEditRumb(' + m.id + ', this)"><div style="font-size:10.5px;opacity:.75">' + (+m.azimuth).toFixed(1) + '°</div>';
+    };
+    window.bgdEditRumb = function (id, el) {
+        var a = rumbParse(el.value); if (a === null) { var n = parseFloat(String(el.value).replace(',', '.')); if (isFinite(n) && n >= 0 && n <= 360) a = n; }
+        if (a === null) { if (typeof showToast === 'function') showToast('Румб: например СВ 14°20′ или ЮЗ 45'); renderLogTable(); return; }
+        changeLineAzimuth(id, a); renderLogTable();
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', window.BgDir.init); else window.BgDir.init();
+})();
+</script>
 <script>
 /* ===== Ручной ввод линий (азимут + длина): чертёж и площадь обновляются сразу, строки попадают в обычный журнал ===== */
 (function () {
@@ -6081,6 +6151,7 @@ var BgWalk = (function () {
     function num(s) { return parseFloat(String(s).replace(',', '.')); }
     function parseAz(s) {
         s = String(s || '').trim(); if (!s) return NaN;
+        if (/[A-Za-zА-Яа-яЁё]/.test(s)) { var rv = window.BgDir ? BgDir.parse(s) : null; return rv === null ? NaN : rv; }
         var m = s.match(/^(\d+(?:[.,]\d+)?)\s*[°\s]\s*(\d+(?:[.,]\d+)?)\s*['’′]?\s*$/);
         var v = m ? num(m[1]) + num(m[2]) / 60 : num(s);
         if (!isFinite(v) || v < 0 || v > 360) return NaN;
@@ -6155,7 +6226,7 @@ var BgWalk = (function () {
         (function () { var ds = [], mx = 0; measurementsLog.forEach(function (m) { if (m.azSrc === 'meas' && m.azTrue !== undefined && m.azTrue !== null) { var d = dAng(m.azTrue, m.azimuth); ds.push(d); } }); if (ds.length) { var av = ds.reduce(function (a, b) { return a + b; }, 0) / ds.length; s += '\nпо вашим замерам склонение ≈ ' + av.toFixed(1) + '° (замеров: ' + ds.length + ')'; } })();
         $('bgm-sum').style.whiteSpace = 'pre-line'; $('bgm-sum').textContent = s;
         var h = '';
-        measurementsLog.forEach(function (m) { h += '<tr><td>' + m.id + (m.manual ? '' : ' 🧭') + '</td><td><input type="text" inputmode="decimal" value="' + m.azimuth + '" onchange="BgManual.edit(' + m.id + ',\'az\',this)"></td><td><input type="text" inputmode="decimal" value="' + m.distance + '" onchange="BgManual.edit(' + m.id + ',\'d\',this)"></td><td style="font-size:11px;white-space:nowrap">' + deltaTxt(m) + '</td><td><button type="button" style="border:0;background:none;font-size:16px" onclick="BgManual.del(' + m.id + ')">❌</button></td></tr>'; });
+        measurementsLog.forEach(function (m) { h += '<tr><td>' + m.id + (m.manual ? '' : ' 🧭') + '</td><td><input type="text" value="' + (window.BgDir && BgDir.mode() === 'rumb' ? BgDir.fmt(m.azimuth) : m.azimuth) + '" onchange="BgManual.edit(' + m.id + ',\'az\',this)">' + (window.BgDir && BgDir.mode() === 'both' ? '<div style="font-size:10.5px;opacity:.75">' + BgDir.fmt(m.azimuth) + '</div>' : '') + '</td><td><input type="text" inputmode="decimal" value="' + m.distance + '" onchange="BgManual.edit(' + m.id + ',\'d\',this)"></td><td style="font-size:11px;white-space:nowrap">' + deltaTxt(m) + '</td><td><button type="button" style="border:0;background:none;font-size:16px" onclick="BgManual.del(' + m.id + ')">❌</button></td></tr>'; });
         $('bgm-list').innerHTML = h || '<tr><td colspan="5" style="opacity:.6;padding:10px">Пока нет линий</td></tr>';
         try { renderTraverseOnCanvas($('bgm-canvas'), t); } catch (e) { }
     }
@@ -6219,10 +6290,12 @@ var BgWalk = (function () {
             recalc(); persist(); render();
         },
         startNone: function () { setStart(null); },
+        refresh: function () { render(); },
+        prev: function () { var a = parseAz($('bgm-az').value), p = $('bgm-azprev'); if (!$('bgm-az').value.trim()) { p.textContent = ''; return; } p.textContent = isNaN(a) ? 'не разобрал: число 0–360 или румб (СВ 14°20′, ЮЗ 45)' : '= азимут ' + (Math.round(a * 1000) / 1000) + '° · ' + BgDir.fmt(a); },
         add: function () {
             var a = $('bgm-az'), d = $('bgm-d'), az = parseAz(a.value), ln = num(d.value);
             a.classList.toggle('bad', isNaN(az)); d.classList.toggle('bad', !(ln > 0));
-            if (isNaN(az)) { showToast('Азимут: число от 0 до 360 (можно 137,5 или 137°30′)'); a.focus(); return; }
+            if (isNaN(az)) { showToast('Азимут: число 0–360 или румб (СВ 14°20′)'); a.focus(); return; }
             if (!(ln > 0)) { showToast('Длина: число больше нуля, в метрах'); d.focus(); return; }
             addLine(az, ln); a.value = ''; d.value = ''; a.focus();
         },
@@ -6236,7 +6309,7 @@ var BgWalk = (function () {
         del: function (id) { var i = measurementsLog.findIndex(function (m) { return m.id === id; }); if (i < 0) return; measurementsLog.splice(i, 1); measurementsLog.forEach(function (m, k) { m.id = k + 1; }); recalc(); persist(); render(); },
         edit: function (id, f, el) {
             var m = measurementsLog.find(function (x) { return x.id === id; }); if (!m) return;
-            if (f === 'az') { var a = parseAz(el.value); if (isNaN(a)) { showToast('Азимут: число от 0 до 360'); el.value = m.azimuth; return; } changeLineAzimuth(id, a); if (m.azTrue !== undefined && m.azTrue !== null) m.azSrc = 'meas'; }
+            if (f === 'az') { var a = parseAz(el.value); if (isNaN(a)) { showToast('Азимут: число 0–360 или румб, например СВ 14°20′'); render(); return; } changeLineAzimuth(id, a); if (m.azTrue !== undefined && m.azTrue !== null) m.azSrc = 'meas'; }
             else { var d = num(el.value); if (!(d >= 0)) { showToast('Длина: число, в метрах'); el.value = m.distance; return; } changeLineDistance(id, d); }
             recalc(); persist(); render();
         }
