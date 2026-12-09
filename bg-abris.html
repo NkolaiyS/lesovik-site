@@ -561,6 +561,7 @@ ym(109130409, 'init', {clickmap: true, trackLinks: true, accurateTrackBounce: tr
     </div>
     <div class="row" style="margin-top:6px">
         <label class="f" style="margin:0"><span>Что выводить</span><select id="prn-mode"><option value="full">Полный абрис (чертёж, ходы, координаты)</option><option value="scheme">Схема расположения (без данных)</option></select></label>
+        <label class="chk" style="margin:0;flex:0 0 auto" id="prn-rumb-w"><input type="checkbox" id="prn-rumb"> румбы вместо азимутов</label>
         <label class="chk" style="margin:0;flex:0 0 auto" id="prn-sarea-w"><input type="checkbox" id="prn-sarea" checked> площадь в шапке</label>
     </div>
     <div class="note" id="prn-note" style="margin-top:4px"></div>
@@ -2134,6 +2135,7 @@ function objSumm(L) {
     var t = fmtL(R.len); if (S.strip && L.wid > 0) t += ', пл. ' + stripGa(R.len, L.wid) + ' га'; return t;
 }
 function renderSheet(opts) {
+    var rb = !!opts.rumb, dirT = function (a) { return rb ? rumbStr(a) : f1(a) + '°'; };
     var PX = 8, c = document.createElement('canvas'); c.width = 210 * PX; c.height = 297 * PX; var q = c.getContext('2d');
     q.fillStyle = '#fff'; q.fillRect(0, 0, c.width, c.height);
     var scheme = opts.mode === 'scheme';
@@ -2215,11 +2217,11 @@ function renderSheet(opts) {
     if (n) {
         var rh = Math.min(5.4, (bh - 6) / (n + 1)), fs = Math.min(3.2, rh * 0.64), cols = [0, 19, 37, 54], ty = by, i;
         q.fillStyle = '#EEE'; q.fillRect(tx * PX, ty * PX, tw * PX, rh * PX);
-        ['Ход', dcl() ? 'Азимут магн.' : 'Азимут', 'Длина, м'].forEach(function (h, k) { T(h, tx + (cols[k] + cols[k + 1]) / 2, ty + rh * 0.7, fs, true, 'center'); });
+        ['Ход', rb ? (dcl() ? 'Румб магн.' : 'Румб') : (dcl() ? 'Азимут магн.' : 'Азимут'), 'Длина, м'].forEach(function (h, k) { T(h, tx + (cols[k] + cols[k + 1]) / 2, ty + rh * 0.7, fs, true, 'center'); });
         segs.forEach(function (sg, k) {
             var y = ty + rh * (k + 1), mid = function (j) { return tx + (cols[j] + cols[j + 1]) / 2; };
             T(sg.la + '–' + sg.lb + (sg.tie ? '*' : ''), mid(0), y + rh * 0.7, fs, false, 'center', 17);
-            T(f1(sg.az) + '°', mid(1), y + rh * 0.7, fs, false, 'center', 17); T(f2(sg.d), mid(2), y + rh * 0.7, fs, false, 'center', 15);
+            T(dirT(sg.az), mid(1), y + rh * 0.7, fs, false, 'center', 17); T(f2(sg.d), mid(2), y + rh * 0.7, fs, false, 'center', 15);
         });
         for (i = 0; i <= n + 1; i++) ln(tx, ty + rh * i, tx + tw, ty + rh * i, 0.15);
         [0, 19, 37, 54].forEach(function (x) { ln(tx + x, ty, tx + x, ty + rh * (n + 1), 0.15); });
@@ -2247,7 +2249,7 @@ function renderSheet(opts) {
     }
     ln(8, 276, 202, 276, 0.3);
     T('Съёмку и чертёж составил: ' + (S.stamp.author || ''), 12, 283, 3.4, false, 'left', 96);
-    if (dcl() && !scheme) T('Азимуты магнитные, склонение ' + declStr(dcl()) + (dcl() > 0 ? ' (В)' : ' (З)'), 118, 279.6, 2.8, false);
+    if (dcl() && !scheme) T((rb ? 'Румбы' : 'Азимуты') + ' магнитные, склонение ' + declStr(dcl()) + (dcl() > 0 ? ' (В)' : ' (З)'), 118, 279.6, 2.8, false);
     T('Дата: ' + new Date().toLocaleDateString('ru-RU'), 118, 283, 3.4, false);
     T('Подпись: ______________', 150, 283, 3.4, false);
     return { canvas: c, N: N, fits: fits };
@@ -2255,7 +2257,7 @@ function renderSheet(opts) {
 var lastSheet = null, printMode = 'full';
 function refreshPreview() {
     printMode = $('prn-mode').value; $('prn-sarea-w').style.display = printMode === 'scheme' ? '' : 'none';
-    var sc = parseInt($('prn-scale').value, 10) || 0, r = renderSheet({ scale: sc, scan: $('prn-scan').checked && !!(scanImg && S.scan.on), mode: printMode, sarea: $('prn-sarea').checked, frame: $('prn-frame').checked });
+    var sc = parseInt($('prn-scale').value, 10) || 0, r = renderSheet({ scale: sc, scan: $('prn-scan').checked && !!(scanImg && S.scan.on), mode: printMode, rumb: $('prn-rumb').checked, sarea: $('prn-sarea').checked, frame: $('prn-frame').checked });
     lastSheet = r; $('prn-img').src = r.canvas.toDataURL('image/png');
     $('prn-note').textContent = 'Чертёж в масштабе 1:' + r.N.toLocaleString('ru-RU') + (sc ? '' : ' (подобран автоматически)') + (r.fits ? '' : '. Не помещается на лист — выберите более мелкий масштаб.');
 }
@@ -2268,7 +2270,7 @@ function openPrint() {
     $('m-prn').classList.add('on'); refreshPreview();
 }
 $('prn-frame').onchange = function () { S.frame = this.checked; scheduleSave(); refreshPreview(); };
-$('prn-scale').onchange = refreshPreview; $('prn-scan').onchange = refreshPreview; $('prn-mode').onchange = refreshPreview; $('prn-sarea').onchange = refreshPreview;
+$('prn-scale').onchange = refreshPreview; $('prn-scan').onchange = refreshPreview; $('prn-mode').onchange = refreshPreview; $('prn-sarea').onchange = refreshPreview; try { $('prn-rumb').checked = localStorage.getItem('abris_prn_rumb') === '1'; } catch (e) {} $('prn-rumb').onchange = function () { try { localStorage.setItem('abris_prn_rumb', this.checked ? '1' : '0'); } catch (e) {} refreshPreview(); };
 $('prn-close').onclick = function () { $('m-prn').classList.remove('on'); };
 $('prn-go').onclick = function () { if (!lastSheet) return; $('ps-img').src = lastSheet.canvas.toDataURL('image/png'); setTimeout(function () { window.print(); }, 250); };
 $('prn-png').onclick = function () { if (lastSheet) lastSheet.canvas.toBlob(function (b) { if (b) download((S.name || 'абрис') + '.png', b); }, 'image/png'); };
