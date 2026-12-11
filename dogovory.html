@@ -385,6 +385,12 @@ body{padding-bottom:70px}
   <div class="hint">В типовой форме этих строк нет, но для платежа они нужны. Печатаются отдельным блоком под таблицей реквизитов.</div>
   <label>Получатель платежа</label><input data-s="payee" placeholder="УФК по Республике Коми (Минприроды РК)">
   <div class="row2"><div><label>КБК</label><input data-s="kbk"></div><div><label>ОКТМО</label><input data-s="oktmo"></div></div>
+  <h4 style="margin:14px 0 4px;color:var(--g)">Подставлять в новые договоры</h4>
+  <div class="hint">Чтобы не вводить каждый раз: местоположение и орган, принявший решение.</div>
+  <div class="row2"><div><label>Субъект РФ</label><input data-s="defSubject"></div><div><label>Район</label><input data-s="defDistrict"></div></div>
+  <label>Лесничество</label><input data-s="defLes">
+  <label>Участковое лесничество</label><input data-s="defUch">
+  <div class="row2"><div><label>Место заключения договора</label><input data-s="defPlace"></div><div><label>Орган, принявший решение (п. 1)</label><input data-s="defOrg"></div></div>
   <div class="chk"><input type="checkbox" data-s="printPay" id="pp"><label for="pp" style="margin:0;color:inherit">Печатать блок платёжных реквизитов</label></div>
 </div></section>
 
@@ -467,9 +473,9 @@ const RATES0={eli:{h1:50.16,h2:75.24,h3:100.32,h4:125.40,h5:250.81},wood:[{n:'Е
 const HC=[['h1','до 1 м'],['h2','1,1–2 м'],['h3','2,1–3 м'],['h4','3,1–4 м'],['h5','свыше 4,1 м']];
 let SE=JSON.parse(JSON.stringify(SELLER0)),RA=JSON.parse(JSON.stringify(RATES0)),REC=[],F={},scheme='',editId=null,SEOWN=null;
 
-function blankForm(){const t=todayISO();return {type:'E',buyerType:'citizen',num:'',date:t,place:'',basisKind:'decision',basisNum:'',basisDate:t,basisOrg:'',basisOther:'',ownership:'федеральной',purpose30:'',
+function blankForm(){const t=todayISO();return {type:'E',buyerType:'citizen',num:'',date:t,place:SE.defPlace||'',basisKind:'decision',basisNum:'',basisDate:t,basisOrg:SE.defOrg||'',basisOther:'',ownership:'федеральной',purpose30:'',
  bFio:'',bDoc:'',bAddrLive:'',bAddrStay:'',bInn:'',bPhone:'',bBank:'',bRs:'',bKs:'',bBik:'',bName:'',bAddrLegal:'',bAddrPost:'',bKpp:'',bOgrn:'',bOkpo:'',bRepPos:'',bRepFioGen:'',bRepFio:'',bRepBasis:'',useProxy:false,pFio:'',pDoc:'',pPoa:'',pAddr:'',pPhone:'',
- locSubject:'Республика Коми',locDistrict:'',locLes:'',locUch:'',locUroch:'',locKv:'',locVyd:'',formaRubki:'',vidRubki:'',noCut:'',vyvoz:'',cleanMethod:'',cleanTerm:'',start:'',end:'',
+ locSubject:SE.defSubject||'Республика Коми',locDistrict:SE.defDistrict||'',locLes:SE.defLes||'',locUch:SE.defUch||'',locUroch:'',locKv:'',locVyd:'',formaRubki:'',vidRubki:'',noCut:'',vyvoz:'',cleanMethod:'',cleanTerm:'',start:'',end:'',
  woodRows:[{kv:'',vyd:'',area:'',hoz:'',sp:'',kr:'',sr:'',ml:'',dr:''}],eliRows:[{kv:'',vyd:'',area:'',sp:'Ель',h1:'',h2:'',h3:'',h4:'',h5:''}],calc:[],
  scale:'',area:'',legend:'',actNum:'',actDate:'',uin:'',electronic:false,optM:false,optP26:true,numMode:"off",_dirty:{}}}
 
@@ -540,7 +546,7 @@ function buildItems(){
  H('I','Предмет Договора');
  let basis;
  if(F.basisKind==='auction')basis='протокола о результатах открытого аукциона от '+V(isoOk(F.basisDate)?fmtText(F.basisDate).replace(/ г\.$/,' г.'):'',16)+' № '+V(F.basisNum,8);
- else if(F.basisKind==='decision')basis='решения '+((F.basisOrg||'').trim()?esc(F.basisOrg)+' ':'')+'о заключении Договора от '+(isoOk(F.basisDate)?esc(fmtText(F.basisDate)):V('',16))+' № '+V(F.basisNum,8);
+ else if(F.basisKind==='decision')basis='решения '+V(F.basisOrg,24)+' от '+(isoOk(F.basisDate)?esc(fmtText(F.basisDate)):V('',16))+' № '+V(F.basisNum,8);
  else basis=V(F.basisOther,30);
  const purpose=W30?'заготовки древесины в соответствии со статьей 30 '+LK+' (цель заготовки: '+V(F.purpose30,18)+')':(t==='W29'?'заготовки древесины в соответствии с частями 2–4 статьи 29.1 '+LK:'заготовки елей и (или) деревьев других хвойных пород для новогодних праздников в соответствии с частью 4.1 статьи 32 '+LK);
  P('subj','По настоящему Договору на основании '+basis+' Продавец обязуется передать лесные насаждения, расположенные на землях, находящихся в собственности '+V(F.ownership,10)+' (далее – лесные насаждения), в собственность Покупателю для '+purpose+', а Покупатель обязуется принять лесные насаждения и внести за них плату в соответствии с главой III настоящего Договора.');
@@ -809,7 +815,7 @@ const PH_K={num:'Например: 3/2',place:'с. Корткерос',basisNum:
  pFio:'Фамилия Имя Отчество',pDoc:'паспорт серия 0000 № 000000, выдан …',pPoa:'доверенность № 1 от 01.01.2026',pAddr:'адрес',pPhone:'+7 …',
  locSubject:'Республика Коми',locDistrict:'Корткеросский район',locLes:'ГУ РК «Корткеросское лесничество»',locUch:'Корткеросское участковое лесничество',locUroch:'при наличии',locKv:'12',locVyd:'5, 7',
  vidRubki:'спелых и перестойных лесных насаждений',cleanMethod:'сбор порубочных остатков в кучи …',cleanTerm:'одновременно с заготовкой, не позднее …',vyvoz:'сроки и условия вывоза',legend:'граница лесосеки, квартальная просека, …',scale:'1:10000 (необязательно)',area:'га',actNum:'если присвоен',uin:'необязательно'};
-const PH_S={org:'Министерство природных ресурсов и экологии Республики Коми',repPosGen:'государственного инспектора по охране леса Корткеросского участкового лесничества',repFioGen:'Иванова Ивана Ивановича',repPosNom:'Государственный инспектор по охране леса',repFioNom:'Иванов Иван Иванович',basis:'приказа № 59 ГУ РК «Корткеросское лесничество» от 27.11.2026',addr:'167000, г. Сыктывкар, ул. Интернациональная, д. 108а',post:'как место нахождения',inn:'1101160027',kpp:'110101001',ogrn:'при наличии',okpo:'при наличии',bank:'Отделение НБ Республики Коми Банка России …',rs:'03100643000000010700',ks:'единый казначейский счёт',bik:'018702501',payee:'УФК по Республике Коми (Минприроды РК)',kbk:'05311204011016000120',oktmo:'87616430'};
+const PH_S={defSubject:'Республика Коми',defDistrict:'Корткеросский район',defLes:'ГУ РК «Корткеросское лесничество»',defUch:'Корткеросское участковое лесничество',defPlace:'с. Корткерос',defOrg:'ГУ РК «Корткеросское лесничество»',org:'Министерство природных ресурсов и экологии Республики Коми',repPosGen:'государственного инспектора по охране леса Корткеросского участкового лесничества',repFioGen:'Иванова Ивана Ивановича',repPosNom:'Государственный инспектор по охране леса',repFioNom:'Иванов Иван Иванович',basis:'приказа № 59 ГУ РК «Корткеросское лесничество» от 27.11.2026',addr:'167000, г. Сыктывкар, ул. Интернациональная, д. 108а',post:'как место нахождения',inn:'1101160027',kpp:'110101001',ogrn:'при наличии',okpo:'при наличии',bank:'Отделение НБ Республики Коми Банка России …',rs:'03100643000000010700',ks:'единый казначейский счёт',bik:'018702501',payee:'УФК по Республике Коми (Минприроды РК)',kbk:'05311204011016000120',oktmo:'87616430'};
 function applyPH(){$$('[data-k]').forEach(e=>{const k=e.dataset.k;if(PH_K[k]&&!e.placeholder)e.placeholder=PH_K[k]});$$('[data-s]').forEach(e=>{const k=e.dataset.s;if(PH_S[k])e.placeholder=PH_S[k]})}
 function markNeed(){const t=F.type,c=F.buyerType==='citizen';
  const rq=new Set(['num','date','place','locDistrict','locLes','locUch','locKv','locVyd','formaRubki','noCut','vyvoz','cleanMethod','cleanTerm','end']);
@@ -823,9 +829,10 @@ function markNeed(){const t=F.type,c=F.buyerType==='citizen';
  const ok=sq.every(k=>String(SE[k]||'').trim());
  $('#seller-banner').innerHTML=ok?'':'<div class="banner"><b>Реквизиты продавца не заполнены.</b> Заполните их один раз — они сохранятся в браузере.<br><button id="bn-demo">Заполнить пример (Минприроды РК, Корткеросское)</button><button id="bn-go">Перейти к реквизитам</button></div>'}
 const SELLER_DEMO={org:'Министерство природных ресурсов и экологии Республики Коми',repPosGen:'государственного инспектора по охране леса Корткеросского участкового лесничества',repFioGen:'Худякова Николая Сергеевича',repPosNom:'Государственный инспектор по охране леса',repFioNom:'Худяков Николай Сергеевич',basis:'приказа № 59 ГУ РК «Корткеросское лесничество» от 27.11.2026',addr:'167000, г. Сыктывкар, ул. Интернациональная, д. 108а',post:'167000, г. Сыктывкар, ул. Интернациональная, д. 108а',inn:'1101160027',kpp:'110101001',ogrn:'',okpo:'',bank:'Отделение НБ Республики Коми Банка России УФК по Республике Коми, г. Сыктывкар',rs:'03100643000000010700',ks:'',bik:'018702501',payee:'УФК по Республике Коми (Минприроды РК)',kbk:'05311204011016000120',oktmo:'87616430',printPay:true};
-function sellerDemo(){Object.assign(SE,SELLER_DEMO);idbSet('seller',SE);fillSeller();refresh();toast('Реквизиты продавца заполнены примером и сохранены')}
+Object.assign(SELLER_DEMO,{defSubject:'Республика Коми',defDistrict:'Корткеросский район',defLes:'ГУ РК «Корткеросское лесничество»',defUch:'Корткеросское участковое лесничество',defPlace:'с. Корткерос',defOrg:'ГУ РК «Корткеросское лесничество»'});
+function sellerDemo(){Object.assign(SE,SELLER_DEMO);idbSet('seller',SE);fillSeller();[['place','defPlace'],['basisOrg','defOrg'],['locSubject','defSubject'],['locDistrict','defDistrict'],['locLes','defLes'],['locUch','defUch']].forEach(([a,b])=>{if(!String(F[a]||'').trim())F[a]=SE[b]});setFormToUI();refresh();toast('Реквизиты продавца заполнены примером и сохранены')}
 function fillDemo(){const c=F.buyerType==='citizen';
- Object.assign(F,{num:F.num||'3/2',place:'с. Корткерос',basisNum:'5',basisDate:F.date||todayISO(),locSubject:'Республика Коми',locDistrict:'Корткеросский район',locLes:'ГУ РК «Корткеросское лесничество»',locUch:'Корткеросское участковое лесничество',locKv:'12',locVyd:'5',area:'1,2',
+ Object.assign(F,{num:F.num||'3/2',place:SE.defPlace||'с. Корткерос',basisOrg:SE.defOrg||'ГУ РК «Корткеросское лесничество»',basisNum:'5',basisDate:F.date||todayISO(),locSubject:SE.defSubject||'Республика Коми',locDistrict:SE.defDistrict||'Корткеросский район',locLes:SE.defLes||'ГУ РК «Корткеросское лесничество»',locUch:SE.defUch||'Корткеросское участковое лесничество',locKv:'12',locVyd:'5',area:'1,2',
   bFio:'Сидоров Пётр Алексеевич',bDoc:'паспорт гражданина РФ серия 8700 № 881122, выдан 20.06.2000 МВД по Республике Коми',bAddrLive:'Республика Коми, с. Корткерос, ул. Советская, д. 1',bPhone:'+7 900 000-00-00',
   bName:'ООО «Лесоруб»',bAddrLegal:'167000, г. Сыктывкар, ул. Лесная, д. 1',bInn:'1101000000',bKpp:'110101001',bOgrn:'1021100000000',bRepPos:'директора',bRepFioGen:'Иванова Ивана Ивановича',bRepFio:'Иванов И.И.',bRepBasis:'устава',purpose30:'отопление'});
  F.eliRows=[{kv:'12',vyd:'5',area:'1,2',sp:'Ель',h1:'',h2:'',h3:'2',h4:'',h5:''}];
