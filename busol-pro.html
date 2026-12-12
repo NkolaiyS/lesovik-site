@@ -1334,7 +1334,6 @@
                     <button class="btn-action btn-reset-zero" id="bgw-b-planundo" style="grid-column: span 1;" onclick="BgWalk.planUndo()">↩ Убрать намётку</button>
                     <button class="btn-action btn-set-zero" id="bgw-b-tick" style="grid-column: span 1; background:#3A2A0E; border:1px solid #D97706; color:#FBBF24;" onclick="BgWalk.tick()">📍 Засечка по ходу</button>
                     <button class="btn-action btn-reset-zero" id="bgw-b-int" style="grid-column: span 1;" onclick="BgWalk.toggleInt()">🔢 Градусы: целые</button>
-                    <button class="btn-action btn-reset-zero" id="bgw-b-float" style="grid-column: span 2;" onclick="BgWalk.toggleFloat()">⬇ Нижняя кнопка + двойной тап: вкл</button>
                     <button id="btn-fullscreen-toggle" class="btn-fullscreen-toggle" onclick="openFullscreenCompass()">🔍 Увеличить компас (На весь экран)</button>
 
                     <button class="btn-instruction" onclick="openInstruction()">Инструкция для таксатора</button>
@@ -3735,6 +3734,17 @@
     });
 
     // Функция усреднения азимута из кольцевого буфера
+    var bgdHist = [];
+    // Азимут «устоялся»: за последние ~1 с разброс не больше 0,8°
+    function bgdSettled() {
+        var t = Date.now(), a = bgdHist.filter(function (e) { return t - e.t <= 1000; });
+        if (a.length < 6 || t - a[0].t < 600 || t - a[a.length - 1].t > 600) return false;
+        var s = 0, c = 0; a.forEach(function (e) { var r = e.az * Math.PI / 180; s += Math.sin(r); c += Math.cos(r); });
+        var m = Math.atan2(s, c) * 180 / Math.PI, mx = 0;
+        a.forEach(function (e) { var d = Math.abs(((e.az - m + 540) % 360) - 180); if (d > mx) mx = d; });
+        return mx <= 0.8;
+    }
+    window.bgdSettled = bgdSettled;
     function getSmoothedBufferAzimuth() {
         if (azimuthRingBuffer.length === 0) return currentAzimuth;
         let sSin = 0, sCos = 0;
@@ -3792,14 +3802,18 @@
             filteredCos = rawCos;
             isFilterInitialized = true;
         } else {
-            filteredSin = filteredSin + smoothAlpha * (rawSin - filteredSin);
-            filteredCos = filteredCos + smoothAlpha * (rawCos - filteredCos);
+            // Адаптивное сглаживание: в покое — сильное (0,05), при повороте фильтр догоняет быстрее, иначе значение «ползёт» за телефоном
+            var fAz = Math.atan2(filteredSin, filteredCos) * 180 / Math.PI, dAz = Math.abs(((heading - fAz + 540) % 360) - 180);
+            var al = dAz > 12 ? 0.4 : dAz > 5 ? 0.2 : dAz > 2 ? 0.1 : smoothAlpha;
+            filteredSin = filteredSin + al * (rawSin - filteredSin);
+            filteredCos = filteredCos + al * (rawCos - filteredCos);
         }
 
         let smoothedHeading = (Math.atan2(filteredSin, filteredCos) * 180 / Math.PI + 360) % 360;
         let activeOffset = getCurrentOffsetDecimal();
         let sensorAzimuth = (smoothedHeading + activeOffset + 360) % 360;
 
+        bgdHist.push({ t: Date.now(), az: sensorAzimuth }); while (bgdHist.length && Date.now() - bgdHist[0].t > 1500) bgdHist.shift();
         // Накопление в буфер сглаживания
         azimuthRingBuffer.push(sensorAzimuth);
         if (azimuthRingBuffer.length > AZIMUTH_SMOOTH_BUFFER_SIZE) {
@@ -3895,7 +3909,7 @@
         const badge = document.getElementById('angle-turn-badge');
         
         if (currentSystemMode === 'magnetic') {
-            document.getElementById('live-azimuth').innerText = bgwAzText(currentAzimuth, 'a');
+            document.getElementById('live-azimuth').innerText = bgwAzText(currentAzimuth, 'a') + (bgdSettled() ? '' : ' ⏳');
             if (baseAzimuth !== null) {
                 let turnAngle = (currentTraverseDirection === 'counter-clockwise')
                     ? (baseAzimuth - currentAzimuth)
@@ -4106,7 +4120,17 @@
     // Строка журнала = линия, которая НАЧИНАЕТСЯ в точке (lat, lng) и идёт вперёд по азимуту на distance.
     //  • Магнитный / Лимб: точка = место стоянки таксатора, азимут — на следующую веху.
     //  • GPS-Курс: точка = Т-старт (gpsPoint1), азимут и длина — вектор до текущей позиции.
+    var capWait = false;
     function captureMeasurement() {
+        // Если азимут ещё «ползёт» после поворота — подождать до 2,5 с, пока устоится, и записать
+        if (currentSystemMode === 'magnetic' && !bgdSettled() && orientationSource !== 'external') {
+            if (capWait) return; capWait = true; showToast('⏳ Азимут устаивается… запишу сам, держите телефон на цели');
+            var t0 = Date.now(), iv = setInterval(function () { if (bgdSettled() || Date.now() - t0 > 2500) { clearInterval(iv); capWait = false; captureMeasurementNow(); } }, 100);
+            return;
+        }
+        captureMeasurementNow();
+    }
+    function captureMeasurementNow() {
         const isGpsMode = (currentSystemMode === 'gps_heading');
 
         if (isGpsMode) {
@@ -5747,13 +5771,10 @@ try { BgStake.init(); } catch (e) { console.error(e); }
 #toast-message { z-index: 100000 !important; }
 #bgw-fs-arrow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 6; }
 #bgw-guide { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 12; pointer-events: none; display: none; }
-#bgw-float { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9000; display: none; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); background: linear-gradient(to top, rgba(0,0,0,.55), rgba(0,0,0,0)); pointer-events: none; }
-#bgw-float button { pointer-events: auto; width: 100%; min-height: 58px; border: 0; border-radius: 14px; font-weight: 800; font-size: 18px; color: #fff; background: #15803D; box-shadow: 0 4px 14px rgba(0,0,0,.4); }
 #bgw-info { font-size: 12.5px; font-weight: 600; text-align: center; padding: 5px 8px; margin-top: 4px; border-radius: 8px; background: rgba(124,58,237,.10); color: #6D28D9; display: none; }
-body.bgw-simple #bgw-b-lock, body.bgw-simple #bgw-b-tick, body.bgw-simple #bgw-b-int, body.bgw-simple #bgw-b-float,
+body.bgw-simple #bgw-b-lock, body.bgw-simple #bgw-b-tick, body.bgw-simple #bgw-b-int,
 body.bgw-simple #bgw-b-plan, body.bgw-simple #bgw-b-planundo, body.bgw-simple #bgw-info { display: none !important; }
 </style>
-<div id="bgw-float"><button onclick="captureMeasurement()">➕ ЗАПИСАТЬ ТОЧКУ</button></div>
 <script>
 /* ===== Простой/Полный режим, створ, намётка, засечки, целые градусы, сглаживание GPS (БГ-ХНС ПРО) ===== */
 
@@ -5847,9 +5868,8 @@ function bgwGps(lat, lng, acc, ts) {
 }
 var BgWalk = (function () {
     var $ = function (i) { return document.getElementById(i); };
-    var tgt = null, devS = 0, timer = 0, inTol = false, lastTap = 0, plan = null, n10 = 0;
+    var tgt = null, devS = 0, timer = 0, inTol = false, plan = null, n10 = 0;
     try { plan = JSON.parse(localStorage.getItem('bgw_plan') || 'null'); } catch (e) { plan = null; }
-    var floatOn = (function () { try { return localStorage.getItem('bgw_float') !== '0'; } catch (e) { return true; } })();
     function liveAz() {
         if (typeof currentSystemMode !== 'undefined' && currentSystemMode === 'gps_heading') return calculatedGpsAzimuth;
         return (azimuthRingBuffer && azimuthRingBuffer.length) ? getSmoothedBufferAzimuth() : currentAzimuth;
@@ -5963,7 +5983,6 @@ var BgWalk = (function () {
         el.innerText = (c.plan ? '📐 После намётки (' + plan.legs.length + ' ст.): ' : '🎯 Замкнуть отсюда: ') + (c.d < 1 ? 'уже в начале хода' : 'до начала ' + Math.round(c.d) + ' м · азимут ' + Math.round(c.az) + '°');
     }
     function toggleInt() { var on = !bgwIntMode(); try { localStorage.setItem('bgw_int', on ? '1' : '0'); } catch (e) { } bgwShown = {}; syncBtns(); showToast(on ? 'Градусы: целые (без «дрожащих» десятых)' : 'Градусы: с десятыми'); }
-    function toggleFloat() { floatOn = !floatOn; try { localStorage.setItem('bgw_float', floatOn ? '1' : '0'); } catch (e) { } syncBtns(); floatUpdate(); showToast(floatOn ? 'Нижняя кнопка записи и двойной тап включены' : 'Нижняя кнопка записи выключена'); }
     function toggleMode() {
         var s = !bgwSimple(); try { localStorage.setItem('bgw_mode', s ? 'simple' : 'full'); } catch (e) { }
         applyMode(); showToast(s ? 'Простой режим: прицелились — «ТОЧКА» — пошли' : 'Полный режим: створ, засечки, намётка, градусы');
@@ -5976,14 +5995,6 @@ var BgWalk = (function () {
     }
     function syncBtns() {
         var b = $('bgw-b-int'); if (b) b.innerText = bgwIntMode() ? '🔢 Градусы: целые' : '🔢 Градусы: с десятыми';
-        var f = $('bgw-b-float'); if (f) f.innerText = floatOn ? '⬇ Нижняя кнопка + двойной тап: вкл' : '⬇ Нижняя кнопка + двойной тап: выкл';
-    }
-    var wrapVisible = false;
-    function floatUpdate() {
-        var f = $('bgw-float'); if (!f) return;
-        var show = floatOn && wrapVisible && (typeof currentSystemMode === 'undefined' || currentSystemMode === 'magnetic');
-        f.style.display = show ? 'block' : 'none';
-        document.body.style.paddingBottom = show ? '84px' : '';
     }
     function drawFsArrow() {
         var m = $('fullscreen-compass-modal'), cv = $('bgw-fs-arrow'); if (!cv || !m || m.style.display !== 'flex') return;
@@ -6003,17 +6014,10 @@ var BgWalk = (function () {
     function ensureLoop() { if (!timer) timer = setInterval(loop, 70); }
     function init() {
         syncBtns(); applyMode();
-        var wr = document.querySelector('.camera-viewport-wrapper');
-        if (wr && window.IntersectionObserver) { new IntersectionObserver(function (e) { wrapVisible = e[0].isIntersecting; floatUpdate(); }, { threshold: 0.35 }).observe(wr); }
-        setInterval(floatUpdate, 1500);
-        if (wr) wr.addEventListener('touchend', function (e) {
-            if (!floatOn || e.changedTouches.length !== 1 || e.target.closest('button')) return;
-            var n = Date.now(); if (n - lastTap < 350) { lastTap = 0; if (typeof captureMeasurement === 'function') { captureMeasurement(); } } else lastTap = n;
-        }, { passive: true });
         ensureLoop();
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
-    return { lock: lock, tick: tick, toggleInt: toggleInt, toggleFloat: toggleFloat, toggleMode: toggleMode, target: target, afterCapture: afterCapture, planAdd: planAdd, planUndo: planUndo, planPts: planPts, drawPlan: drawPlan };
+    return { lock: lock, tick: tick, toggleInt: toggleInt, toggleMode: toggleMode, target: target, afterCapture: afterCapture, planAdd: planAdd, planUndo: planUndo, planPts: planPts, drawPlan: drawPlan };
 })();
 </script>
 
