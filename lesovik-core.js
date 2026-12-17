@@ -43,6 +43,7 @@
         "HNS-71JK-ADR57Q": new Date(2026, 10, 30),   // Алексей Гуров до 30 ноя 26 года
         "HNS-GTIZ-6FPRH0": new Date(2026, 11, 1),   // Хладогор чей то сын до 01 дек 26 года
         "HNS-HFKH-KE9FLU": new Date(2026, 10, 25), //  Яндекс Николай
+        "HNS-7MQ5-3Y10TS": new Date(2026, 11, 24), // Евгений на 7 дней до 24 дек. 2026 г.
     };
 
     function generateWebDeviceId() {
