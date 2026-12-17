@@ -72,6 +72,9 @@ nav button.on{background:var(--card);font-weight:600;color:var(--g)}
 #split::after{content:'';width:4px;height:64px;border-radius:2px;background:var(--b)}
 #split:hover::after,#split.drag::after{background:var(--g)}
 @media(max-width:1000px){#split{display:none}}
+#zbar{display:none}
+@media(max-width:1000px){#zbar{display:flex;align-items:center;gap:8px;padding:6px 2px}#zbar button{padding:6px 12px;font-size:15px}#zbar span{min-width:46px;text-align:center;font-weight:600}#sheetwrap{-webkit-overflow-scrolling:touch}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .wrap>*,.leftcol>*,.panel,details>.in{min-width:0}
 html,body{max-width:100%;overflow-x:hidden}
 @media(max-width:600px){.row3{grid-template-columns:1fr}.panel{padding:10px}header .sub{display:none}input,select,textarea{font-size:16px}table.st input{font-size:13px}}
@@ -167,7 +170,15 @@ table.st input{min-width:46px;width:62px}table.st input[data-st$=".sp"]{width:90
 #help-modal h2{margin:0 0 6px;font-size:20px;color:var(--g)}#help-modal h3{margin:16px 0 4px;font-size:16px;color:var(--g)}
 #help-modal ul,#help-modal ol{margin:4px 0 4px 20px;padding:0}#help-modal li{margin:2px 0}
 #help-modal .hx{float:right}#help-modal .note{background:rgba(180,140,0,.12);border-left:4px solid #b88a00;padding:6px 10px;margin:8px 0;border-radius:4px}
-@media print{#help-modal{display:none!important}}
+@media print{#help-modal,.mdl{display:none!important}}
+.mdl{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9500;overflow:auto;padding:10px;display:none}
+.mdl .hb{background:var(--card);color:var(--t);max-width:900px;margin:0 auto;border-radius:12px;padding:16px 20px 20px;line-height:1.45;font-size:15px}
+.mdl h2{margin:0 0 6px;font-size:19px;color:var(--g)}.mdl h3{margin:14px 0 4px;font-size:15.5px;color:var(--g)}
+.mdl .hx{float:right}.mdl ul{margin:4px 0 4px 20px;padding:0}.mdl li{margin:3px 0}
+.mdl .note{background:rgba(180,140,0,.12);border-left:4px solid #b88a00;padding:6px 10px;margin:8px 0;border-radius:4px}
+.mdl table{border-collapse:collapse;width:100%;font-size:13.5px}.mdl th,.mdl td{border:1px solid var(--b);padding:4px 6px;vertical-align:top}.mdl th{background:var(--g2)}
+.mdl label.pk{display:flex;gap:8px;align-items:flex-start;padding:6px 4px;border-bottom:1px solid var(--b);text-transform:none;font-weight:normal;font-size:14px;margin:0;color:inherit}
+.mdl label.pk input{margin-top:3px;flex:none}.mdl label.pk small{display:block;color:var(--mut,#667)}
 #sch-modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9000;overflow:auto;padding:10px}
 .sch-box{background:var(--card);border-radius:10px;padding:10px;max-width:1100px;margin:0 auto}
 .sch-bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
@@ -192,7 +203,8 @@ table.st input{min-width:46px;width:62px}table.st input[data-st$=".sp"]{width:90
   .wrap,.wrap.split{display:block!important;height:auto!important}
   #split{display:none!important}
   #sheetwrap{background:none;padding:0;max-height:none;overflow:visible;position:static}
-  #doc{margin:0;width:auto}
+  #doc{margin:0!important;width:auto;transform:none!important;-webkit-transform:none!important}
+  #zbar{display:none!important}
   #doc .pg,#doc .pb{box-shadow:none;margin:0;min-height:0;padding:0}
   #doc .pg::before,#doc .pb::before{display:none}
   #doc .pg{break-after:auto}
@@ -210,6 +222,7 @@ table.st input{min-width:46px;width:62px}table.st input[data-st$=".sp"]{width:90
   <a class="brand" href="index.html" title="Лесовик PRO"><img src="logo.jpeg" alt="Лесовик PRO" class="brand-logo" onerror="this.style.display='none'"><span>Договоры ПРО</span><em class="beta">БЕТА</em></a>
   <span class="sub">Типовой договор купли-продажи лесных насаждений · приказ Минприроды № 122 от 06.03.2026</span>
   <span class="sp"></span>
+  <button id="b-memo" title="Нормативы заготовки гражданами древесины (закон Республики Коми)">📋 Памятка</button>
   <button id="b-help" title="Как пользоваться страницей">? Инструкция</button>
   <button id="b-theme" title="Светлая / тёмная тема">◐</button>
   <button id="b-new">Новый договор</button>
@@ -271,8 +284,9 @@ table.st input{min-width:46px;width:62px}table.st input[data-st$=".sp"]{width:90
       <option>федеральной</option><option>субъекта Российской Федерации</option><option>муниципальной</option>
     </select>
     <div id="f-p30"><label>Цель заготовки древесины (п. 1, ст. 30)</label>
-      <input data-k="purpose30" list="dl-p30" placeholder="отопление, возведение строений и иные собственные нужды">
-      <datalist id="dl-p30"><option>отопление</option><option>возведение строений</option><option>отопление и возведение строений</option><option>иные собственные нужды</option></datalist>
+      <textarea data-k="purpose30" rows="3" placeholder="Можно несколько через «;». Например: отопление индивидуального жилого дома, имеющего печное отопление; строительство и (или) ремонт хозяйственных построек"></textarea>
+      <p style="margin:6px 0"><button type="button" class="sm" id="p30-pick">Выбрать цели по закону Республики Коми…</button> <button type="button" class="sm" id="p30-memo">📋 Памятка инспектору</button></p>
+      <div id="p30-info" class="hint"></div>
     </div>
   </div></details>
 
@@ -395,6 +409,7 @@ table.st input{min-width:46px;width:62px}table.st input[data-st$=".sp"]{width:90
 </div>
 
 <div id="split" role="separator" aria-orientation="vertical" title="Потяните, чтобы изменить ширину панелей. Двойной щелчок — сбросить"></div>
+<div id="zbar"><button type="button" id="z-out" aria-label="Уменьшить">−</button><span id="z-lab">100%</span><button type="button" id="z-in" aria-label="Увеличить">+</button><button type="button" id="z-fit">По ширине экрана</button></div>
 <div id="sheetwrap"><div id="doc"></div></div>
 </div>
 </section>
@@ -488,6 +503,49 @@ table.st input{min-width:46px;width:62px}table.st input[data-st$=".sp"]{width:90
   <p><button id="b-exp">Скачать копию (реквизиты, ставки, журнал)</button></p>
   <p><label>Восстановить из файла копии</label><input type="file" id="b-imp" accept=".json"></p>
 </div></section>
+<div id="p30-modal" class="mdl"><div class="hb">
+<button class="hx" data-close="p30-modal">✕ Закрыть</button>
+<h2>Цель заготовки: выбор по закону</h2>
+<p>Отметьте одну или несколько целей: формулировки взяты из ст. 4(1) Закона Республики Коми «О регулировании лесных отношений на территории Республики Коми» (в ред. от 11.12.2023 № 105-РЗ), справа норматив. Свою цель можно дописать внизу.</p>
+<div id="p30-list"></div>
+<label style="margin-top:10px">Своя формулировка (необязательно)</label><input id="p30-own" placeholder="Например: иные собственные нужды">
+<p style="margin-top:10px"><button type="button" id="p30-apply" class="primary">Вставить в поле «Цель заготовки»</button> <button type="button" data-close="p30-modal">Отмена</button></p>
+<div class="hint">Выбранное добавляется к тому, что уже написано в поле, повторов не будет. Текст в поле можно править как угодно.</div>
+</div></div>
+<div id="memo-modal" class="mdl"><div class="hb">
+<button class="hx" data-close="memo-modal">✕ Закрыть</button>
+<h2>Памятка инспектору: заготовка гражданами древесины для собственных нужд</h2>
+<p>Ст. 4(1) Закона Республики Коми «О регулировании лесных отношений на территории Республики Коми», в редакции Закона от 11.12.2023 № 105-РЗ. Объёмы указаны как <b>древесина на корню</b>: совокупный общий запас деловой, дровяной древесины и её отходов.</p>
+<h3>Нормативы</h3>
+<div class="scroll"><table><tr><th>№</th><th>Цель</th><th>Норматив, м³</th><th>Периодичность, на кого</th></tr><tbody id="memo-norms"></tbody></table></div>
+<h3>Несколько собственников или пользователей</h3>
+<ul>
+<li>Строительство ИЖД, садового дома (пп. 1, 2, 10): древесина предоставляется <b>пропорционально размеру</b> имущественного права каждого, в пределах нормативов.</li>
+<li>Ремонт и реконструкция жилого дома, помещения; отопление; хозпостройки: <b>первому обратившемуся</b> в пределах нормативов. Для хозпостроек (п. 4) без учёта количества собственников и количества построек.</li>
+<li>Отопление дома с печным отоплением (пп. 5, 6), если им владеют двое и более: норматив предоставляется <b>на каждую часть дома</b>, имеющую печное отопление.</li>
+<li>Подогрев воды колонкой (п. 12) и приготовление пищи (п. 13): первому обратившемуся, без учёта числа собственников.</li>
+</ul>
+<h3>Заготовка вне периодичности</h3>
+<p>При полной утрате или частичном повреждении жилого дома, жилого помещения, хозяйственных построек вследствие непреодолимой силы (пожары, стихийные бедствия и др.) гражданин вправе заготовить древесину <b>без учёта периодичности</b> по пп. 1–8, в пределах нормативов.</p>
+<h3>Многодетные семьи</h3>
+<p>Для родителей (усыновителей) трёх и более детей — граждан РФ до 18 лет (включая усыновлённых, пасынков и падчериц): для строительства ИЖД с деревянными несущими конструкциями (п. 1) нормативы <b>увеличиваются на 15 м³ на каждого ребёнка</b>.</p>
+<h3>Понятия закона</h3>
+<ul>
+<li><b>Застройщик</b> — гражданин, который на своём земельном участке (собственность, аренда, безвозмездное или постоянное пользование) строит ИЖД (не начато либо на стадии фундамента), ремонтирует или реконструирует его, строит или ремонтирует садовый дом.</li>
+<li><b>Хозяйственные потребности</b> — строительство, ремонт мостков, заборов, колодцев и иные подобные нужды на землях населённых пунктов, садовых, огородных участках, участках для личного подсобного хозяйства.</li>
+<li><b>Традиционные промыслы</b> — изготовление деревянной утвари, посуды, лодок, лыж, саней (нарт) и других изделий.</li>
+<li><b>Ремонт</b> — замена или восстановление строительных конструкций, кроме несущих (отдельные элементы несущих — на аналогичные или улучшающие). <b>Реконструкция</b> — изменение параметров дома (высота, этажность, площадь, объём), в т. ч. надстройка, перестройка, расширение, замена несущих конструкций.</li>
+<li><b>Печное отопление</b> — печь либо автономная система отопления на дровах.</li>
+<li>Один год — календарный год.</li>
+</ul>
+<h3>Что стоит проверить (практические напоминания, не из закона)</h3>
+<ul>
+<li>Подтверждение права на дом или участок и, для отопления, наличие печного отопления.</li>
+<li>Что по этой цели не выбран норматив за период: смотрите вкладки «Журнал» и «Запас».</li>
+<li>Арктическая зона (п. 6, до 35 м³): территории определяются Федеральным законом «О государственной поддержке предпринимательской деятельности в Арктической зоне Российской Федерации».</li>
+</ul>
+<div class="note">Памятка составлена по тексту Закона № 105-РЗ от 11.12.2023. Закон мог измениться позднее: проверяйте действующую редакцию на официальном портале правовой информации (pravo.gov.ru).</div>
+</div></div>
 <div id="help-modal"><div class="hb">
 <button class="hx" id="help-x">✕ Закрыть</button>
 <h2>Как пользоваться генератором договоров</h2>
@@ -613,7 +671,7 @@ const RATES0={eli:{h1:50.16,h2:75.24,h3:100.32,h4:125.40,h5:250.81},wood:[{n:'Е
 const HC=[['h1','до 1 м'],['h2','1,1–2 м'],['h3','2,1–3 м'],['h4','3,1–4 м'],['h5','свыше 4,1 м']];
 let SE=JSON.parse(JSON.stringify(SELLER0)),RA=JSON.parse(JSON.stringify(RATES0)),REC=[],F={},scheme='',editId=null,SEOWN=null,STOCK=[],STSET={};
 
-function blankForm(){const t=todayISO();return {type:'E',buyerType:'citizen',num:'',date:t,place:SE.defPlace||'',basisKind:'decision',basisNum:'',basisDate:t,basisOrg:SE.defOrg||'',basisOther:'',ilStatus:'',ilDate:'',bPass:'',ownership:'федеральной',purpose30:'',
+function blankForm(){const t=todayISO();return {type:'E',buyerType:'citizen',num:'',date:t,place:SE.defPlace||'',basisKind:'decision',basisNum:'',basisDate:t,basisOrg:SE.defOrg||'',basisOther:'',p30ids:[],ilStatus:'',ilDate:'',bPass:'',ownership:'федеральной',purpose30:'',
  bFio:'',bBirth:'',payBank:'Сбербанк (онлайн)',payDate:'',withAppl:true,bDoc:'',bAddrLive:'',bAddrStay:'',bInn:'',bPhone:'',bBank:'',bRs:'',bKs:'',bBik:'',bName:'',bAddrLegal:'',bAddrPost:'',blInn:'',bKpp:'',bOgrn:'',bOkpo:'',blBank:'',blRs:'',blKs:'',blBik:'',bRepPos:'',bRepFioGen:'',bRepFio:'',bRepBasis:'',blPhone:'',useProxy:false,pFio:'',pDoc:'',pPoa:'',pAddr:'',pPhone:'',
  locSubject:SE.defSubject||'Республика Коми',locDistrict:SE.defDistrict||'',locLes:SE.defLes||'',locUch:SE.defUch||'',locUroch:'',locKv:'',locVyd:'',formaRubki:'',vidRubki:'',noCut:'',vyvoz:'',cleanMethod:'',cleanTerm:'',start:'',end:'',
  woodRows:[{kv:'',vyd:'',dl:'',area:'',hoz:'',sp:'',kr:'',sr:'',ml:'',dr:'',fgis:''}],eliRows:[{kv:'',vyd:'',area:'',sp:'Ель',h1:'',h2:'',h3:'',h4:'',h5:'',fgis:''}],calc:[],
@@ -873,7 +931,7 @@ function checks(){const w=[];const e=(c,m)=>{if(c)w.push(m)};const t=F.type;
  e(!SE.ks,'У продавца не указан к/с (единый казначейский счёт) — добавьте, когда узнаете');
  e(!SE.ogrn||!SE.okpo,'У продавца не указаны ОГРН и/или ОКПО (есть в форме)');
  if(F.basisKind==='auction')e(!F.basisNum.trim()||!isoOk(F.basisDate),'Не указаны номер и дата протокола аукциона');
- if(t==='W30')e(!F.purpose30.trim(),'Не указана цель заготовки древесины (отопление, строения и т.п.)');
+ if(t==='W30'){e(!F.purpose30.trim(),'Не указана цель заготовки древесины (отопление, строения и т.п.)');const cap=p30Cap();if(cap){const tot=F.woodRows.reduce((a,x)=>a+pNum(x.kr)+pNum(x.sr)+pNum(x.ml)+pNum(x.dr),0);e(tot>cap+0.0005,'Объём по договору ('+fmtVol(r3(tot))+' м³) больше суммы нормативов по выбранным целям ('+cap+' м³): проверьте по памятке (многодетным + 15 м³ на ребёнка)')}}
  if(F.buyerType==='citizen'){e(!F.bFio.trim(),'Не указано ФИО покупателя');e(!F.bDoc.trim(),'Не указаны данные документа покупателя');e(!F.bAddrLive.trim(),'Не указан адрес регистрации покупателя')}
  else{e(!F.bName.trim(),'Не указано наименование юрлица');e(!F.blInn.trim()||!F.bKpp.trim(),'Не указаны ИНН/КПП юрлица');e(!F.bRepFioGen.trim()||!F.bRepBasis.trim(),'Не указан представитель юрлица и основание полномочий')}
  if(F.useProxy)e(!F.pFio.trim()||!F.pPoa.trim(),'Не заполнены данные представителя по доверенности');
@@ -923,11 +981,17 @@ function setPaneW(px,save){const wrap=document.querySelector('.wrap');const tot=
  sp.addEventListener('pointerup',end);sp.addEventListener('pointercancel',end);
  sp.addEventListener('dblclick',()=>{try{localStorage.removeItem('dg_lw')}catch(e){}const wrap=document.querySelector('.wrap');wrap.style.removeProperty('--lw');setPaneW(520,false);wrap.style.removeProperty('--lw')});
  window.addEventListener('resize',layoutPane)})();
-function fitDoc(){const w=$('#sheetwrap'),d=$('#doc');if(!w||!d)return;d.style.zoom='';const k=Math.min(1,(w.clientWidth-12)/d.offsetWidth);if(k<1)d.style.zoom=k.toFixed(3)}
+let ZF=1;
+function fitDoc(){const w=$('#sheetwrap'),d=$('#doc');if(!w||!d)return;
+ d.style.zoom='';d.style.transform='';d.style.transformOrigin='';d.style.margin='';
+ const cs=getComputedStyle(w);const avail=w.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+ const small=window.innerWidth<=1000;const fit=Math.min(1,avail/d.offsetWidth);let k=fit*(small?ZF:1);k=Math.min(k,small?2.5:1);
+ if(Math.abs(k-1)>0.001){d.style.transformOrigin='0 0';d.style.transform='scale('+k.toFixed(4)+')';d.style.webkitTransform='scale('+k.toFixed(4)+')';d.style.margin='0 0 '+(-(d.offsetHeight*(1-k))).toFixed(1)+'px 0'}
+ const l=document.getElementById('z-lab');if(l)l.textContent=Math.round(k*100)+'%'}
 window.addEventListener('resize',()=>{try{fitDoc()}catch(e){}});
 function renderDoc(){$('#doc').innerHTML=buildDoc();try{fitDoc()}catch(e){}}
 let rt=null;
-function refresh(){applyAuto();toggleUI();renderDoc();renderWarns();try{markNeed()}catch(e){}try{stHint()}catch(e){}clearTimeout(rt);rt=setTimeout(saveDraft,500)}
+function refresh(){applyAuto();toggleUI();renderDoc();renderWarns();try{p30Info()}catch(e){}try{markNeed()}catch(e){}try{stHint()}catch(e){}clearTimeout(rt);rt=setTimeout(saveDraft,500)}
 function saveDraft(){idbSet('draft',{F,scheme,editId})}
 
 /* ---------- события ---------- */
@@ -990,6 +1054,35 @@ function newForm(){if(SEOWN){SE=SEOWN;SEOWN=null;fillSeller();ovrBanner()}F=blan
 function afterLoad(){setFormToUI();edWood();edEli();edCalc();refresh();setFormToUI()}
 
 /* ---------- подсказки, пример, сводка ---------- */
+const P30=[
+ {n:1,t:'строительство индивидуального жилого дома с несущими конструкциями из деревянных элементов',lim:150,note:'до 150 м³ в течение 20 лет на одного застройщика'},
+ {n:2,t:'строительство индивидуального жилого дома с несущими конструкциями из иных или смешанных материалов',lim:50,note:'до 50 м³ в течение 20 лет на одного застройщика'},
+ {n:3,t:'ремонт и (или) реконструкция жилого дома, части жилого дома, жилого помещения в деревянном многоквартирном доме, в деревянном доме блокированной застройки',lim:20,note:'до 20 м³ один раз в 5 лет на одного застройщика'},
+ {n:4,t:'строительство и (или) ремонт хозяйственных построек',lim:20,note:'до 20 м³ один раз в 5 лет на все постройки на одном участке'},
+ {n:5,t:'отопление индивидуального жилого дома, жилых помещений в многоквартирном доме, в доме блокированной застройки, имеющих печное отопление',lim:25,note:'до 25 м³ один раз в год'},
+ {n:6,t:'отопление индивидуального жилого дома, жилых помещений в многоквартирном доме, в доме блокированной застройки, имеющих печное отопление, на территории Республики Коми, относящейся к Арктической зоне Российской Федерации',lim:35,note:'до 35 м³ один раз в год (Арктическая зона)'},
+ {n:7,t:'отопление хозяйственных построек, имеющих печное отопление',lim:5,note:'до 5 м³ один раз в год независимо от числа построек'},
+ {n:8,t:'хозяйственные потребности, связанные со спецификой традиционной деятельности населения сельских населённых пунктов, ведением садоводства, огородничества, личного подсобного хозяйства',lim:5,note:'до 5 м³ один раз в 5 лет'},
+ {n:9,t:'осуществление традиционных промыслов',lim:5,note:'до 5 м³ один раз в год'},
+ {n:10,t:'строительство садового дома на садовом земельном участке',lim:70,note:'до 70 м³ один раз в 20 лет на одного застройщика'},
+ {n:11,t:'ремонт садового дома на садовом земельном участке',lim:20,note:'до 20 м³ один раз в 20 лет на одного застройщика'},
+ {n:12,t:'подогрев воды в жилых помещениях многоквартирных домов с центральным отоплением, оборудованных дровяными водогрейными колонками (титанами)',lim:5,note:'до 5 м³ один раз в год'},
+ {n:13,t:'приготовление пищи в жилых помещениях в многоквартирном доме, в доме блокированной застройки, имеющих центральное отопление и оборудованных печью для приготовления пищи',lim:5,note:'до 5 м³ один раз в год'}];
+function mdlOpen(id){const m=document.getElementById(id);m.style.display='block';m.scrollTop=0}
+function p30Open(){const L=$('#p30-list');const cur=(F.p30ids||[]).map(Number);
+ L.innerHTML=P30.map(x=>'<label class="pk"><input type="checkbox" data-p30="'+x.n+'"'+(cur.includes(x.n)?' checked':'')+'><span>'+x.t+'<small>п. '+x.n+' ч. 1 ст. 4(1): '+x.note+'</small></span></label>').join('');
+ $('#p30-own').value='';mdlOpen('p30-modal')}
+function p30Apply(){const ids=[...document.querySelectorAll('#p30-list input:checked')].map(i=>+i.dataset.p30);const own=$('#p30-own').value.trim();
+ const parts=String(F.purpose30||'').split(/\s*;\s*/).map(x=>x.trim()).filter(Boolean);
+ ids.forEach(n=>{const t=P30.find(x=>x.n===n).t;if(!parts.some(x=>x.toLowerCase()===t.toLowerCase()))parts.push(t)});
+ if(own&&!parts.some(x=>x.toLowerCase()===own.toLowerCase()))parts.push(own);
+ F.p30ids=ids;F.purpose30=parts.join('; ');const i=$('[data-k="purpose30"]');if(i)i.value=F.purpose30;document.getElementById('p30-modal').style.display='none';refresh()}
+function openMemo(){const T=$('#memo-norms');if(!T.innerHTML)T.innerHTML=P30.map(x=>'<tr><td>'+x.n+'</td><td>'+x.t+'</td><td style="white-space:nowrap">до '+x.lim+'</td><td>'+x.note.replace(/^до \d+ м³ /,'')+'</td></tr>').join('');mdlOpen('memo-modal')}
+document.addEventListener('click',e=>{const t=e.target;if(t.dataset&&t.dataset.close)document.getElementById(t.dataset.close).style.display='none';else if(t.classList&&t.classList.contains('mdl'))t.style.display='none'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.mdl').forEach(m=>m.style.display='none')});
+function p30Cap(){const ids=(F.p30ids||[]).map(Number);return ids.reduce((a,n)=>a+((P30.find(x=>x.n===n)||{}).lim||0),0)}
+function p30Info(){const el=$('#p30-info');if(!el)return;const ids=(F.p30ids||[]).map(Number);
+ el.textContent=ids.length?'Выбрано по закону: '+ids.map(n=>'п. '+n).join(', ')+'. Нормативы суммарно: до '+p30Cap()+' м³ древесины на корню (многодетным по п. 1 + 15 м³ на каждого ребёнка).':'Можно несколько целей: отметьте их кнопкой выше или вписывайте через «;».'}
 const PH_K={num:'Например: 3/2',place:'с. Корткерос',basisNum:'Номер решения / протокола',basisOrg:'Министерство природных ресурсов и экологии Республики Коми',purpose30:'отопление, возведение строений и иные собственные нужды',
  bFio:'Сидоров Пётр Алексеевич',bAddrLive:'Республика Коми, с. Корткерос, ул. Советская, д. 1',bAddrStay:'если отличается',bInn:'необязательно',bPhone:'+7 …',bBank:'необязательно',bRs:'',bKs:'',bBik:'',
  bName:'ООО «Лесоруб»',bAddrLegal:'167000, г. Сыктывкар, …',bAddrPost:'если отличается',blInn:'1101000000',bKpp:'110101001',bOgrn:'1021100000000',bOkpo:'',blBank:'',blRs:'',blKs:'',blBik:'',bRepPos:'директора',bRepFioGen:'Иванова Ивана Ивановича',bRepFio:'Иванов И.И.',bRepBasis:'устава',blPhone:'+7 …',
@@ -1015,7 +1108,7 @@ function sellerDemo(){Object.assign(SE,SELLER_DEMO);idbSet('seller',SE);fillSell
 function fillDemo(){
  Object.assign(F,{num:F.num||'3/2',place:SE.defPlace||'с. Корткерос',basisKind:(F.basisKind==='auction'?'auction':'decision'),basisNum:'5',basisDate:F.date||todayISO(),basisOther:'распоряжения '+(SE.defOrg||'ГУ РК «Корткеросское лесничество»')+' от '+fmtDMY(F.date||todayISO())+' № 5',bPass:'8700 881122',locSubject:SE.defSubject||'Республика Коми',locDistrict:SE.defDistrict||'Корткеросский район',locLes:SE.defLes||'ГУ РК «Корткеросское лесничество»',locUch:SE.defUch||'Корткеросское участковое лесничество',locKv:'12',locVyd:'5',area:'1,2',
   bFio:'Сидоров Пётр Алексеевич',bDoc:'паспорт гражданина РФ серия 8700 № 881122, выдан 20.06.2000 МВД по Республике Коми',bAddrLive:'Республика Коми, с. Корткерос, ул. Советская, д. 1',bPhone:'+7 900 000-00-00',
-  bName:'ООО «Лесоруб»',bAddrLegal:'167000, г. Сыктывкар, ул. Лесная, д. 1',blInn:'1101000000',bKpp:'110101001',bOgrn:'1021100000000',bRepPos:'директора',bRepFioGen:'Иванова Ивана Ивановича',bRepFio:'Иванов И.И.',bRepBasis:'устава',blPhone:'+7 8212 00-00-00',purpose30:'отопление'});
+  bName:'ООО «Лесоруб»',bAddrLegal:'167000, г. Сыктывкар, ул. Лесная, д. 1',blInn:'1101000000',bKpp:'110101001',bOgrn:'1021100000000',bRepPos:'директора',bRepFioGen:'Иванова Ивана Ивановича',bRepFio:'Иванов И.И.',bRepBasis:'устава',blPhone:'+7 8212 00-00-00',purpose30:P30[4].t,p30ids:[5]});
  F.bBirth='1975-05-13';F.payDate=F.date;F.eliRows=[{kv:'12',vyd:'5',area:'1,2',sp:'Ель',h1:'',h2:'',h3:'2',h4:'',h5:'',fgis:'12:5'}];
  F.woodRows=[{kv:'12',vyd:'5',dl:'1',area:'1,2',hoz:'Хвойное',sp:'Ель',kr:'5',sr:'8,5',ml:'',dr:'2',fgis:'12:5:1'}];
  F.calc=[];setFormToUI();edWood();edEli();edCalc();fillCalc();toast('Пример договора заполнен — проверьте и замените своими данными')}
@@ -1027,6 +1120,7 @@ const KIND_ORDER=['W30','E','AUC','W29'];
 const ILT={'':'не сдан',fgis:'сдан во ФГИС ЛК',manual:'сдан вручную'};
 function kindOf(f){return f.type==='E'?'E':(f.type==='W30'?'W30':(f.basisKind==='auction'?'AUC':'W29'))}
 function fgisCompose(x){return [x.kv,x.vyd,x.dl].map(v=>String(v==null?'':v).trim()).filter(v=>v!=='').join(':')}
+function fgisParts(f){const rows=f.type==='E'?f.eliRows:f.woodRows;const o=[[],[],[]];(rows||[]).forEach(x=>{const v=String(x.fgis||'').trim();let p=v?v.split(/\s*:\s*/):[x.kv,x.vyd,x.dl];if(v&&p.length<3)p=[x.kv,x.vyd,x.dl];for(let i=0;i<3;i++){const t=String(p[i]==null?'':p[i]).trim();if(t&&!o[i].includes(t))o[i].push(t)}});return o.map(a=>a.join('; '))}
 function fgisOf(f){const rows=f.type==='E'?f.eliRows:f.woodRows;const out=[];(rows||[]).forEach(x=>{const v=String(x.fgis||'').trim()||fgisCompose(x);if(v&&!out.includes(v))out.push(v)});return out.join('; ')}
 function innOf(f){return String((f.buyerType==='legal'?f.blInn:f.bInn)||'').trim()}
 function passOf(f){if(f.buyerType==='legal')return '';const p=String(f.bPass||'').trim();if(p)return p;const m=String(f.bDoc||'').match(/сери[яи]\s*(\d{2}\s?\d{2})\s*(?:№|N|номер)?\s*(\d{6})/i);return m?m[1].replace(/\s/,' ')+' '+m[2]:''}
@@ -1034,16 +1128,16 @@ function buyerOf(f){return f.buyerType==='legal'?f.bName:f.bFio}
 function dmy(d){return isoOk(d)?d.split('-').reverse().join('.'):''}
 function suRecs(){const a=$('#su-from').value,b=$('#su-to').value,t=$('#su-type').value;
  return REC.filter(r=>{const f=r.F;return (!a||f.date>=a)&&(!b||f.date<=b)&&(!t||kindOf(f)===t)}).sort((x,y)=>(x.F.date||'').localeCompare(y.F.date||''))}
-function suData(k,recs){const E=k==='E';const head=['№ п/п','№ договора','Дата заключения','Покупатель','ИНН','Паспорт (серия, номер)','№ ФГИС ЛК (кв:выд:дел)'].concat(E?['Ели, шт.']:['Деловая, м³','Дрова, м³','Всего, м³']).concat(['Сумма, руб.','Отчёт ИЛ','Дата сдачи ИЛ']);
+function suData(k,recs){const E=k==='E';const head=['№ п/п','№ договора','Дата заключения','Покупатель','ИНН','Паспорт (серия, номер)','№ кв. ФГИС ЛК','№ выдела ФГИС ЛК','№ лесосеки ФГИС ЛК'].concat(E?['Ели, шт.']:['Деловая, м³','Дрова, м³','Всего, м³']).concat(['Сумма, руб.','Отчёт ИЛ','Дата сдачи ИЛ']);
  const T={del:0,dr:0,all:0,eli:0,sum:0};
  const rows=recs.map((r,i)=>{const f=r.F,s=recStats(f);T.del+=s.del;T.dr+=s.dr;T.all+=s.all;T.eli+=s.eli;T.sum+=s.sum;
-  return {id:r.id,cells:[i+1,f.num,dmy(f.date),buyerOf(f),innOf(f),passOf(f),fgisOf(f)].concat(E?[s.eli||'']:[s.del?fmtVol(r3(s.del)):'',s.dr?fmtVol(s.dr):'',s.all?fmtVol(r3(s.all)):'']).concat([fmtMoney(s.sum)]),il:f.ilStatus||'',ild:f.ilDate||''}});
+  return {id:r.id,cells:[i+1,f.num,dmy(f.date),buyerOf(f),innOf(f),passOf(f)].concat(fgisParts(f)).concat(E?[s.eli||'']:[s.del?fmtVol(r3(s.del)):'',s.dr?fmtVol(s.dr):'',s.all?fmtVol(r3(s.all)):'']).concat([fmtMoney(s.sum)]),il:f.ilStatus||'',ild:f.ilDate||''}});
  const tot=['ИТОГО: договоров '+recs.length].concat(E?[T.eli]:[fmtVol(r3(T.del)),fmtVol(T.dr),fmtVol(r3(T.all))]).concat([fmtMoney(r2(T.sum))]);
  return {head,rows,tot,E,done:recs.filter(r=>r.F.ilStatus).length}}
 function ilCell(id,st,d){return '<select data-il="'+esc(id)+'">'+Object.keys(ILT).map(v=>'<option value="'+v+'"'+(v===st?' selected':'')+'>'+ILT[v]+'</option>').join('')+'</select></td><td><input type="date" data-ild="'+esc(id)+'" value="'+esc(d)+'" style="min-width:128px">'}
 function renderSummary(){const recs=suRecs();let out='';
  KIND_ORDER.forEach(k=>{const rs=recs.filter(r=>kindOf(r.F)===k);if(!rs.length&&$('#su-type').value!==k&&$('#su-type').value!=='')return;if(!rs.length&&!$('#su-type').value)return;
-  const D=suData(k,rs);const nlead=7;
+  const D=suData(k,rs);const nlead=9;
   out+='<h4 style="margin:16px 0 4px;color:var(--g)">'+KIND_T[k]+' <span style="font-weight:normal;font-size:12px;color:var(--mut,#666)">· договоров: '+rs.length+', отчёт ИЛ сдан: '+D.done+'</span> <button class="sm" data-sucsv="'+k+'">CSV</button></h4><div class="scroll"><table class="jr">';
   out+='<tr>'+D.head.map(x=>'<th>'+x+'</th>').join('')+'</tr>';
   D.rows.forEach(r=>{out+='<tr>'+r.cells.map((c,i)=>'<td'+(i>=nlead?' style="text-align:right"':'')+'>'+esc(c)+'</td>').join('')+'<td>'+ilCell(r.id,r.il,r.ild)+'</td></tr>'});
@@ -1066,6 +1160,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.id==='bn-go'){$('nav button[data-v="se"]').click()}
  else if(b.id==='b-demo'){fillDemo();goal('gen_demo')}
  else if(b.id==='b-clear-form'){if(confirm('Очистить форму договора?'))newForm()}
+ else if(b.id==='z-in'){ZF=Math.min(4,ZF*1.25);fitDoc()}else if(b.id==='z-out'){ZF=Math.max(0.5,ZF/1.25);fitDoc()}else if(b.id==='z-fit'){ZF=1;fitDoc();$('#sheetwrap').scrollLeft=0}
+ else if(b.id==='p30-pick')p30Open();else if(b.id==='p30-apply')p30Apply();else if(b.id==='b-memo'||b.id==='p30-memo')openMemo();
  else if(b.dataset.sucsv)suCsv(b.dataset.sucsv);
  else if(b.id==='b-print')goal('gen_print');else if(b.id==='b-doc')goal('gen_doc');else if(b.id==='b-save')goal('gen_save')});
 
