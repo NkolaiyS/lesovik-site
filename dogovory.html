@@ -304,7 +304,7 @@ table.st input{min-width:46px;width:62px}table.st input[data-st$=".sp"]{width:90
     <label>Адрес регистрации по месту жительства</label><input data-k="bAddrLive">
     <label>Адрес регистрации по месту пребывания (если есть)</label><input data-k="bAddrStay">
     <div class="row3">
-      <div><label>ИНН (при наличии)</label><input data-k="bInn"></div>
+      <div id="f-inn"><label>ИНН (при наличии)</label><input data-k="bInn"></div><div id="f-snils"><label>СНИЛС</label><input data-k="bSnils" placeholder="000-000-000 00" inputmode="numeric"></div>
       <div><label>Серия и номер паспорта (для ведомости)</label><input data-k="bPass" placeholder="8700 881122"></div>
       <div><label>Телефон</label><input data-k="bPhone"></div>
     </div>
@@ -408,6 +408,7 @@ table.st input{min-width:46px;width:62px}table.st input[data-st$=".sp"]{width:90
 
   <details><summary>Отчётность: отчёт об использовании лесов (ИЛ)</summary><div class="in">
     <div class="row2">
+      <div><label>Цель использования (для ведомости)</label><select data-k="useGoal" title="ИЖС — индивидуальное жилищное строительство; РЖД — ремонт жилого дома; СХП — строительство хозяйственных построек; ОХП — отопление и хозяйственные нужды"><option value="">—</option><option>ИЖС</option><option>РЖД</option><option>СХП</option><option>ОХП</option><option value="own">Свой вариант…</option></select><input data-k="useGoalOwn" id="f-goalown" placeholder="Своя цель использования" style="margin-top:4px;display:none"></div>
       <div><label>Отчёт ИЛ</label><select data-k="ilStatus"><option value="">не сдан</option><option value="fgis">сдан во ФГИС ЛК</option><option value="manual">сдан вручную (на бумаге)</option></select></div>
       <div><label>Дата сдачи отчёта</label><input type="date" data-k="ilDate"></div>
     </div>
@@ -439,25 +440,22 @@ table.st input{min-width:46px;width:62px}table.st input[data-st$=".sp"]{width:90
 <section class="view" id="v-su"><div class="panel">
   <h3 style="margin:4px 0;color:var(--g)">Сводная ведомость (отчёт по договорам)</h3>
   <div class="hint">Строится по журналу и разбита по видам: граждане (ст. 30), ели, аукцион, прочие по ст. 29.1. В каждой таблице: дата заключения, ИНН, серия и номер паспорта, номер по ФГИС ЛК, объёмы, сумма и отметка о сдаче отчёта ИЛ (использования лесов). Отметку можно менять прямо здесь.</div>
+  <div class="row3" style="max-width:720px"><div><label>Источник данных</label><select id="su-mode"><option value="">Из журнала договоров</option><option value="man">Вручную (запасной вариант)</option></select></div></div>
+  <div id="su-man" style="display:none"></div>
   <div class="row3" style="max-width:720px">
     <div><label>С даты заключения</label><input type="date" id="su-from"></div>
     <div><label>По дату заключения</label><input type="date" id="su-to"></div>
     <div><label>Раздел</label><select id="su-type"><option value="">Все разделы</option><option value="W30">Граждане (ст. 30)</option><option value="E">Ели</option><option value="AUC">Аукцион</option><option value="W29">Прочие по ст. 29.1</option></select></div>
   </div>
-  <p><button id="su-prbtn" class="sm pri">🖨 Печать ведомости</button> <button id="su-csv" class="sm" data-sucsv="all">Скачать всё (CSV для Excel)</button></p>
-  <div id="su-blocks"></div>
-  <h3 style="margin:22px 0 4px;color:var(--g)">Отчёт по кварталам, выделам и делянкам</h3>
-  <div class="hint">Выберите квартал, выдел и/или делянку — в таблицу попадут все договоры, по которым заготовка идёт на этой делянке (учитываются период и раздел выше). Объёмы считаются по крупности и дровам, с итогами по делянке и общим итогом. Если в договоре несколько делянок, берутся только строки выбранной.</div>
-  <div class="row3" style="max-width:900px">
+  <div class="row3" style="max-width:720px">
     <div><label>Квартал</label><select id="su-kv"></select></div>
     <div><label>Выдел</label><select id="su-vyd"></select></div>
     <div><label>Делянка</label><select id="su-dl"></select></div>
   </div>
-  <div class="row3" style="max-width:900px">
-    <div><label>Показать</label><select id="su-grp"><option value="det">Подробно: договоры по делянкам, с итогами по делянке</option><option value="lot">Сводно по делянкам</option><option value="kv">Сводно по кварталам</option><option value="sp">Сводно по породам</option></select></div>
-    <div style="align-self:end"><button id="su-lots-csv" class="sm" data-sucsv="lots">CSV отчёта</button> <button id="su-lots-reset" class="sm">Сбросить фильтры</button></div>
-  </div>
-  <div id="su-lots"></div>
+  <div class="hint">Фильтры по кварталу, выделу и делянке работают прямо в таблицах ниже: остаются договоры с выбранным участком, объёмы (крупная, средняя, мелкая, дрова, отходы) считаются только по подходящим строкам, внизу — итог. Если в договоре несколько участков и выбран один из них, сумма в рублях по такому договору не показывается (расчёт ведётся по договору целиком).</div>
+  <p><button id="su-lots-reset" class="sm">Сбросить фильтры участка</button></p>
+  <p><button id="su-prbtn" class="sm pri">🖨 Печать ведомости</button> <button id="su-csv" class="sm" data-sucsv="all">Скачать всё (CSV для Excel)</button></p>
+  <div id="su-blocks"></div>
 </div></section>
 
 <!-- ===== ПРОДАВЕЦ ===== -->
@@ -672,7 +670,7 @@ let idb=null;
 function openDB(){return new Promise(res=>{try{if(!('indexedDB' in window))return res();const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('kv'))r.result.createObjectStore('kv')};r.onsuccess=()=>{idb=r.result;idb.onversionchange=()=>{idb.close();idb=null};res()};r.onerror=()=>res();r.onblocked=()=>res()}catch(e){res()}})}
 var SAVEERR={};
 function saveStatus(k,ok){if(ok)delete SAVEERR[k];else SAVEERR[k]=1;const b=document.getElementById('save-err');if(!b)return;const bad=Object.keys(SAVEERR).length;b.style.display=bad?'flex':'none'}
-async function saveRetry(){const m={seller:()=>SEOWN?null:SE,rates:()=>RA,records:()=>REC,stock:()=>STOCK,stockset:()=>STSET,draft:()=>({F,scheme,editId})};for(const k of Object.keys(SAVEERR)){const v=m[k]&&m[k]();if(v!=null)await idbSet(k,v);else delete SAVEERR[k]}saveStatus('',true);toast(Object.keys(SAVEERR).length?'Всё ещё не сохраняется — скачайте копию':'Сохранено')}
+async function saveRetry(){const m={seller:()=>SEOWN?null:SE,rates:()=>RA,records:()=>REC,stock:()=>STOCK,manual:()=>MAN,stockset:()=>STSET,draft:()=>({F,scheme,editId})};for(const k of Object.keys(SAVEERR)){const v=m[k]&&m[k]();if(v!=null)await idbSet(k,v);else delete SAVEERR[k]}saveStatus('',true);toast(Object.keys(SAVEERR).length?'Всё ещё не сохраняется — скачайте копию':'Сохранено')}
 document.addEventListener('click',e=>{if(e.target.id==='se-retry')saveRetry();else if(e.target.id==='se-exp'){const x=document.getElementById('b-exp');x&&x.click()}});
 function validBackup(d){const o=x=>x&&typeof x==='object'&&!Array.isArray(x);if(!o(d))return 'это не файл копии';
  if(!d.seller&&!d.rates&&!d.records&&!d.stock)return 'в файле нет данных';
@@ -688,10 +686,11 @@ function idbGet(k){return new Promise(res=>{const fallback=()=>{try{res(JSON.par
 const SELLER0={org:'Министерство природных ресурсов и экологии Республики Коми',repPosGen:'',repFioGen:'',repPosNom:'',repFioNom:'',basis:'',addr:'167000, г. Сыктывкар, ул. Интернациональная, д. 108а',post:'',inn:'1101160027',kpp:'110101001',ogrn:'',okpo:'',bank:'Отделение НБ Республики Коми Банка России//УФК по Республике Коми г. Сыктывкар',rs:'03100643000000010700',ks:'',bik:'018702501',payee:'УФК по Республике Коми (Минприроды РК)',kbk:'05311204011016000120',oktmo:'87616430',printPay:true};
 const RATES0={eli:{h1:50.16,h2:75.24,h3:100.32,h4:125.40,h5:250.81},wood:[{n:'Ель',h:'Хвойное',kr:'',sr:'',ml:'',dr:''},{n:'Сосна',h:'Хвойное',kr:'',sr:'',ml:'',dr:''},{n:'Береза',h:'Мягколиственное',kr:'',sr:'',ml:'',dr:''},{n:'Осина',h:'Мягколиственное',kr:'',sr:'',ml:'',dr:''}]};
 const HC=[['h1','до 1 м'],['h2','1,1–2 м'],['h3','2,1–3 м'],['h4','3,1–4 м'],['h5','свыше 4,1 м']];
+let MAN=[],SUMODE='';
 let SE=JSON.parse(JSON.stringify(SELLER0)),RA=JSON.parse(JSON.stringify(RATES0)),REC=[],F={},scheme='',editId=null,SEOWN=null,STOCK=[],STSET={};
 
 function blankForm(){const t=todayISO();return {type:'E',buyerType:'citizen',num:'',date:t,place:SE.defPlace||'',basisKind:'decision',basisNum:'',basisDate:t,basisOrg:SE.defOrg||'',basisOther:'',p30ids:[],ilStatus:'',ilDate:'',bPass:'',ownership:'федеральной',purpose30:'',
- bFio:'',bBirth:'',payBank:'Сбербанк (онлайн)',payDate:'',withAppl:true,bDoc:'',bAddrLive:'',bAddrStay:'',bInn:'',bPhone:'+7',bBank:'',bRs:'',bKs:'',bBik:'',bName:'',bAddrLegal:'',bAddrPost:'',blInn:'',bKpp:'',bOgrn:'',bOkpo:'',blBank:'',blRs:'',blKs:'',blBik:'',bRepPos:'',bRepFioGen:'',bRepFio:'',bRepBasis:'',blPhone:'+7',useProxy:false,pFio:'',pDoc:'',pPoa:'',pAddr:'',pPhone:'',
+ bFio:'',bBirth:'',payBank:'Сбербанк (онлайн)',payDate:'',withAppl:true,bDoc:'',bAddrLive:'',bAddrStay:'',bInn:'',bSnils:'',useGoal:'',useGoalOwn:'',bPhone:'+7',bBank:'',bRs:'',bKs:'',bBik:'',bName:'',bAddrLegal:'',bAddrPost:'',blInn:'',bKpp:'',bOgrn:'',bOkpo:'',blBank:'',blRs:'',blKs:'',blBik:'',bRepPos:'',bRepFioGen:'',bRepFio:'',bRepBasis:'',blPhone:'+7',useProxy:false,pFio:'',pDoc:'',pPoa:'',pAddr:'',pPhone:'',
  locSubject:SE.defSubject||'Республика Коми',locDistrict:SE.defDistrict||'',locLes:SE.defLes||'',locUch:SE.defUch||'',locUroch:'',locKv:'',locVyd:'',formaRubki:'',vidRubki:'',noCut:'',vyvoz:'',cleanMethod:'',cleanTerm:'',start:'',end:'',
  woodRows:[{kv:'',vyd:'',dl:'',area:'',hoz:'',sp:'',kr:'',sr:'',ml:'',dr:'',fgis:''}],eliRows:[{kv:'',vyd:'',area:'',sp:'Ель',h1:'',h2:'',h3:'',h4:'',h5:'',fgis:''}],calc:[],
  scale:'',area:'',legend:'',actNum:'',actDate:'',uin:'',electronic:false,optM:false,optP26:true,numMode:"off",_dirty:{}}}
@@ -718,6 +717,7 @@ function applyAuto(){const d=autoDefaults();F._dirty=F._dirty||{};for(const k in
 /* ---------- привязка полей ---------- */
 function setFormToUI(){$$('[data-k]').forEach(el=>{const k=el.dataset.k;if(el.type==='checkbox')el.checked=!!F[k];else el.value=F[k]==null?'':F[k]});}
 function onField(e){const el=e.target,k=el.dataset.k;if(!k)return;F[k]=el.type==='checkbox'?el.checked:el.value;
+  if(k==='bSnils'){const v=fmtSnils(el.value);if(v!==el.value)el.value=v;F[k]=v}
   if(PHK.includes(k)){const v=fmtPhone(el.value);if(v!==el.value)el.value=v;F[k]=v}
   if(k==='bPass'||k==='bDoc')syncPass(k);
   if(['noCut','formaRubki','vidRubki','vyvoz','cleanMethod','cleanTerm','end','start','locKv','locVyd'].includes(k)){F._dirty[k]=true;
@@ -728,8 +728,8 @@ function resetAutoOnType(){['formaRubki','vidRubki','vyvoz','cleanMethod','clean
 function onSeller(e){const el=e.target,k=el.dataset.s;SE[k]=el.type==='checkbox'?el.checked:el.value;idbSet('seller',SE);renderDoc();try{markNeed()}catch(e){}}
 
 /* ---------- таблицы редакторов ---------- */
-function edWood(){const r=F.woodRows;let h='<table class="ed"><tr><th>Кв.</th><th>Выд.</th><th>Дел.</th><th>Площадь га</th><th>Хозяйство, преобл. порода</th><th>Порода</th><th>Крупная</th><th>Средняя</th><th>Мелкая</th><th>Дрова</th><th>№ кв.<br>ФГИС ЛК</th><th>№ выд.<br>ФГИС ЛК</th><th>№ лес.<br>ФГИС ЛК</th><th></th></tr>';
- r.forEach((x,i)=>{h+='<tr>'+['kv','vyd','dl','area','hoz','sp','kr','sr','ml','dr','fk','fv','fd'].map(k=>k==='hoz'?'<td>'+selCell('data-w',i,k,x[k],HOZ_OPTS)+'</td>':k==='sp'?'<td>'+selCell('data-w',i,k,x[k],spOpts())+'</td>':'<td><input data-w="'+i+'.'+k+'" value="'+esc(x[k])+'"'+fgPh(x,k)+'></td>').join('')+'<td><button class="sm danger" data-wdel="'+i+'">✕</button></td></tr>'});
+function edWood(){const r=F.woodRows;let h='<table class="ed"><tr><th>Кв.</th><th>Выд.</th><th>Дел.</th><th>Площадь га</th><th>Хозяйство, преобл. порода</th><th>Порода</th><th>Крупная</th><th>Средняя</th><th>Мелкая</th><th>Дрова</th><th>Отходы</th><th>№ кв.<br>ФГИС ЛК</th><th>№ выд.<br>ФГИС ЛК</th><th>№ лес.<br>ФГИС ЛК</th><th></th></tr>';
+ r.forEach((x,i)=>{h+='<tr>'+['kv','vyd','dl','area','hoz','sp','kr','sr','ml','dr','ot','fk','fv','fd'].map(k=>k==='hoz'?'<td>'+selCell('data-w',i,k,x[k],HOZ_OPTS)+'</td>':k==='sp'?'<td>'+selCell('data-w',i,k,x[k],spOpts())+'</td>':'<td><input data-w="'+i+'.'+k+'" value="'+esc(x[k])+'"'+fgPh(x,k)+'></td>').join('')+'<td><button class="sm danger" data-wdel="'+i+'">✕</button></td></tr>'});
  h+='</table><button id="b-wadd" class="sm" style="margin-top:4px">+ строка</button><div class="hint">Объём в куб. м. Площадь лесосеки — в первой строке выдела, чтобы не задвоить в «Итого». Номера кв., выдела и лесосеки по ФГИС ЛК вносятся вручную для ведомости; если пусто, ведомость возьмёт кв., выд. и дел. из этой строки.</div>';$('#ed-wood').innerHTML=h}
 function edEli(){const r=F.eliRows;let h='<table class="ed"><tr><th>Кв.</th><th>Выд.</th><th>Площадь га</th><th>Порода</th>'+HC.map(c=>'<th>'+c[1]+'</th>').join('')+'<th>№ кв.<br>ФГИС ЛК</th><th>№ выд.<br>ФГИС ЛК</th><th>№ лес.<br>ФГИС ЛК</th><th></th></tr>';
  r.forEach((x,i)=>{h+='<tr>'+['kv','vyd','area','sp','h1','h2','h3','h4','h5','fk','fv','fd'].map(k=>k==='sp'?'<td>'+selCell('data-e',i,k,x[k],spOpts())+'</td>':'<td><input data-e="'+i+'.'+k+'" value="'+esc(x[k])+'"'+fgPh(x,k)+'></td>').join('')+'<td><button class="sm danger" data-edel="'+i+'">✕</button></td></tr>'});
@@ -977,6 +977,7 @@ function renderWarns(){const w=checks();$('#warns').innerHTML=w.length?'<details
 
 /* ---------- обновление ---------- */
 function toggleUI(){const t=F.type;
+ $('#f-inn').style.display=t==='E'?'none':'';$('#f-snils').style.display=t==='E'?'':'none';$('#f-goalown').style.display=F.useGoal==='own'?'':'none';
  $('#f-p30').style.display=t==='W30'?'':'none';$('#f-appl').style.display=t==='E'?'':'none';
  $('#buyer-citizen').style.display=F.buyerType==='citizen'?'':'none';
  $('#buyer-legal').style.display=F.buyerType==='legal'?'':'none';
@@ -1018,7 +1019,7 @@ function saveDraft(){idbSet('draft',{F,scheme,editId})}
 
 /* ---------- patch8: паспорт, телефон, списки, автовыделение, отмена/возврат ---------- */
 const CLEAN_OPTS=['в соответствии с технологической картой лесосечных работ','сбор порубочных остатков в кучи или валы с последующим сжиганием в соответствии с правилами пожарной безопасности в лесах','сбор порубочных остатков в кучи с оставлением на перегнивание','равномерное разбрасывание порубочных остатков по площади лесосеки','укладка порубочных остатков на трелёвочные волоки (при необходимости — для их укрепления)','измельчение порубочных остатков с оставлением на площади лесосеки','вынос порубочных остатков за пределы места заготовки по указанию Продавца','очистка лесосеки в соответствии с Правилами заготовки древесины и особенностями заготовки древесины в лесничествах'];
-const HOZ_OPTS=['Хвойное, Ель','Хвойное, Сосна','Мягколиственное, Берёза','Мягколиственное, Осина'];
+const HOZ_OPTS=['Хвойное, Ель','Хвойное, Сосна','Хвойное, Берёза','Хвойное, Осина','Мягколиственное, Берёза','Мягколиственное, Осина'];
 function fillCleanPick(){const sel=$('#clean-pick');if(!sel||sel.dataset.ok)return;sel.dataset.ok=1;CLEAN_OPTS.forEach((t,i)=>{const o=document.createElement('option');o.value=i;o.textContent=t.length>95?t.slice(0,92)+'…':t;sel.appendChild(o)})}
 function parsePass(t){const m=String(t||'').match(/сери[яи]\s*(\d{2}\s?\d{2})\s*(?:№|N|номер)?\s*(\d{6})/i);return m?m[1].replace(/\s/g,'')+' '+m[2]:''}
 function fmtPass(v){const d=String(v||'').replace(/\D/g,'').slice(0,10);return d.length>4?d.slice(0,4)+' '+d.slice(4):d}
@@ -1029,6 +1030,7 @@ function syncPass(k){
    if(!doc.trim())setK('bDoc','паспорт гражданина РФ серия '+m[1]+' № '+m[2]+', выдан ');
    else if(/сери[яи]\s*\d{2}\s?\d{2}\s*(?:№|N|номер)?\s*\d{6}/i.test(doc))setK('bDoc',doc.replace(/(сери[яи]\s*)\d{2}\s?\d{2}(\s*(?:№|N|номер)?\s*)\d{6}/i,'$1'+m[1]+'$2'+m[2]))}}
  if(k==='bDoc'){const v=parsePass(F.bDoc);if(v&&v!==F.bPass){F.bPass=v;const e=$('[data-k="bPass"]');if(e&&e!==document.activeElement)e.value=v}}}
+function fmtSnils(v){const d=String(v||'').replace(/\D/g,'').slice(0,11);let o=d.slice(0,3);if(d.length>3)o+='-'+d.slice(3,6);if(d.length>6)o+='-'+d.slice(6,9);if(d.length>9)o+=' '+d.slice(9,11);return o}
 function fmtPhone(v){let d=String(v||'').replace(/\D/g,'');if(d[0]==='8'||d[0]==='7')d=d.slice(1);d=d.slice(0,10);let o='+7';if(!d.length)return o;o+=' ('+d.slice(0,3);if(d.length>=3)o+=')';if(d.length>3)o+=' '+d.slice(3,6);if(d.length>6)o+='-'+d.slice(6,8);if(d.length>8)o+='-'+d.slice(8,10);return o}
 const PHK=['bPhone','blPhone','pPhone'];
 function phOut(v){const d=String(v||'').replace(/\D/g,'');return d.length>1?String(v):''}
@@ -1051,13 +1053,12 @@ function histGo(d){clearTimeout(HT);const sn=histSnap();if(sn&&HIST[HI]!==sn){HI
 function suPrint(){const recs=suRecs();if(!recs.length)return toast('Нет договоров для печати');
  const so=SEOWN||SE,a=$('#su-from').value,b=$('#su-to').value;
  const per=(a||b)?('за период '+(a?'с '+dmy(a):'')+(b?' по '+dmy(b):'')):'за весь период';
- let h='<h3>СВОДНАЯ ВЕДОМОСТЬ<br>договоров купли-продажи лесных насаждений</h3><div class="sh">'+esc(so.org||'')+(F.locLes||so.defLes?', '+esc(F.locLes||so.defLes):'')+'<br>'+per+' · дата формирования: '+dmy(todayISO())+'</div>';
+ let h='<h3>СВОДНАЯ ВЕДОМОСТЬ<br>договоров купли-продажи лесных насаждений</h3><div class="sh">'+esc(so.org||'')+(F.locLes||so.defLes?', '+esc(F.locLes||so.defLes):'')+'<br>'+per+' · дата формирования: '+dmy(todayISO())+(lotOn()?'<br>Участок: '+esc(lotNote()):'')+'</div>';
  KIND_ORDER.forEach(k=>{const rs=recs.filter(r=>kindOf(r.F)===k);if(!rs.length)return;const D=suData(k,rs);
   h+='<h4>'+esc(KIND_T[k])+' (договоров: '+rs.length+')</h4><table><tr>'+D.head.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr>';
-  D.rows.forEach(r=>{h+='<tr>'+r.cells.map((c,i)=>'<td'+(i>=12?' style="text-align:right"':'')+'>'+esc(c)+'</td>').join('')+'<td>'+esc(ILT[r.il]||'')+'</td><td>'+esc(dmy(r.ild))+'</td></tr>'});
-  h+='<tr><th colspan="12" style="text-align:left">'+esc(D.tot[0])+'</th>'+D.tot.slice(1).map(x=>'<th style="text-align:right">'+esc(x)+'</th>').join('')+'<th colspan="2"></th></tr></table>'});
- renderLots();{const L=lotsData(lotItemsCache);const f=[$('#su-kv').value&&'кв. '+$('#su-kv').value,$('#su-vyd').value&&'выд. '+$('#su-vyd').value,$('#su-dl').value&&'дел. '+$('#su-dl').value].filter(Boolean).join(', ');const t=lotTbl(L.wood,'Объёмы по кварталам, выделам и делянкам — древесина'+(f?' ('+f+')':''),'')+lotTbl(L.eli,'Ели'+(f?' ('+f+')':''),'');if(t)h+=t}
- h+='<div class="sg"><div>'+esc(so.repPosNom||'Государственный инспектор по охране леса')+'<div class="ln"></div><div class="cp">(должность)</div></div><div><div class="ln"></div><div class="cp">(подпись)</div></div><div>'+esc(so.repFioNom||'')+'<div class="ln"></div><div class="cp">(фамилия, инициалы)</div></div><div>«___» ____________ 20__ г.<div class="ln"></div><div class="cp">(дата)</div></div></div>';
+  D.rows.forEach(r=>{h+='<tr>'+r.cells.map((c,i)=>'<td'+(i>=13?' style="text-align:right"':'')+'>'+esc(c)+'</td>').join('')+'<td>'+esc(ILT[r.il]||'')+'</td><td>'+esc(dmy(r.ild))+'</td></tr>'});
+  h+='<tr><th colspan="13" style="text-align:left">'+esc(D.tot[0])+'</th>'+D.tot.slice(1).map(x=>'<th style="text-align:right">'+esc(x)+'</th>').join('')+'<th colspan="2"></th></tr></table>'});
+  h+='<div class="sg"><div>'+esc(so.repPosNom||'Государственный инспектор по охране леса')+'<div class="ln"></div><div class="cp">(должность)</div></div><div><div class="ln"></div><div class="cp">(подпись)</div></div><div>'+esc(so.repFioNom||'')+'<div class="ln"></div><div class="cp">(фамилия, инициалы)</div></div><div>«___» ____________ 20__ г.<div class="ln"></div><div class="cp">(дата)</div></div></div>';
  let box=$('#su-print');if(!box){box=document.createElement('div');box.id='su-print';document.body.appendChild(box)}box.innerHTML=h;
  const st=document.createElement('style');st.id='su-page';st.textContent='@page{size:A4 landscape;margin:0}';document.head.appendChild(st);document.body.classList.add('print-su');
  const done=()=>{document.body.classList.remove('print-su');const x=$('#su-page');if(x)x.remove();window.removeEventListener('afterprint',done)};
@@ -1067,7 +1068,7 @@ function suPrint(){const recs=suRecs();if(!recs.length)return toast('Нет до
 document.addEventListener('input',e=>{const el=e.target;
  if(el.dataset.k)return onField(e);
  if(el.dataset.s)return onSeller(e);
- if(el.dataset.w){const[i,k]=el.dataset.w.split('.');let v=el.value;if(v==='__own'){v=(prompt(k==='hoz'?'Введите своё значение (хозяйство, преобладающая порода):':'Введите породу:','')||'').trim();F.woodRows[i][k]=v;edWood();return refresh()}F.woodRows[i][k]=v;if(k==='sp'){const r=RA.wood.find(z=>z.n.toLowerCase()===v.toLowerCase());if(r&&!F.woodRows[i].hoz){const hz=HOZ_OPTS.find(o=>o.toLowerCase().endsWith(', '+v.toLowerCase()));F.woodRows[i].hoz=hz||r.h;edWood()}}return refresh()}
+ if(el.dataset.w){const[i,k]=el.dataset.w.split('.');let v=el.value;if(v==='__own'){v=(prompt(k==='hoz'?'Введите своё значение (хозяйство, преобладающая порода):':'Введите породу:','')||'').trim();F.woodRows[i][k]=v;edWood();return refresh()}F.woodRows[i][k]=v;if(k==='sp'){const r=RA.wood.find(z=>z.n.toLowerCase()===v.toLowerCase());if(r&&!F.woodRows[i].hoz){const ye=z=>String(z).toLowerCase().replace(/ё/g,'е'),hp=ye(r.h||'').slice(0,6);const hz=HOZ_OPTS.find(o=>ye(o).endsWith(', '+ye(v))&&ye(o).startsWith(hp));F.woodRows[i].hoz=hz||r.h;edWood()}}return refresh()}
  if(el.dataset.e){const[i,k]=el.dataset.e.split('.');let v=el.value;if(v==='__own'){v=(prompt('Введите породу:','')||'').trim();F.eliRows[i][k]=v;edEli();return refresh()}F.eliRows[i][k]=v;return refresh()}
  if(el.dataset.c){const[i,k]=el.dataset.c.split('.');F.calc[i][k]=el.value;const c=$('#cs'+i);if(c)c.textContent=fmtMoney(r2(pNum(F.calc[i].q)*pNum(F.calc[i].r)));updTotal();return refresh()}
  if(el.dataset.ra){const a=el.dataset.ra.split('.');if(a[0]==='eli')RA.eli[a[1]]=el.value;else RA.wood[a[1]][a[2]]=el.value;idbSet('rates',RA);spDatalist()}
@@ -1077,10 +1078,10 @@ document.addEventListener('change',e=>{const el=e.target;if(el.tagName==='SELECT
  if(el.dataset.k&&el.tagName==='SELECT'||el.type==='checkbox'&&el.dataset.k)onField(e)});
 document.addEventListener('click',e=>{const el=e.target.closest('button');if(!el)return;
  if(el.id==="su-prbtn")return suPrint();
- if(el.id=="su-lots-reset"){["su-kv","su-vyd","su-dl"].forEach(i=>$("#"+i).value="");return renderLots()}
+ if(el.id=="su-lots-reset"){["su-kv","su-vyd","su-dl"].forEach(i=>$("#"+i).value="");return renderSummary()}
  if(el.id==='b-undo')return histGo(-1);
  if(el.id==='b-redo')return histGo(1);
- if(el.id==='b-wadd'){F.woodRows.push({kv:'',vyd:'',dl:'',area:'',hoz:'',sp:'',kr:'',sr:'',ml:'',dr:'',fgis:''});edWood();return refresh()}
+ if(el.id==='b-wadd'){F.woodRows.push({kv:'',vyd:'',dl:'',area:'',hoz:'',sp:'',kr:'',sr:'',ml:'',dr:'',ot:'',fgis:''});edWood();return refresh()}
  if(el.id==='b-eadd'){F.eliRows.push({kv:'',vyd:'',area:'',sp:'Ель',h1:'',h2:'',h3:'',h4:'',h5:'',fgis:''});edEli();return refresh()}
  if(el.dataset.wdel!=null){if(F.woodRows.length>1)F.woodRows.splice(+el.dataset.wdel,1);edWood();return refresh()}
  if(el.dataset.edel!=null){if(F.eliRows.length>1)F.eliRows.splice(+el.dataset.edel,1);edEli();return refresh()}
@@ -1107,12 +1108,12 @@ $('#b-doc').onclick=()=>{const css='@page{size:A4;margin:14mm 10mm 14mm 20mm}bod
 $('#scheme-file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=1600,k=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);F.schBg=c.toDataURL('image/jpeg',.85);schOpen()};im.src=r.result};r.readAsDataURL(f);e.target.value=''};
 $('#b-scheme-clear').onclick=()=>{scheme='';F.schBg='';F.schObj=[];$('#scheme-file').value='';refresh()};
 $('#jr-q').oninput=renderJournal;
-$('#b-exp').onclick=()=>{const b=new Blob([JSON.stringify({v:1,seller:SE,rates:RA,records:REC,stock:STOCK},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Резерв_договоров_'+todayISO()+'.json';a.click()};
+$('#b-exp').onclick=()=>{const b=new Blob([JSON.stringify({v:1,seller:SE,rates:RA,records:REC,stock:STOCK,manual:MAN},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Резерв_договоров_'+todayISO()+'.json';a.click()};
 $('#b-imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const d=JSON.parse(r.result);const bad=validBackup(d);if(bad){toast('Файл копии не принят: '+bad);return}
  const ids=new Set(REC.map(x=>x.id));const newRec=(d.records||[]).filter(x=>!ids.has(x.id));
  const msg='Восстановление из копии:\n'+(d.seller?'— реквизиты продавца будут заменены\n':'')+(d.rates?'— ставки платы будут заменены\n':'')+(Array.isArray(d.stock)?'— таблица запаса будет заменена ('+d.stock.length+' строк)\n':'')+'— договоров добавится: '+newRec.length+' (уже есть: '+((d.records||[]).length-newRec.length)+')\n\nПродолжить?';if(!confirm(msg))return;
- if(d.seller)SE=Object.assign({},SELLER0,d.seller);if(d.rates)RA=d.rates;if(Array.isArray(d.stock))STOCK=d.stock;newRec.forEach(x=>{x.F=normForm(x.F);['woodRows','eliRows','calc'].forEach(k=>{if(!Array.isArray(x.F[k]))x.F[k]=[]});if(typeof x.scheme!=='string')x.scheme='';REC.push(x)});
- await idbSet('seller',SE);await idbSet('rates',RA);await idbSet('records',REC);await idbSet('stock',STOCK);fillSeller();renderRates();spDatalist();refresh();renderJournal();toast('Восстановлено')}catch(err){toast('Не удалось прочитать файл')}};r.readAsText(f);e.target.value=''};
+ if(d.seller)SE=Object.assign({},SELLER0,d.seller);if(d.rates)RA=d.rates;if(Array.isArray(d.stock))STOCK=d.stock;if(Array.isArray(d.manual))MAN=d.manual;newRec.forEach(x=>{x.F=normForm(x.F);['woodRows','eliRows','calc'].forEach(k=>{if(!Array.isArray(x.F[k]))x.F[k]=[]});if(typeof x.scheme!=='string')x.scheme='';REC.push(x)});
+ await idbSet('seller',SE);await idbSet('rates',RA);await idbSet('records',REC);await idbSet('stock',STOCK);await idbSet('manual',MAN);fillSeller();renderRates();spDatalist();refresh();renderJournal();toast('Восстановлено')}catch(err){toast('Не удалось прочитать файл')}};r.readAsText(f);e.target.value=''};
 
 function fillSeller(){$$('[data-s]').forEach(el=>{const k=el.dataset.s;if(el.type==='checkbox')el.checked=!!SE[k];else el.value=SE[k]||''})}
 function renderRates(){const e=$('#ra-eli');e.innerHTML=HC.map(([k,l])=>'<div><label>'+l+'</label><input data-ra="eli.'+k+'" value="'+esc(RA.eli[k])+'"></div>').join('');
@@ -1201,88 +1202,89 @@ function fgPh(k0,k){const m={fk:'kv',fv:'vyd',fd:'dl'}[k];return m?' placeholder
 function fgisCompose(x){return fgisTriple(x).map(v=>String(v==null?'':v).trim()).filter(v=>v!=='').join(':')}
 function fgisTriple(x){const sp=String(x.fgis||'').trim().split(/\s*:\s*/);const g=sp.length>=2?sp:[];return [x.fk||g[0]||x.kv,x.fv||g[1]||x.vyd,x.fd||g[2]||x.dl].map(v=>String(v==null?'':v).trim())}
 function fgisParts_old(f){const rows=f.type==='E'?f.eliRows:f.woodRows;const o=[[],[],[]];(rows||[]).forEach(x=>{const v=String(x.fgis||'').trim();let p=v?v.split(/\s*:\s*/):[x.kv,x.vyd,x.dl];if(v&&p.length<3)p=[x.kv,x.vyd,x.dl];for(let i=0;i<3;i++){const t=String(p[i]==null?'':p[i]).trim();if(t&&!o[i].includes(t))o[i].push(t)}});return o.map(a=>a.join('; '))}
-function fgisParts(f){const rows=f.type==='E'?f.eliRows:f.woodRows;const o=[[],[],[]];(rows||[]).forEach(x=>{fgisTriple(x).forEach((t,i)=>{if(t&&!o[i].includes(t))o[i].push(t)})});return o.map(a=>a.join('; '))}
-function fgisOf(f){const rows=f.type==='E'?f.eliRows:f.woodRows;const out=[];(rows||[]).forEach(x=>{const v=fgisCompose(x);if(v&&!out.includes(v))out.push(v)});return out.join('; ')}
+function fillDown(rows){const t=v=>String(v==null?'':v).trim();let pr=null;return (rows||[]).map(x=>{const c=Object.assign({},x);if(pr&&!t(c.kv)){c.kv=pr.kv;if(!t(c.vyd)){c.vyd=pr.vyd;if(!t(c.dl)&&pr.dl!==undefined)c.dl=pr.dl}}
+ if(pr&&t(c.kv)===t(pr.kv)&&t(c.vyd)===t(pr.vyd)&&t(c.dl)===t(pr.dl)&&!t(c.fk)&&!t(c.fv)&&!t(c.fd)&&!t(c.fgis)){c.fk=pr.fk;c.fv=pr.fv;c.fd=pr.fd;c.fgis=pr.fgis}
+ pr=c;return c})}
+function fgisParts(f,flt){const rows=lotRows(f,flt);const o=[[],[],[]];(rows||[]).forEach(x=>{fgisTriple(x).forEach((t,i)=>{if(t&&!o[i].includes(t))o[i].push(t)})});return o.map(a=>a.join('; '))}
+function fgisOf(f){const rows=fillDown(f.type==='E'?f.eliRows:f.woodRows);const out=[];(rows||[]).forEach(x=>{const v=fgisCompose(x);if(v&&!out.includes(v))out.push(v)});return out.join('; ')}
 function innOf(f){return String((f.buyerType==='legal'?f.blInn:f.bInn)||'').trim()}
+function snilsOf(f){return String(f.bSnils||'').trim()}
+function goalOf(f){return f.useGoal==='own'?String(f.useGoalOwn||'').trim():String(f.useGoal||'')}
 function passOf(f){if(f.buyerType==='legal')return '';const p=String(f.bPass||'').trim();if(p)return p;const m=String(f.bDoc||'').match(/сери[яи]\s*(\d{2}\s?\d{2})\s*(?:№|N|номер)?\s*(\d{6})/i);return m?m[1].replace(/\s/,' ')+' '+m[2]:''}
 function buyerOf(f){return f.buyerType==='legal'?f.bName:f.bFio}
 function dmy(d){return isoOk(d)?d.split('-').reverse().join('.'):''}
 function suRecs(){const a=$('#su-from').value,b=$('#su-to').value,t=$('#su-type').value;
- return REC.filter(r=>{const f=r.F;return (!a||f.date>=a)&&(!b||f.date<=b)&&(!t||kindOf(f)===t)}).sort((x,y)=>(x.F.date||'').localeCompare(y.F.date||''))}
-function plainParts(f){const rows=f.type==='E'?f.eliRows:f.woodRows;const o=[[],[],[]];(rows||[]).forEach(x=>{[x.kv,x.vyd,f.type==='E'?'':x.dl].forEach((v,i)=>{v=String(v==null?'':v).trim();if(v&&!o[i].includes(v))o[i].push(v)})});return o.map(a=>a.join('; '))}
-function suData(k,recs){const E=k==='E';const head=['№ п/п','№ договора','Дата заключения','Покупатель','ИНН','Паспорт (серия, номер)','Кв.','Выд.','Дел.','№ кв. ФГИС ЛК','№ выдела ФГИС ЛК','№ лесосеки ФГИС ЛК'].concat(E?['Ели, шт.']:['Деловая, м³','Дрова, м³','Всего, м³']).concat(['Сумма, руб.','Отчёт ИЛ','Дата сдачи ИЛ']);
- const T={del:0,dr:0,all:0,eli:0,sum:0};
- const rows=recs.map((r,i)=>{const f=r.F,s=recStats(f);T.del+=s.del;T.dr+=s.dr;T.all+=s.all;T.eli+=s.eli;T.sum+=s.sum;
-  return {id:r.id,cells:[i+1,f.num,dmy(f.date),buyerOf(f),innOf(f),passOf(f)].concat(plainParts(f)).concat(fgisParts(f)).concat(E?[s.eli||'']:[s.del?fmtVol(r3(s.del)):'',s.dr?fmtVol(s.dr):'',s.all?fmtVol(r3(s.all)):'']).concat([fmtMoney(s.sum)]),il:f.ilStatus||'',ild:f.ilDate||''}});
- const tot=['ИТОГО: договоров '+recs.length].concat(E?[T.eli]:[fmtVol(r3(T.del)),fmtVol(T.dr),fmtVol(r3(T.all))]).concat([fmtMoney(r2(T.sum))]);
+ return srcRecs().filter(r=>{const f=r.F;return (!a||f.date>=a)&&(!b||f.date<=b)&&(!t||kindOf(f)===t)&&(!lotOn()||lotRows(f,true).length)}).sort((x,y)=>(x.F.date||'').localeCompare(y.F.date||''))}
+function plainParts(f,flt){const rows=lotRows(f,flt);const o=[[],[],[]];(rows||[]).forEach(x=>{[x.kv,x.vyd,f.type==='E'?'':x.dl].forEach((v,i)=>{v=String(v==null?'':v).trim();if(v&&!o[i].includes(v))o[i].push(v)})});return o.map(a=>a.join('; '))}
+function suData(k,recs){const E=k==='E';const on=lotOn();
+ const head=['№ п/п','№ договора','Дата заключения','Покупатель',E?'СНИЛС':'ИНН','Паспорт (серия, номер)','Кв.','Выд.','Дел.','№ кв. ФГИС ЛК','№ выдела ФГИС ЛК','№ лесосеки ФГИС ЛК','Цель использования'].concat(E?HC.map(c=>c[1]+', шт.').concat(['Ели, всего, шт.']):['Крупная, м³','Средняя, м³','Мелкая, м³','Деловая, м³','Дрова, м³','Всего, м³','Отходы, м³']).concat(['Сумма, руб.','Отчёт ИЛ','Дата сдачи ИЛ']);
+ const T=E?[0,0,0,0,0,0]:{kr:0,sr:0,ml:0,dr:0,ot:0},TS={sum:0};const F0=v=>v?fmtVol(r3(v)):'';
+ const rows=recs.map((r,i)=>{const f=r.F,rw=lotRows(f,true),part=on&&rw.length<lotRows(f,false).length;const st=recStats(f);let vc;
+  if(E){const c=[0,0,0,0,0];rw.forEach(x=>HC.forEach(([kk],n)=>c[n]+=pNum(x[kk])));const tt=c.reduce((p,q)=>p+q,0);c.forEach((v,n)=>T[n]+=v);T[5]+=tt;vc=c.concat([tt]).map(v=>v||'')}
+  else{let kr=0,sr=0,ml=0,dr=0,ot=0;rw.forEach(x=>{kr+=pNum(x.kr);sr+=pNum(x.sr);ml+=pNum(x.ml);dr+=pNum(x.dr);ot+=pNum(x.ot)});T.kr+=kr;T.sr+=sr;T.ml+=ml;T.dr+=dr;T.ot+=ot;vc=[F0(kr),F0(sr),F0(ml),F0(kr+sr+ml),F0(dr),F0(kr+sr+ml+dr),F0(ot)]}
+  if(!part)TS.sum+=st.sum;
+  return {id:r.id,cells:[i+1,f.num,dmy(f.date),buyerOf(f),E?snilsOf(f):innOf(f),passOf(f)].concat(plainParts(f,true)).concat(fgisParts(f,true)).concat([goalOf(f)]).concat(vc).concat([part?'—':fmtMoney(st.sum)]),il:f.ilStatus||'',ild:f.ilDate||''}});
+ const tv=E?T.map(v=>v||''):[F0(T.kr),F0(T.sr),F0(T.ml),F0(T.kr+T.sr+T.ml),F0(T.dr),F0(T.kr+T.sr+T.ml+T.dr),F0(T.ot)];
+ const tot=['ИТОГО: договоров '+recs.length].concat(tv).concat([fmtMoney(r2(TS.sum))]);
  return {head,rows,tot,E,done:recs.filter(r=>r.F.ilStatus).length}}
 function ilCell(id,st,d){return '<select data-il="'+esc(id)+'">'+Object.keys(ILT).map(v=>'<option value="'+v+'"'+(v===st?' selected':'')+'>'+ILT[v]+'</option>').join('')+'</select></td><td><input type="date" data-ild="'+esc(id)+'" value="'+esc(d)+'" style="min-width:128px">'}
-function renderSummary(){const recs=suRecs();let out='';
+function renderSummary(){lotFill();const recs=suRecs();let out='';
  KIND_ORDER.forEach(k=>{const rs=recs.filter(r=>kindOf(r.F)===k);if(!rs.length&&$('#su-type').value!==k&&$('#su-type').value!=='')return;if(!rs.length&&!$('#su-type').value)return;
-  const D=suData(k,rs);const nlead=12;
+  const D=suData(k,rs);const nlead=13;
   out+='<h4 style="margin:16px 0 4px;color:var(--g)">'+KIND_T[k]+' <span style="font-weight:normal;font-size:12px;color:var(--mut,#666)">· договоров: '+rs.length+', отчёт ИЛ сдан: '+D.done+'</span> <button class="sm" data-sucsv="'+k+'">CSV</button></h4><div class="scroll"><table class="jr">';
   out+='<tr>'+D.head.map(x=>'<th>'+x+'</th>').join('')+'</tr>';
   D.rows.forEach(r=>{out+='<tr>'+r.cells.map((c,i)=>'<td'+(i>=nlead?' style="text-align:right"':'')+'>'+esc(c)+'</td>').join('')+'<td>'+ilCell(r.id,r.il,r.ild)+'</td></tr>'});
   out+='<tr><th colspan="'+nlead+'">'+D.tot[0]+'</th>'+D.tot.slice(1).map(x=>'<th style="text-align:right">'+x+'</th>').join('')+'<th colspan="2"></th></tr></table></div>'});
- if(!out)out='<div class="hint">Нет договоров за выбранный период. Сохраняйте договоры в журнал кнопкой «Сохранить в журнал».</div>';
- $('#su-blocks').innerHTML=out;renderLots()}
-function suCsv(kind){if(kind==='lots')return lotsCsv();const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';const recs=suRecs();const o=[];
+ if(!out)out=SUMODE==='man'?'<div class="hint">Строк пока нет — добавьте их кнопкой «+ строка» в нужном разделе выше.</div>':'<div class="hint">Нет договоров за выбранный период или по выбранному участку. Сохраняйте договоры в журнал кнопкой «Сохранить в журнал».</div>';
+ $('#su-blocks').innerHTML=out}
+function suCsv(kind){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';const recs=suRecs();const o=[];
  (kind==='all'?KIND_ORDER:[kind]).forEach(k=>{const rs=recs.filter(r=>kindOf(r.F)===k);if(!rs.length&&kind==='all')return;const D=suData(k,rs);
   o.push(q(KIND_T[k]));o.push(D.head.map(q).join(';'));
   D.rows.forEach(r=>o.push(r.cells.concat([ILT[r.il]||'',dmy(r.ild)]).map(c=>q(String(c).replace(/^([+=@-])/,"'$1"))).join(';')));
   o.push(D.tot.map(q).join(';'));o.push('')});
  dlCsv('Сводная_ведомость_'+(kind==='all'?'все':kind)+'_'+todayISO()+'.csv',o.join('\r\n'))}
 
-/* ---------- отчёт по кварталам / выделам / делянкам ---------- */
+/* ---------- фильтр участка (кв / выд / дел) для ведомости ---------- */
 const NCMP=(a,b)=>String(a).localeCompare(String(b),'ru',{numeric:true});
-function lotItems(){const W=[],El=[];suRecs().forEach(r=>{const f=r.F,E=f.type==='E';const base={num:f.num||'',date:dmy(f.date),buyer:buyerOf(f)||'',id:r.id};
-  (E?f.eliRows:f.woodRows).forEach(x=>{const o=Object.assign({},base,{kv:String(x.kv||'').trim(),vyd:String(x.vyd||'').trim(),dl:E?'':String(x.dl||'').trim(),area:String(x.area||'').trim(),sp:String(x.sp||'').trim()});
-   if(E){o.h=HC.map(([k])=>pNum(x[k]));El.push(o)}else{o.kr=pNum(x.kr);o.sr=pNum(x.sr);o.ml=pNum(x.ml);o.dr=pNum(x.dr);W.push(o)}})});return {W,El}}
-function lotFill(){const it=lotItems();const all=it.W.concat(it.El);
- [['su-kv','kv','Все кварталы'],['su-vyd','vyd','Все выделы'],['su-dl','dl','Все делянки']].forEach(([id,k,all0])=>{const sel=$('#'+id);const cur=sel.value;const vals=[...new Set(all.map(x=>x[k]).filter(Boolean))].sort(NCMP);
-  sel.innerHTML='<option value="">'+all0+'</option>'+vals.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('');sel.value=vals.includes(cur)?cur:''});return it}
-function lotsData(it){const fk=$('#su-kv').value,fv=$('#su-vyd').value,fd=$('#su-dl').value,g=$('#su-grp').value;
- const ok=x=>(!fk||x.kv===fk)&&(!fv||x.vyd===fv)&&(!fd||x.dl===fd);
- const W=it.W.filter(ok),El=it.El.filter(ok);
- const srt=(a,b)=>NCMP(a.kv,b.kv)||NCMP(a.vyd,b.vyd)||NCMP(a.dl,b.dl)||NCMP(a.date.split('.').reverse().join(''),b.date.split('.').reverse().join(''))||NCMP(a.num,b.num);
- W.sort(srt);El.sort(srt);
- const sumW=a=>{const t={kr:0,sr:0,ml:0,dr:0};a.forEach(x=>{t.kr+=x.kr;t.sr+=x.sr;t.ml+=x.ml;t.dr+=x.dr});t.del=t.kr+t.sr+t.ml;t.all=t.del+t.dr;return t};
- const vc=t=>[fmtVol(r3(t.kr)),fmtVol(r3(t.sr)),fmtVol(r3(t.ml)),fmtVol(r3(t.del)),fmtVol(r3(t.dr)),fmtVol(r3(t.all))];
- const VH=['Крупная, м³','Средняя, м³','Мелкая, м³','Деловая, м³','Дрова, м³','Всего, м³'];
- const uniq=(a,f)=>[...new Set(a.map(f).filter(Boolean))];
- let wood;
- if(g==='det'){const head=['Кв.','Выд.','Дел.','№ договора','Дата','Покупатель','Порода','Площадь, га'].concat(VH);const rows=[];let cur=null,grp=[];
-  const flush=()=>{if(!grp.length)return;rows.push({sub:true,cells:['Итого по делянке '+cur.kv+'/'+cur.vyd+'/'+cur.dl+' (договоров: '+uniq(grp,x=>x.id).length+')','','','','','','',''].concat(vc(sumW(grp)))});grp=[]};
-  W.forEach(x=>{if(!cur||cur.kv!==x.kv||cur.vyd!==x.vyd||cur.dl!==x.dl){flush();cur=x}grp.push(x);rows.push({cells:[x.kv,x.vyd,x.dl,x.num,x.date,x.buyer,x.sp,x.area].concat(vc(sumW([x])))})});flush();
-  wood={head,rows,lead:8,tot:['ИТОГО: договоров '+uniq(W,x=>x.id).length+', делянок '+uniq(W,x=>x.kv+'|'+x.vyd+'|'+x.dl).length,'','','','','','',''].concat(vc(sumW(W)))}}
- else{const key={lot:x=>x.kv+'|'+x.vyd+'|'+x.dl,kv:x=>x.kv,sp:x=>x.sp}[g];const m=new Map();W.forEach(x=>{const k=key(x);if(!m.has(k))m.set(k,[]);m.get(k).push(x)});
-  const keys=[...m.keys()].sort(NCMP);let head,lead;
-  if(g==='lot'){head=['Кв.','Выд.','Дел.','Договоров','Породы'].concat(VH);lead=5}else if(g==='kv'){head=['Кв.','Выделов','Делянок','Договоров'].concat(VH);lead=4}else{head=['Порода','Договоров'].concat(VH);lead=2}
-  const rows=keys.map(k=>{const a=m.get(k),x=a[0],c=uniq(a,y=>y.id).length;return {cells:(g==='lot'?[x.kv,x.vyd,x.dl,c,uniq(a,y=>y.sp).join(', ')]:g==='kv'?[x.kv,uniq(a,y=>y.vyd).length,uniq(a,y=>y.vyd+'|'+y.dl).length,c]:[x.sp,c]).concat(vc(sumW(a)))}});
-  wood={head,rows,lead,tot:['ИТОГО: договоров '+uniq(W,x=>x.id).length].concat(Array(lead-1).fill('')).concat(vc(sumW(W)))}}
- // ели
- const EH=HC.map(c=>c[1]+', шт.');const es=a=>{const t=[0,0,0,0,0];a.forEach(x=>x.h.forEach((v,i)=>t[i]+=v));return t.concat([t.reduce((p,q)=>p+q,0)]).map(v=>v||'')};
- let eli;
- if(g==='det'){const head=['Кв.','Выд.','','№ договора','Дата','Покупатель','Порода','Площадь, га'].concat(EH,['Всего, шт.']);eli={head,lead:8,rows:El.map(x=>({cells:[x.kv,x.vyd,'',x.num,x.date,x.buyer,x.sp,x.area].concat(es([x]))})),tot:['ИТОГО: договоров '+uniq(El,x=>x.id).length,'','','','','','',''].concat(es(El))}}
- else{const key={lot:x=>x.kv+'|'+x.vyd,kv:x=>x.kv,sp:x=>x.sp}[g];const m=new Map();El.forEach(x=>{const k=key(x);if(!m.has(k))m.set(k,[]);m.get(k).push(x)});const keys=[...m.keys()].sort(NCMP);
-  const lead=g==='lot'?4:g==='kv'?3:2;const head=(g==='lot'?['Кв.','Выд.','Договоров','Породы']:g==='kv'?['Кв.','Выделов','Договоров']:['Порода','Договоров']).concat(EH,['Всего, шт.']);
-  eli={head,lead,rows:keys.map(k=>{const a=m.get(k),x=a[0],c=uniq(a,y=>y.id).length;return {cells:(g==='lot'?[x.kv,x.vyd,c,uniq(a,y=>y.sp).join(', ')]:g==='kv'?[x.kv,uniq(a,y=>y.vyd).length,c]:[x.sp,c]).concat(es(a))}}),tot:['ИТОГО: договоров '+uniq(El,x=>x.id).length].concat(Array(lead-1).fill('')).concat(es(El))}}
- return {wood,eli,nW:W.length,nE:El.length}}
-function lotTbl(D,title,cls){if(!D.rows.length)return '';let h='<h4 style="margin:14px 0 4px;color:var(--g)">'+esc(title)+'</h4><div class="scroll"><table class="'+cls+'"><tr>'+D.head.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr>';
- D.rows.forEach(r=>{h+='<tr'+(r.sub?' class="sub"':'')+'>'+(r.sub?'<th colspan="'+D.lead+'" style="text-align:left">'+esc(r.cells[0])+'</th>'+r.cells.slice(D.lead).map(c=>'<th style="text-align:right">'+esc(c)+'</th>').join(''):r.cells.map((c,i)=>'<td'+(i>=D.lead?' style="text-align:right"':'')+'>'+esc(c)+'</td>').join(''))+'</tr>'});
- return h+'<tr><th colspan="'+D.lead+'" style="text-align:left">'+esc(D.tot[0])+'</th>'+D.tot.slice(D.lead).map(c=>'<th style="text-align:right">'+esc(c)+'</th>').join('')+'</tr></table></div>'}
-function lotsHtml(cls){const D=lotsData(lotFill===null?null:lotItemsCache);return lotTbl(D.wood,'Древесина (договоры по ст. 30 и ст. 29.1)',cls||'jr')+lotTbl(D.eli,'Ели',cls||'jr')||'<div class="hint">Нет данных по выбранным фильтрам.</div>'}
-let lotItemsCache={W:[],El:[]};
-function renderLots(){lotItemsCache=lotFill();const D=lotsData(lotItemsCache);let h=lotTbl(D.wood,'Древесина (договоры по ст. 30 и ст. 29.1)','jr')+lotTbl(D.eli,'Ели','jr');if(!h)h='<div class="hint">Нет данных по выбранным фильтрам.</div>';$('#su-lots').innerHTML=h}
-function lotsCsv(){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';const D=lotsData(lotItemsCache);const o=[];
- [['Древесина',D.wood],['Ели',D.eli]].forEach(([t,d])=>{if(!d.rows.length)return;o.push(q(t));o.push(d.head.map(q).join(';'));d.rows.forEach(r=>o.push(r.cells.map(c=>q(String(c).replace(/^([+=@-])/,"'$1"))).join(';')));o.push(d.tot.map(q).join(';'));o.push('')});
- dlCsv('Отчёт_по_делянкам_'+todayISO()+'.csv',o.join('\r\n'))}
+function lotFlt(){return {kv:$('#su-kv').value,vyd:$('#su-vyd').value,dl:$('#su-dl').value}}
+function lotOn(){const q=lotFlt();return !!(q.kv||q.vyd||q.dl)}
+function rowOk(f,x){const q=lotFlt(),t=v=>String(v==null?'':v).trim();return (!q.kv||t(x.kv)===q.kv)&&(!q.vyd||t(x.vyd)===q.vyd)&&(!q.dl||(f.type!=='E'&&t(x.dl)===q.dl))}
+function lotRows(f,flt){const r=fillDown(f.type==='E'?f.eliRows:f.woodRows);return flt&&lotOn()?r.filter(x=>rowOk(f,x)):r}
+function srcRecs(){return SUMODE==='man'?MAN.map(m=>({id:m.id,F:manF(m)})):REC}
+function baseRecs(){const a=$('#su-from').value,b=$('#su-to').value,t=$('#su-type').value;return srcRecs().filter(r=>{const f=r.F;return (!a||f.date>=a)&&(!b||f.date<=b)&&(!t||kindOf(f)===t)})}
+function lotFill(){const rows=[];baseRecs().forEach(r=>lotRows(r.F,false).forEach(x=>rows.push(x)));
+ [['su-kv','kv','Все кварталы'],['su-vyd','vyd','Все выделы'],['su-dl','dl','Все делянки']].forEach(([id,k,all0])=>{const sel=$('#'+id);const cur=sel.value;const vals=[...new Set(rows.map(x=>String(x[k]==null?'':x[k]).trim()).filter(Boolean))].sort(NCMP);
+  sel.innerHTML='<option value="">'+all0+'</option>'+vals.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('');sel.value=vals.includes(cur)?cur:''})}
+function lotNote(){const q=lotFlt();return [q.kv&&'кв. '+q.kv,q.vyd&&'выд. '+q.vyd,q.dl&&'дел. '+q.dl].filter(Boolean).join(', ')}
 
-function ilSave(id,st,d){const r=REC.find(x=>x.id===id);if(!r)return;if(st!==undefined){r.F.ilStatus=st;if(st&&!r.F.ilDate)r.F.ilDate=todayISO();if(!st)r.F.ilDate=''}if(d!==undefined)r.F.ilDate=d;
+
+/* ---------- ручной ввод ведомости ---------- */
+function manSave(){idbSet('manual',MAN)}
+function manF(m){const E=m.kind==='E',n=v=>String(v==null?'':v);const keep={kv:n(m.kv),vyd:n(m.vyd),fk:n(m.fk),fv:n(m.fv),fd:n(m.fd)};
+ const f={type:E?'E':m.kind==='W30'?'W30':'W29',basisKind:m.kind==='AUC'?'auction':'decision',num:n(m.num),date:n(m.date),buyerType:'citizen',bFio:n(m.buyer),bInn:n(m.idn),bSnils:n(m.idn),bPass:n(m.pass),useGoal:'own',useGoalOwn:n(m.goal),ilStatus:n(m.il),ilDate:n(m.ild),calc:[{q:'1',r:n(m.sum)||'0'}],woodRows:[],eliRows:[]};
+ if(E){const x=Object.assign({sp:''},keep);HC.forEach(([k])=>x[k]=n(m[k]));f.eliRows=[x]}else f.woodRows=[Object.assign({dl:n(m.dl),sp:'',kr:n(m.kr),sr:n(m.sr),ml:n(m.ml),dr:n(m.dr),ot:n(m.ot)},keep)];return f}
+const MGOALS=['ИЖС','РЖД','СХП','ОХП'];
+function renderMan(){const box=$('#su-man');box.style.display=SUMODE==='man'?'':'none';if(SUMODE!=='man'){box.innerHTML='';return}
+ let h='<div class="hint">Ручной ввод: данные хранятся только в этом браузере и не связаны с журналом. Заполните строки ниже — таблицы ведомости, фильтры, печать и CSV работают так же. Отчёт ИЛ отмечается в сформированной таблице.</div>';
+ KIND_ORDER.forEach(k=>{const E=k==='E',rows=MAN.filter(m=>m.kind===k);
+  const cols=[['num','№ договора'],['date','Дата','date'],['buyer','Покупатель'],['idn',E?'СНИЛС':'ИНН'],['pass','Паспорт'],['kv','Кв.'],['vyd','Выд.']].concat(E?[]:[['dl','Дел.']]).concat([['fk','№ кв. ФГИС'],['fv','№ выд. ФГИС'],['fd','№ лес. ФГИС'],['goal','Цель']]).concat(E?HC.map(c=>[c[0],c[1]+', шт.']):[['kr','Крупная'],['sr','Средняя'],['ml','Мелкая'],['dr','Дрова'],['ot','Отходы']]).concat([['sum','Сумма, руб.']]);
+  h+='<h4 style="margin:12px 0 4px;color:var(--g)">'+esc(KIND_T[k])+'</h4><div class="scroll"><table class="ed"><tr>'+cols.map(c=>'<th>'+c[1]+'</th>').join('')+'<th></th></tr>';
+  rows.forEach(m=>{h+='<tr>'+cols.map(c=>'<td><input data-man="'+esc(m.id)+'.'+c[0]+'"'+(c[2]==='date'?' type="date"':'')+(c[0]==='goal'?' list="dl-mgoal"':'')+' value="'+esc(m[c[0]]||'')+'" style="min-width:'+(c[0]==='buyer'?'160':c[0]==='date'?'124':'62')+'px"></td>').join('')+'<td><button class="sm danger" data-mandel="'+esc(m.id)+'">✕</button></td></tr>'});
+  h+='</table></div><button class="sm" data-manadd="'+k+'" style="margin:4px 0">+ строка</button>'});
+ h+='<datalist id="dl-mgoal">'+MGOALS.map(x=>'<option>'+x+'</option>').join('')+'</datalist>';box.innerHTML=h}
+function setSuMode(v){SUMODE=v==='man'?'man':'';try{localStorage.setItem('dg_sumode',SUMODE)}catch(e){}$('#su-mode').value=SUMODE;renderMan();renderSummary()}
+document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset.man)return;const i=t.dataset.man.lastIndexOf('.');const id=t.dataset.man.slice(0,i),k=t.dataset.man.slice(i+1);const m=MAN.find(x=>x.id===id);if(!m)return;m[k]=t.value;manSave();renderSummary()});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-manadd],[data-mandel]');if(!b)return;
+ if(b.dataset.manadd){MAN.push({id:'man_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),kind:b.dataset.manadd,date:todayISO()});manSave();renderMan();renderSummary()}
+ else if(b.dataset.mandel){MAN=MAN.filter(x=>x.id!==b.dataset.mandel);manSave();renderMan();renderSummary()}});
+document.addEventListener('change',e=>{if(e.target.id==='su-mode')setSuMode(e.target.value)});
+
+function ilSave(id,st,d){if(String(id).startsWith('man_')){const m=MAN.find(x=>x.id===id);if(!m)return;if(st!==undefined){m.il=st;if(st&&!m.ild)m.ild=todayISO();if(!st)m.ild=''}if(d!==undefined)m.ild=d;manSave();return renderSummary()}
+ const r=REC.find(x=>x.id===id);if(!r)return;if(st!==undefined){r.F.ilStatus=st;if(st&&!r.F.ilDate)r.F.ilDate=todayISO();if(!st)r.F.ilDate=''}if(d!==undefined)r.F.ilDate=d;
  idbSet('records',REC);if(editId===id){F.ilStatus=r.F.ilStatus;F.ilDate=r.F.ilDate;setFormToUI()}renderSummary();renderJournal()}
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset)return;if(t.dataset.il)ilSave(t.dataset.il,t.value,undefined);else if(t.dataset.ild)ilSave(t.dataset.ild,undefined,t.value)});
 function goal(n){try{if(window.ym)ym(109130409,'reachGoal',n)}catch(e){}}
-['su-from','su-to','su-type','su-kv','su-vyd','su-dl','su-grp'].forEach(id=>document.addEventListener('change',e=>{if(e.target.id===id)renderSummary()}));
+['su-from','su-to','su-type','su-kv','su-vyd','su-dl'].forEach(id=>document.addEventListener('change',e=>{if(e.target.id===id)renderSummary()}));
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.id==='bn-demo'||b.id==='b-seller-demo'){sellerDemo();goal('gen_seller_demo')}
  else if(b.id==='bn-go'){$('nav button[data-v="se"]').click()}
@@ -1465,11 +1467,11 @@ document.addEventListener('change',e=>{const t=e.target;if(t.id==='st-file'&&t.f
 (async function init(){
  await openDB();
  const s=await idbGet('seller');if(s)SE=Object.assign({},SELLER0,s);
- const r=await idbGet('rates');if(r)RA=r;STOCK=(await idbGet('stock'))||[];STSET=(await idbGet('stockset'))||{};
+ const r=await idbGet('rates');if(r)RA=r;STOCK=(await idbGet('stock'))||[];MAN=(await idbGet('manual'))||[];try{SUMODE=localStorage.getItem('dg_sumode')||''}catch(e){}STSET=(await idbGet('stockset'))||{};
  REC=((await idbGet('records'))||[]).map(x=>{if(x&&x.F)x.F=normForm(x.F);return x});
  const d=await idbGet('draft');
  if(d&&d.F){F=normForm(d.F);scheme=d.scheme||'';editId=d.editId||null}else F=blankForm();
- fillSeller();applyPH();setTimeout(layoutPane,50);try{$('#st-on').value=STSET.on||'';$('#st-saved').checked=!!STSET.saved}catch(e){}renderRates();spDatalist();fillCleanPick();setFormToUI();phInit();edWood();edEli();edCalc();refresh();setFormToUI();
+ fillSeller();applyPH();try{$('#su-mode').value=SUMODE;renderMan()}catch(e){}setTimeout(layoutPane,50);try{$('#st-on').value=STSET.on||'';$('#st-saved').checked=!!STSET.saved}catch(e){}renderRates();spDatalist();fillCleanPick();setFormToUI();phInit();edWood();edEli();edCalc();refresh();setFormToUI();
 })();
 })();
 </script>
