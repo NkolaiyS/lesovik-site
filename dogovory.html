@@ -160,7 +160,12 @@ details>summary{background:var(--g2);border-radius:10px;font-weight:700}
 label{font-size:.76em;font-weight:700;color:var(--m);text-transform:uppercase;letter-spacing:.01em}
 .chk label{text-transform:none;font-size:13px;font-weight:400}
 input::placeholder,textarea::placeholder{color:var(--m);opacity:.6;font-weight:400}
-.need{border-color:#d9a441!important;background:rgba(251,191,36,.10)!important}
+.need{border-color:#d9a441!important;background:rgba(251,191,36,.10)!important;box-shadow:inset 3px 0 0 #d9a441}
+#warns{display:none}#warns.show{display:block}#warns details>summary{display:none}
+#need-pill .wt{float:right;font-weight:600;text-decoration:underline;font-size:12px}
+#need-pill{position:sticky;top:0;z-index:20;margin:0 0 8px;padding:7px 12px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+#need-pill.bad{background:#fff3cd;color:#8a5a00;border:1px solid #e0b24a}#need-pill.good{background:#e3f4e8;color:#1b6b3a;border:1px solid #8cc9a0;cursor:default}
+.nb-badge{float:right;font-size:11px;font-weight:700;padding:1px 8px;border-radius:10px;margin-left:6px}.nb-badge.bad{background:#fde7b0;color:#8a5a00}.nb-badge.good{background:#d7efdd;color:#1b6b3a}
 .banner{background:var(--g2);border:1px solid var(--b);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:13px}
 .banner button{margin:6px 6px 0 0}
 body{padding-bottom:70px}
@@ -253,6 +258,7 @@ table.st input{min-width:46px;width:62px}table.st input[data-st$=".sp"]{width:90
 <section class="view on" id="v-ed">
 <div class="wrap split">
 <div class="leftcol">
+  <div id="need-pill" role="button" tabindex="0"></div>
   <div id="seller-banner"></div>
   <div id="ovr-banner"></div>
   <div id="warns"></div>
@@ -1002,9 +1008,9 @@ function checks(){const w=[];const e=(c,m)=>{if(c)w.push(m)};const t=F.type;
  e(!F.area&&!(t==='E'?eliSums().area:totalsWood().area),'Не указана площадь (приложение № 2)');
  e(!scheme,'Не загружена схема (приложение № 2) — приложите изображение или впишите от руки');
  return w}
-let WARN_OPEN=true;try{WARN_OPEN=localStorage.getItem('dg_warn')!=='0'}catch(e){}
+let WARN_SHOW=false;let WARN_OPEN=true;try{WARN_OPEN=localStorage.getItem('dg_warn')!=='0'}catch(e){}
 document.addEventListener('toggle',e=>{if(e.target.id==='warn-d'){WARN_OPEN=e.target.open;try{localStorage.setItem('dg_warn',WARN_OPEN?'1':'0')}catch(x){}}},true);
-function renderWarns(){const w=checks();$('#warns').innerHTML=w.length?'<details class="warn" id="warn-d"'+(WARN_OPEN?' open':'')+'><summary><b>Проверьте перед печатью ('+w.length+')</b></summary><ul>'+w.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></details>':'<div class="ok">Все обязательные поля заполнены.</div>'}
+function renderWarns(){const w=checks();$('#warns').innerHTML=w.length?'<details class="warn" id="warn-d" open><summary><b>Проверьте перед печатью ('+w.length+')</b></summary><ul>'+w.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></details>':'<div class="ok">Все обязательные поля заполнены.</div>'}
 
 /* ---------- обновление ---------- */
 function toggleUI(){const t=F.type;
@@ -1296,6 +1302,16 @@ const PH_K={num:'Например: 3/2',place:'с. Корткерос',basisNum:
  vidRubki:'спелых и перестойных лесных насаждений',cleanMethod:'сбор порубочных остатков в кучи …',cleanTerm:'одновременно с заготовкой, не позднее …',vyvoz:'сроки и условия вывоза',legend:'граница лесосеки, квартальная просека, …',scale:'1:10000 (необязательно)',area:'га',actNum:'если присвоен',uin:'необязательно'};
 const PH_S={headDat:'Ковалеву М.Б.',defSubject:'Республика Коми',defDistrict:'Корткеросский район',defLes:'ГУ РК «Корткеросское лесничество»',defUch:'Корткеросское участковое лесничество',defPlace:'с. Корткерос',defOrg:'ГУ РК «Корткеросское лесничество»',org:'Министерство природных ресурсов и экологии Республики Коми',repPosGen:'государственного инспектора по охране леса Корткеросского участкового лесничества',repFioGen:'Иванова Ивана Ивановича',repPosNom:'Государственный инспектор по охране леса',repFioNom:'Иванов Иван Иванович',basis:'приказа № 59 ГУ РК «Корткеросское лесничество» от 27.11.2026',addr:'167000, г. Сыктывкар, ул. Интернациональная, д. 108а',post:'как место нахождения',inn:'1101160027',kpp:'110101001',ogrn:'при наличии',okpo:'при наличии',bank:'Отделение НБ Республики Коми Банка России …',rs:'03100643000000010700',ks:'единый казначейский счёт',bik:'018702501',payee:'УФК по Республике Коми (Минприроды РК)',kbk:'05311204011016000120',oktmo:'87616430'};
 function applyPH(){$$('[data-k]').forEach(e=>{const k=e.dataset.k;if(PH_K[k]&&!e.placeholder)e.placeholder=PH_K[k]});$$('[data-s]').forEach(e=>{const k=e.dataset.s;if(PH_S[k])e.placeholder=PH_S[k]})}
+
+function needUI(){const lc=$('.leftcol');if(!lc)return;const all=[...lc.querySelectorAll('[data-k].need')].filter(e=>e.offsetParent!==null||e.closest('details'));const n=all.length;
+ const pill=$('#need-pill');const wn=$$('#warns li').length;const wt=wn?'<span class="wt" id="warn-toggle">замечаний перед печатью: '+wn+(WARN_SHOW?' ▴':' ▾')+'</span>':'';pill.className=n?'bad':(wn?'bad':'good');pill.innerHTML=(n?'⚠ Не заполнено обязательных полей: '+n+' — нажмите, чтобы перейти к первому':(wn?'✓ Обязательные поля заполнены':'✓ Всё заполнено, замечаний нет'))+wt;$('#warns').classList.toggle('show',WARN_SHOW&&wn>0);
+ lc.querySelectorAll(':scope > details').forEach(d=>{const sm=d.querySelector(':scope > summary');if(!sm)return;let b=sm.querySelector('.nb-badge');if(!b){b=document.createElement('span');b.className='nb-badge';sm.appendChild(b)}const c=d.querySelectorAll('[data-k].need').length;b.className='nb-badge '+(c?'bad':'good');b.textContent=c?('не заполнено: '+c):'✓'})}
+function needJump(){const f=$('.leftcol [data-k].need');if(!f)return;const d=f.closest('details');if(d)d.open=true;f.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>{try{f.focus()}catch(e){}},300)}
+document.addEventListener('click',e=>{if(!e.target.closest)return;if(e.target.closest('#warn-toggle')){WARN_SHOW=!WARN_SHOW;needUI();return}if(e.target.closest('#need-pill.bad')&&$('.leftcol [data-k].need'))needJump()});
+
+/* ---------- типографские кавычки « » вместо " ---------- */
+function curlyQ(v){let o='';for(let i=0;i<v.length;i++){const c=v[i];if(c!=='"'){o+=c;continue}const pv=i?o[o.length-1]:'';o+=(!pv||/[\s(\[{—–\-\/«]/.test(pv))?'«':'»'}return o}
+document.addEventListener('input',e=>{const el=e.target;if(!el||!(el.tagName==='INPUT'&&/^(text|search|)$/.test(el.type||'')||el.tagName==='TEXTAREA')||typeof el.value!=='string'||el.value.indexOf('"')<0)return;if(el.dataset&&el.dataset.noquote!==undefined)return;const pos=el.selectionStart;el.value=curlyQ(el.value);try{el.setSelectionRange(pos,pos)}catch(x){}},true);
 function markNeed(){const t=F.type,c=F.buyerType==='citizen';
  const rq=new Set(['num','date','place','locDistrict','locLes','locUch','locKv','locVyd','formaRubki','noCut','vyvoz','cleanMethod','cleanTerm','end']);
  if(F.basisKind==='auction'){rq.add('basisNum');rq.add('basisDate')}
@@ -1303,6 +1319,7 @@ function markNeed(){const t=F.type,c=F.buyerType==='citizen';
  (c?(F.bDocType==='manual'?['bFio','bDoc','bAddrLive']:['bFio','bSer','bNum','bDocDate','bDocOrg','bAddrLive']):['bName','blInn','bKpp','bRepFioGen','bRepFio','bRepBasis']).forEach(k=>rq.add(k));
  if(F.useProxy)['pFio','pPoa'].forEach(k=>rq.add(k));
  $$('[data-k]').forEach(e=>{const k=e.dataset.k;e.classList.toggle('need',rq.has(k)&&!String(F[k]==null?'':F[k]).trim())});
+ try{needUI()}catch(e){}
  const sq=['org','repPosGen','repFioGen','repPosNom','repFioNom','basis','addr','inn','rs','bik','bank'];
  $$('[data-s]').forEach(e=>e.classList.toggle('need',sq.includes(e.dataset.s)&&!String(SE[e.dataset.s]||'').trim()));
  const ok=sq.every(k=>String(SE[k]||'').trim());
