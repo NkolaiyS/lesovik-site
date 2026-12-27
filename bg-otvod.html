@@ -1,197 +1,704 @@
-<!--
-  (c) 2026 ИП Худяков Николай Сергеевич. Все права защищены.
-  Свидетельство ИНН: 111801576622.
-  Программное обеспечение: «БГ Отвод» — вынос проекта делянки в натуру (линейка «Лесовик PRO»).
--->
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="application-name" content="БГ Отвод">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="google-site-verification" content="rLtNyEQ2h992Lp8m73ynLM8J6xY5tJcr3dbVwbO35rU" />
-<title>БГ Отвод: вынос проекта делянки в натуру по компасу и шагам | Лесовик PRO</title>
-<meta name="description" content="БГ Отвод — приложение для отводчика лесосек: загрузите стороны проекта (румбы или азимуты и длины), и телефон ведёт по направлению, считает шаги и показывает невязку. Лесовик PRO.">
-<meta name="keywords" content="отвод лесосек, отвод делянки, вынос проекта в натуру, буссоль онлайн, румбы, азимуты, электронная буссоль для телефона, лесоустройство">
-<link rel="canonical" href="https://lesovik-pro.ru/bg-otvod.html">
-<meta property="og:title" content="БГ Отвод: вынос проекта делянки в натуру | Лесовик PRO">
-<meta property="og:description" content="Направление по компасу, счёт шагов и расчёт невязки в конце отвода.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://lesovik-pro.ru/bg-otvod.html">
-<meta property="og:image" content="https://lesovik-pro.ru/logo.jpeg">
-<meta property="og:image:width" content="500">
-<meta property="og:image:height" content="500">
-<link rel="icon" type="image/jpeg" href="logo.jpeg">
-<link rel="apple-touch-icon" href="logo.jpeg">
-<meta name="geo.region" content="RU-KO">
-<meta name="geo.placename" content="Сыктывкар">
-<script type="text/javascript">
-  (function(m,e,t,r,i,k,a){
-      m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)}; m[i].l=1*new Date();
-      for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
-      k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
-  })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=109130409', 'ym');
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f5c3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>БГ Отвод — вынос проекта делянки в натуру</title>
+<meta name="description" content="БГ Отвод (линейка Лесовик PRO): вынос проекта делянки в натуру по компасу и шагам, координаты столбов GPS, круглый мини-лимб, вахтовый реестр делянок и выгрузка в офис.">
+<link rel="icon" href="logo.jpeg" type="image/jpeg">
 
-  ym(109130409, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
-</script>
-<noscript><div><img src="https://mc.yandex.ru/watch/109130409" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- Раннее применение сохранённой темы (до отрисовки страницы) -->
 <script>
-  try { if (localStorage.getItem('lesovik_theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
+(function () {
+  try {
+    if (localStorage.getItem('lesovik_theme') === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+  } catch (e) {}
+})();
 </script>
-<link rel="manifest" href="/bg-otvod.webmanifest">
-<meta name="theme-color" content="#2D5A27">
+
+<!-- Яндекс.Метрика: вебвизор отключён (webvisor: false), чтобы не записывать координаты и таблицы делянок.
+     Впишите номер вашего счётчика вместо 0, чтобы активировать статистику. -->
+<script>
+(function () {
+  var YM_ID = 0;
+  if (!YM_ID) return;
+  (function (m, e, t, r, i, k, a) {
+    m[i] = m[i] || function () { (m[i].a = m[i].a || []).push(arguments); };
+    m[i].l = 1 * new Date();
+    for (var j = 0; j < document.scripts.length; j++) { if (document.scripts[j].src === r) return; }
+    k = e.createElement(t); a = e.getElementsByTagName(t)[0]; k.async = 1; k.src = r; a.parentNode.insertBefore(k, a);
+  })(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js', 'ym');
+  ym(YM_ID, 'init', {
+    clickmap: true,
+    trackLinks: true,
+    accurateTrackBounce: true,
+    webvisor: false
+  });
+})();
+</script>
+
+<!-- Тестовый онлайн-режим: библиотеки разбора Excel/ODS, ODT/DOCX и Word.
+     На этапе внедрения полевого оффлайн-кэша будут перенесены локально и включены в sw-bg-otvod.js. -->
+<script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js" crossorigin="anonymous"></script>
+
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap');
-:root { --bg-paper:#F9FBF9; --text-graphite:#333333; --forest-green:#2D5A27; --forest-light:#8FBC8F; --border-color:#E0E0E0; --card-bg:#FFFFFF; --glass-bg:rgba(249,251,249,.85); --footer-bg:#2C3531; --danger:#DC2626; --success:#16A34A; --overlay-bg:rgba(0,0,0,.5); --warning-alert:#F59E0B; --on-forest:#FFFFFF; --muted:#6B7570; --soft:#E9F2EB; --softwarn:#FFF3E0; --badbg:#FDF1EF; --gps:#38BDF8; }
-[data-theme="dark"] { --bg-paper:#1A2421; --text-graphite:#F9FBF9; --forest-green:#8FBC8F; --forest-light:#2D5A27; --border-color:#3A4F46; --card-bg:#22302B; --glass-bg:rgba(26,36,33,.85); --footer-bg:#111815; --overlay-bg:rgba(0,0,0,.75); --on-forest:#10201A; --muted:#A9B8B0; --soft:#24352D; --softwarn:#3A2F1C; --badbg:#3A2422; }
-:root { --forest:var(--forest-green); --forest2:var(--forest-green); --bg:var(--bg-paper); --card:var(--card-bg); --text:var(--text-graphite); --line:var(--border-color); --warn:var(--danger); --ok:var(--success); --amber:#E67E22; }
-*, *::before, *::after { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-html,body { margin:0; height:100%; background:var(--bg); color:var(--text); font-family:'Inter',system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; line-height:1.5; -webkit-text-size-adjust:100%; }
-h1,h2,h3,h4,.serif { font-family:'Merriweather',Georgia,serif; }
-button { font:inherit; cursor:pointer; }
-.screen { display:none; min-height:100%; }
-.screen.on { display:block; }
-.glass-header { position:sticky; top:0; z-index:100; background:var(--glass-bg); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border-bottom:1px solid var(--border-color); padding:calc(8px + env(safe-area-inset-top)) 12px 8px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
-.logo-container { display:flex; align-items:center; gap:8px; min-width:0; }
-.header-logo { width:32px; height:36px; border-radius:50%; object-fit:cover; border:2px solid var(--forest-green); flex:0 0 auto; }
-.glass-header h1 { margin:0; font-size:17px; color:var(--forest-green); white-space:nowrap; }
-.header-seo-text { font-size:10px; font-weight:500; opacity:.7; text-transform:uppercase; letter-spacing:.4px; line-height:1.2; }
-@media (max-width:460px) { .header-seo-text { display:none; } }
-.header-right { display:flex; gap:6px; flex:0 0 auto; }
-.hbtn { background:transparent; border:1px solid var(--forest-green); color:var(--forest-green); padding:5px 10px; border-radius:6px; font-size:12px; font-weight:600; }
-footer { background:var(--footer-bg); color:#E0E0E0; padding:28px 15px 16px; margin-top:24px; font-size:13px; }
-.footer-content { max-width:720px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:22px; margin-bottom:18px; }
-.footer-content h4 { color:#E0E0E0; font-size:15px; margin:0 0 10px; border-bottom:1px solid rgba(255,255,255,.1); padding-bottom:6px; }
-.footer-bottom { text-align:center; padding-top:12px; border-top:1px solid rgba(255,255,255,.05); font-size:11px; opacity:.6; }
-.popup-overlay { position:fixed; inset:0; background:var(--overlay-bg); z-index:2000; display:none; align-items:center; justify-content:center; padding:12px; }
-.popup-overlay.on { display:flex; }
-.popup-window { background:var(--card-bg); border:1px solid var(--border-color); border-radius:12px; max-width:540px; width:100%; max-height:88vh; overflow-y:auto; padding:18px; box-shadow:0 10px 25px rgba(0,0,0,.2); position:relative; }
-.popup-close { position:absolute; top:10px; right:12px; background:transparent; border:none; color:var(--text-graphite); font-size:24px; opacity:.7; }
-.popup-window h3 { color:var(--forest-green); margin:0 0 10px; font-size:17px; border-bottom:2px solid var(--border-color); padding-bottom:8px; padding-right:24px; }
-.instruction-steps { padding-left:18px; margin:0 0 14px; font-size:13.5px; line-height:1.55; }
-.instruction-steps li { margin-bottom:8px; }
-.instruction-steps strong { color:var(--forest-green); }
-.btn-instruction { width:100%; background:transparent; border:1px solid var(--forest-green); color:var(--forest-green); padding:12px; border-radius:8px; font-weight:600; font-size:14px; margin-top:10px; }
-.btn-instruction:hover { background:var(--forest-green); color:var(--on-forest); }
-.wrap { padding:14px 16px calc(24px + env(safe-area-inset-bottom)); max-width:720px; margin:0 auto; }
-h2 { font-size:16px; margin:18px 0 6px; color:var(--forest-green); }
-.note { color:var(--muted); font-size:.86em; line-height:1.45; margin:4px 0 8px; }
-textarea { width:100%; min-height:132px; border:1px solid var(--line); border-radius:12px; padding:10px 12px; font:inherit; font-size:1.02em; background:var(--card); color:var(--text); resize:vertical; }
-label.f { display:block; font-size:.82em; color:var(--muted); margin:10px 0 0; }
-label.f input, label.f select { display:block; width:100%; margin-top:4px; padding:10px 12px; border:1px solid var(--line); border-radius:10px; font:inherit; font-size:1.05em; background:var(--card); color:var(--text); }
-.row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-.btn { border:1px solid var(--line); background:var(--card); border-radius:12px; padding:11px 14px; font-weight:600; color:var(--text); }
-.btn.go { background:var(--forest-green); color:var(--on-forest); border-color:var(--forest); font-size:1.15em; padding:16px; width:100%; margin-top:14px; }
-.btn.sec { background:transparent; }
-.btn.sm { padding:5px 8px; font-size:11px; border-radius:8px; font-weight:600; margin-top:4px; }
-table.sides { width:100%; border-collapse:collapse; font-size:.9em; margin-top:6px; }
-table.sides th { text-align:left; color:var(--muted); font-weight:600; font-size:.8em; padding:4px 6px; }
-table.sides td { padding:6px; border-top:1px solid var(--line); vertical-align:top; }
-table.sides tr.bad td { color:var(--warn); background:var(--badbg); }
-table.sides tr.startrow td { background:var(--soft); }
-.clos { margin-top:8px; font-size:.9em; padding:8px 10px; border-radius:10px; background:var(--soft); }
-.clos.warn { background:var(--softwarn); }
+/* ---------- темы и переменные ---------- */
+:root {
+  --bg: #f3f6f4;
+  --card: #ffffff;
+  --line: #d4dfd7;
+  --text: #16221b;
+  --muted: #52645a;
+  --forest-green: #1f5c3a;
+  --btn-bg: #1f5c3a;
+  --btn-bg-active: #16442a;
+  --ok: #167c3b;
+  --warn: #c0392b;
+  --amber: #d97706;
+  --glass: rgba(255, 255, 255, 0.92);
+  --th-bg: rgba(31, 92, 58, 0.06);
+  --code-bg: rgba(31, 92, 58, 0.09);
+  --shadow: 0 2px 10px rgba(16, 40, 26, 0.07);
+}
+[data-theme="dark"] {
+  --bg: #0f1612;
+  --card: #17221c;
+  --line: #283a30;
+  --text: #e6efe9;
+  --muted: #98aea2;
+  --forest-green: #58c27e;
+  --btn-bg: #1f6a40;
+  --btn-bg-active: #175231;
+  --ok: #5cff8e;
+  --warn: #ff7b72;
+  --amber: #f59e0b;
+  --glass: rgba(15, 22, 18, 0.92);
+  --th-bg: rgba(255, 255, 255, 0.05);
+  --code-bg: rgba(255, 255, 255, 0.08);
+  --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+}
 
-.start-gps-card { margin-top:10px; padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:var(--card); }
-.start-gps-row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
-.start-gps-info { font-size:12.5px; margin-top:6px; color:var(--muted); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; word-break:break-word; }
-.start-gps-info.ok { color:var(--ok); }
+/* ---------- база и защита от случайного зума при быстрых касаниях ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.4;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  overflow-x: hidden;
+}
+button, a, label, input, select, textarea, .btn, .hbtn, .xbtn, .fchip, .mini button, .nav button, .post {
+  touch-action: manipulation;
+  font-family: inherit;
+}
+button {
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+h1, h2, h3, h4 { line-height: 1.25; }
+h2 {
+  font-size: 1.12em;
+  margin: 18px 0 8px;
+  color: var(--forest-green);
+}
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: .88em;
+  background: var(--code-bg);
+  padding: 1px 5px;
+  border-radius: 6px;
+}
+.serif { font-family: Georgia, "Times New Roman", serif; }
+.muted { color: var(--muted); }
 
-.map-box { display:none; margin-top:10px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:10px; }
-.map-box.on { display:block; }
-.map-layers { display:flex; gap:10px 14px; flex-wrap:wrap; margin-bottom:8px; font-size:12.5px; align-items:center; }
-.map-layers label { display:inline-flex; align-items:center; gap:5px; cursor:pointer; user-select:none; }
-.sw { display:inline-block; width:12px; height:4px; border-radius:2px; vertical-align:middle; }
-.sw.proj { background:repeating-linear-gradient(90deg,#8FBC8F 0,#8FBC8F 5px,transparent 5px,transparent 8px); }
-.sw.walk { background:#5CFF8E; }
-.sw.gps { background:#38BDF8; }
-.map-decl { display:none; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px; font-size:12px; color:var(--muted); }
-.map-decl.on { display:flex; }
-.map-decl input { width:84px; padding:5px 8px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--text); font:inherit; }
-.map-box canvas { width:100%; height:auto; display:block; border-radius:10px; background:#141d19; }
-.map-stats { margin-top:8px; font-size:12px; line-height:1.5; color:var(--text); }
-.map-stats div { margin-top:2px; }
-.map-stats .muted { color:var(--muted); }
-.coord-sub { display:block; font-size:11px; color:var(--muted); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; white-space:normal; margin-top:2px; }
+/* ---------- экраны и контейнеры ---------- */
+.screen { display: none; min-height: 100vh; min-height: 100dvh; flex-direction: column; }
+.screen.on { display: flex; }
+.wrap { width: 100%; max-width: 720px; margin: 0 auto; padding: 12px 14px 28px; flex: 1; }
+.note { font-size: .84em; color: var(--muted); margin: 6px 0; line-height: 1.45; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+@media (max-width: 380px) {
+  .row2 { grid-template-columns: 1fr; }
+}
+
+/* ---------- шапка ---------- */
+.glass-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+  background: var(--glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+.logo-container { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.header-logo { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; flex: 0 0 auto; border: 1px solid var(--line); }
+.glass-header h1 {
+  margin: 0;
+  font-size: 1.08em;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.header-seo-text { font-size: .74em; color: var(--muted); line-height: 1.25; }
+.test-pill {
+  display: inline-block;
+  font-size: .62em;
+  font-weight: 800;
+  letter-spacing: .4px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(245, 158, 11, 0.2);
+  border: 1px solid rgba(245, 158, 11, 0.55);
+  color: #b45309;
+  vertical-align: middle;
+}
+[data-theme="dark"] .test-pill { color: #fbbf24; }
+.header-right { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.hbtn {
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 7px 9px;
+  font-size: .82em;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.hbtn:active { background: var(--th-bg); }
+
+/* ---------- кнопки и поля ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: var(--btn-bg);
+  color: #fff;
+  font-size: .92em;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+.btn:active { background: var(--btn-bg-active); transform: scale(0.985); }
+.btn.sec {
+  background: var(--card);
+  color: var(--text);
+  border-color: var(--line);
+}
+.btn.sec:active { background: var(--th-bg); }
+.btn.go {
+  width: 100%;
+  margin-top: 14px;
+  padding: 16px;
+  font-size: 1.12em;
+  font-weight: 800;
+  background: #1E9E4A;
+  color: #fff;
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+.btn.go:active { background: #14783A; }
+.btn.sm { padding: 6px 10px; font-size: .8em; border-radius: 9px; margin-top: 4px; }
+.btn.warn-txt { color: var(--warn); border-color: rgba(192, 57, 43, 0.35); }
+.btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.btn-instruction {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 11px 14px;
+  background: var(--card);
+  color: var(--forest-green);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: .92em;
+  font-weight: 700;
+}
+label.f {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: .85em;
+  font-weight: 600;
+  color: var(--text);
+}
+input[type="text"], input[type="number"], select, textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.35;
+}
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid rgba(31, 92, 58, 0.35);
+  border-color: var(--forest-green);
+}
+textarea {
+  min-height: 126px;
+  resize: vertical;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 15px;
+}
+
+/* ---------- реестр делянок и статусы ---------- */
+.active-plot-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  box-shadow: var(--shadow);
+}
+.active-plot-bar .title {
+  font-weight: 800;
+  font-size: .98em;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  word-break: break-word;
+}
+.active-plot-bar .sub { font-size: .78em; color: var(--muted); margin-top: 2px; }
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: .72em;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.badge.draft { background: rgba(100, 116, 139, 0.16); color: var(--muted); border: 1px solid rgba(100, 116, 139, 0.25); }
+.badge.active { background: rgba(245, 158, 11, 0.18); color: #b45309; border: 1px solid rgba(245, 158, 11, 0.4); }
+.badge.done { background: rgba(30, 158, 74, 0.16); color: var(--ok); border: 1px solid rgba(30, 158, 74, 0.35); }
+.badge.sent { background: rgba(56, 189, 248, 0.18); color: #0369a1; border: 1px solid rgba(56, 189, 248, 0.4); }
+[data-theme="dark"] .badge.active { color: #fbbf24; }
+[data-theme="dark"] .badge.sent { color: #7dd3fc; }
+
+.filters { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
+.fchip {
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: .82em;
+  font-weight: 600;
+}
+.fchip.on { background: var(--btn-bg); border-color: var(--btn-bg); color: #fff; }
+.plot-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px;
+  margin-top: 10px;
+  box-shadow: var(--shadow);
+}
+.plot-card.cur { border-color: var(--forest-green); box-shadow: 0 0 0 2px rgba(31, 92, 58, 0.2); }
+.plot-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.plot-card-title { font-weight: 800; font-size: .98em; word-break: break-word; }
+.plot-card-meta { font-size: .8em; color: var(--muted); line-height: 1.48; margin-top: 6px; }
+.plot-card-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+
+/* ---------- проект, таблицы, предупреждения ---------- */
+.toolbar { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.toolbar .btn { flex: 1 1 auto; padding: 9px 10px; font-size: .86em; }
+.warn-banner {
+  display: none;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  font-size: .86em;
+  line-height: 1.42;
+}
+.warn-banner.on { display: block; }
+.sides {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+  font-size: .87em;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.sides th, .sides td {
+  padding: 8px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.sides th { background: var(--th-bg); font-size: .79em; font-weight: 700; color: var(--muted); }
+.sides tr:last-child td { border-bottom: 0; }
+.sides tr.bad td { background: rgba(192, 57, 43, 0.12); color: var(--warn); font-weight: 600; }
+.sides tr.startrow td { background: rgba(56, 189, 248, 0.09); }
+.sides td.num, .sides th.num { text-align: right; }
+.coord-sub {
+  display: block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: .78em;
+  color: var(--muted);
+  margin-top: 3px;
+  word-break: break-word;
+}
+.clos {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(30, 158, 74, 0.1);
+  border: 1px solid rgba(30, 158, 74, 0.35);
+  font-size: .88em;
+  line-height: 1.45;
+}
+.clos.warn {
+  background: rgba(192, 57, 43, 0.1);
+  border-color: rgba(192, 57, 43, 0.4);
+  color: var(--warn);
+}
+
+/* ---------- контур с тремя слоями ---------- */
+.map-box {
+  display: none;
+  margin-top: 10px;
+  padding: 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+.map-box.on { display: block; }
+.map-box canvas { width: 100%; height: auto; display: block; border-radius: 10px; background: #141d19; }
+.map-layers { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; font-size: .84em; font-weight: 600; }
+.map-layers label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+.map-layers input[type="checkbox"] { width: 17px; height: 17px; margin: 0; accent-color: #1E9E4A; }
+.sw { display: inline-block; width: 14px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: 2px; }
+.sw.proj { height: 0; border-top: 2.5px dashed #8FBC8F; background: transparent; }
+.sw.walk { background: #5CFF8E; }
+.sw.gps { background: #38BDF8; }
+.map-decl {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: .82em;
+  color: var(--muted);
+}
+.map-decl.on { display: flex; }
+.map-decl input { width: 88px; padding: 6px 8px; font-size: 15px; text-align: right; }
+.map-stats { margin-top: 8px; font-size: .82em; line-height: 1.5; display: flex; flex-direction: column; gap: 3px; }
+
+/* ---------- переключатель GPS и карточка старта ---------- */
+.toggle-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+}
+.toggle-row strong { display: block; font-size: .94em; }
+.toggle-row small { display: block; font-size: .79em; color: var(--muted); line-height: 1.38; margin-top: 2px; }
+.toggle-row input[type="checkbox"] { flex: 0 0 auto; width: 22px; height: 22px; margin: 0; accent-color: #1E9E4A; }
+.start-gps-card {
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+.start-gps-row { display: flex; gap: 8px; align-items: center; }
+.start-gps-info {
+  margin-top: 8px;
+  font-size: .81em;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: var(--muted);
+  word-break: break-word;
+}
+.start-gps-info.ok { color: var(--ok); font-weight: 700; }
+
+/* ---------- подвал ---------- */
+footer {
+  background: #122119;
+  color: #dbe7df;
+  padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
+  margin-top: auto;
+  font-size: .85em;
+}
+.footer-content {
+  max-width: 720px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+footer h4 { margin: 0 0 8px; color: #8FBC8F; font-size: .94em; }
+.footer-bottom {
+  max-width: 720px;
+  margin: 14px auto 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  text-align: center;
+  font-size: .78em;
+  opacity: .72;
+}
+
+/* ---------- всплывающая инструкция ---------- */
+.popup-overlay {
+  position: fixed;
+  inset: 0;
+  background: #000a;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 2600;
+}
+.popup-overlay.on { display: flex; }
+.popup-window {
+  position: relative;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px 16px;
+  width: 100%;
+  max-width: 540px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.popup-window h3 { margin: 0 34px 10px 0; color: var(--forest-green); }
+.popup-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 1.4em;
+  line-height: 1;
+}
+.instruction-steps { padding-left: 20px; margin: 0 0 14px; font-size: .88em; line-height: 1.5; }
+.instruction-steps li { margin-bottom: 8px; }
 
 /* ---------- экран «Идём» ---------- */
-#s-walk { position:fixed; inset:0; background:#000; color:#fff; overflow:hidden; }
-#vid { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.9; }
-#s-walk .shade { position:absolute; inset:0; background:linear-gradient(#000c 0, #0000 28%, #0000 52%, #000d 100%); pointer-events:none; }
-.hud { position:absolute; left:0; right:0; padding:0 14px; }
-.hud.t { top:0; padding-top:calc(8px + env(safe-area-inset-top)); }
-.hud.b { bottom:0; padding-bottom:calc(12px + env(safe-area-inset-bottom)); }
-.sidehead { display:flex; justify-content:space-between; align-items:baseline; }
-.sidehead .n { font-size:.9em; opacity:.8; }
-.sidehead .big { font-size:1.7em; font-weight:800; line-height:1.15; }
-.sidehead .sub { font-size:.82em; opacity:.8; }
-.xbtn { background:#0008; border:1px solid #fff4; color:#fff; border-radius:10px; padding:6px 10px; font-size:.85em; }
-.cross { position:absolute; left:50%; top:50%; width:0; height:0; pointer-events:none; }
-.cross::before, .cross::after { content:''; position:absolute; background:#fff; opacity:.8; }
-.cross::before { left:-26px; width:52px; top:-1px; height:2px; }
-.cross::after { top:-26px; height:52px; left:-1px; width:2px; }
-.guide { position:absolute; left:0; right:0; top:17%; text-align:center; pointer-events:none; }
-.delta { font-size:4.4em; font-weight:900; text-shadow:0 2px 10px #000c; line-height:1; }
-.delta small { font-size:.4em; font-weight:700; }
-.guide .hint { font-size:.9em; opacity:.9; margin-top:6px; text-shadow:0 1px 6px #000; }
-.bar { position:relative; height:8px; margin:12px 6px 0; background:#fff3; border-radius:6px; }
-.bar i { position:absolute; top:-5px; width:6px; height:18px; background:#fff; border-radius:3px; left:50%; margin-left:-3px; }
-.bar::after { content:''; position:absolute; left:50%; top:-3px; width:2px; height:14px; background:#1E9E4A; margin-left:-1px; }
-body.ok #s-walk .delta { color:#5CFF8E; }
-body.ok #s-walk .shade { box-shadow:inset 0 0 0 8px #1E9E4A; }
-.dist { background:#000a; border-radius:16px; padding:10px 14px; }
-.dist .line { display:flex; justify-content:space-between; align-items:baseline; }
-.dist .rem { font-size:2.3em; font-weight:900; line-height:1.1; }
-.dist .rem small { font-size:.4em; font-weight:600; opacity:.8; }
-.dist .walked { opacity:.85; font-size:.95em; }
-.prog { height:8px; border-radius:6px; background:#fff3; margin-top:8px; overflow:hidden; }
-.prog i { display:block; height:100%; width:0; background:var(--amber); }
-.prog.near i { background:#5CFF8E; }
-.mini { display:flex; gap:8px; margin-top:8px; }
-.mini button { flex:1; background:#fff2; color:#fff; border:1px solid #fff3; border-radius:10px; padding:9px 4px; font-size:.9em; }
-.post { width:100%; margin-top:10px; background:#1E9E4A; color:#fff; border:0; border-radius:16px; padding:20px; font-size:1.4em; font-weight:900; letter-spacing:.3px; }
-.post:active { background:#14783A; }
-.nav { display:flex; gap:8px; margin-top:8px; }
-.nav button { flex:1; background:#0008; color:#fff; border:1px solid #fff3; border-radius:10px; padding:10px 4px; }
-.warnline { position:absolute; left:14px; right:14px; top:calc(86px + env(safe-area-inset-top)); text-align:center; font-size:.85em; background:#C0392Bcc; border-radius:10px; padding:6px 8px; display:none; }
+#s-walk {
+  position: fixed;
+  inset: 0;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  background: #0b120e;
+  color: #fff;
+  overflow: hidden;
+  z-index: 100;
+}
+#vid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #0b120e;
+  z-index: 0;
+}
+.shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, .58) 0%, rgba(0, 0, 0, .14) 36%, rgba(0, 0, 0, .16) 66%, rgba(0, 0, 0, .72) 100%);
+  pointer-events: none;
+  z-index: 1;
+  transition: box-shadow .16s ease;
+}
+.hud { position: absolute; left: 0; right: 0; z-index: 4; padding: 0 12px; }
+.hud.t { top: 0; padding-top: calc(8px + env(safe-area-inset-top)); }
+.hud.b { bottom: 0; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+.sidehead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  background: #0009;
+  border: 1px solid #fff2;
+  border-radius: 14px;
+  padding: 8px 10px;
+}
+.sidehead .n { font-size: .76em; opacity: .84; }
+.sidehead .big { font-size: 1.55em; font-weight: 800; line-height: 1.15; }
+.sidehead .sub { font-size: .78em; opacity: .82; }
+.head-btns { display: flex; gap: 6px; flex: 0 0 auto; }
+.xbtn { background: #0008; border: 1px solid #fff4; color: #fff; border-radius: 10px; padding: 6px 9px; font-size: .82em; font-weight: 600; white-space: nowrap; }
+.xbtn.on { background: #1E9E4Acc; border-color: #5CFF8E; color: #fff; }
+
+/* перекрестие и длинная вертикальная визирная нить */
+.cross { position: absolute; left: 50%; top: 34%; width: 0; height: 0; pointer-events: none; z-index: 2; }
+.cross-v { position: absolute; left: -1px; width: 2px; top: -90px; height: 180px; background: rgba(255, 255, 255, .92); box-shadow: 0 0 4px rgba(0, 0, 0, .95); }
+.cross-h { position: absolute; top: -1px; height: 2px; left: -30px; width: 60px; background: rgba(255, 255, 255, .92); box-shadow: 0 0 4px rgba(0, 0, 0, .95); }
+.cross-dot { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid #fff; background: rgba(220, 38, 38, .75); box-shadow: 0 0 3px #000; }
+body.ok #s-walk .cross-v, body.ok #s-walk .cross-h { background: #5CFF8E; }
+body.ok #s-walk .cross-dot { background: #5CFF8E; border-color: #0b2615; }
+
+/* круглый мини-лимб по кнопке в углу */
+.limb-box { position: absolute; right: 10px; top: 190px; width: 108px; height: 108px; display: none; z-index: 5; pointer-events: none; filter: drop-shadow(0 3px 10px rgba(0, 0, 0, .65)); }
+.limb-box.on { display: block; }
+.limb-box svg { width: 100%; height: 100%; display: block; }
+body.ok #s-walk .limb-lubber { fill: #5CFF8E; }
+body.ok #s-walk .limb-val { fill: #5CFF8E; }
+
+.guide { position: absolute; left: 0; right: 0; top: calc(74px + env(safe-area-inset-top)); text-align: center; pointer-events: none; padding: 0 10px; z-index: 3; }
+.delta { font-size: 2.9em; font-weight: 900; text-shadow: 0 2px 10px #000c; line-height: 1.02; font-variant-numeric: tabular-nums; }
+.delta small { font-size: .42em; font-weight: 700; }
+.bar { position: relative; height: 7px; margin: 7px 18px 0; background: #fff3; border-radius: 6px; }
+.bar i { position: absolute; top: -5px; width: 6px; height: 17px; background: #fff; border-radius: 3px; left: 50%; margin-left: -3px; }
+.bar::after { content: ''; position: absolute; left: 50%; top: -3px; width: 2px; height: 13px; background: #1E9E4A; margin-left: -1px; }
+.live-az { display: inline-block; max-width: 100%; margin-top: 6px; padding: 3px 12px; border-radius: 14px; background: #000a; border: 1px solid #fff4; font-size: .98em; font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; text-shadow: 0 1px 4px #000; }
+body.ok #s-walk .live-az { border-color: #5CFF8E; color: #5CFF8E; }
+.guide .hint { font-size: .84em; opacity: .92; margin-top: 3px; text-shadow: 0 1px 6px #000; }
+body.ok #s-walk .delta { color: #5CFF8E; }
+body.ok #s-walk .shade { box-shadow: inset 0 0 0 8px #1E9E4A; }
+.dist { background: #000a; border-radius: 16px; padding: 10px 14px; }
+.dist .line { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.dist .rem { font-size: 2.3em; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.dist .rem small { font-size: .4em; font-weight: 600; opacity: .8; }
+.dist .walked { opacity: .85; font-size: .92em; font-variant-numeric: tabular-nums; text-align: right; }
+.prog { height: 8px; border-radius: 6px; background: #fff3; margin-top: 8px; overflow: hidden; }
+.prog i { display: block; height: 100%; width: 0; background: var(--amber); }
+.prog.near i { background: #5CFF8E; }
+.gps-pill { display: none; font-size: 11.5px; margin-top: 6px; color: #7DD3FC; font-weight: 600; text-align: right; }
+.gps-pill.on { display: block; }
+.mini { display: flex; gap: 8px; margin-top: 8px; }
+.mini button { flex: 1; background: #fff2; color: #fff; border: 1px solid #fff3; border-radius: 10px; padding: 9px 4px; font-size: .9em; }
+.post { width: 100%; margin-top: 10px; background: #1E9E4A; color: #fff; border: 0; border-radius: 16px; padding: 18px; font-size: 1.35em; font-weight: 900; letter-spacing: .3px; }
+.post:active { background: #14783A; }
+.nav { display: flex; gap: 8px; margin-top: 8px; }
+.nav button { flex: 1; background: #0008; color: #fff; border: 1px solid #fff3; border-radius: 10px; padding: 10px 4px; font-weight: 600; }
+.warnline { position: absolute; left: 14px; right: 14px; top: calc(86px + env(safe-area-inset-top)); text-align: center; font-size: .85em; background: #C0392Bcc; border-radius: 10px; padding: 6px 8px; display: none; z-index: 6; }
 
 /* ---------- итог ---------- */
-.res td.num, .res th.num { text-align:right; }
-.res td.nowrap, .res th.nowrap { white-space:nowrap; }
-.sumbox { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin:10px 0; line-height:1.55; }
-.sumbox b.big { font-size:1.25em; }
-.good { color:var(--ok); } .bad { color:var(--warn); }
+.res td.num, .res th.num { text-align: right; }
+.res td.nowrap, .res th.nowrap { white-space: nowrap; }
+.sumbox { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin: 10px 0; line-height: 1.55; box-shadow: var(--shadow); }
+.sumbox b.big { font-size: 1.25em; }
+.good { color: var(--ok); }
+.bad { color: var(--warn); }
 
 /* ---------- окна ---------- */
-.modal { position:fixed; inset:0; background:#000a; display:none; align-items:center; justify-content:center; padding:20px; z-index:2500; }
-.modal.on { display:flex; }
-.modal .box { background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:16px; padding:16px; width:100%; max-width:420px; }
-.modal h3 { margin:0 0 8px; color:var(--forest-green); }
-.gps-best { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:1.02em; font-weight:700; margin:8px 0 4px; min-height:22px; color:var(--ok); word-break:break-word; }
-.gps-time { font-size:12px; color:var(--muted); margin-bottom:12px; }
-#toast { position:fixed; left:50%; bottom:calc(120px + env(safe-area-inset-bottom)); transform:translateX(-50%); background:#000d; color:#fff; padding:10px 16px; border-radius:12px; font-size:.9em; z-index:3000; display:none; max-width:88%; text-align:center; }
+.modal { position: fixed; inset: 0; background: #000a; display: none; align-items: center; justify-content: center; padding: 16px; z-index: 2500; }
+.modal.on { display: flex; }
+.modal .box { background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 16px; padding: 16px; width: 100%; max-width: 460px; max-height: 90vh; overflow-y: auto; }
+.modal h3 { margin: 0 0 8px; color: var(--forest-green); }
+.gps-best { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1.02em; font-weight: 700; margin: 8px 0 4px; min-height: 22px; color: var(--ok); word-break: break-word; }
+.gps-time { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+#toast { position: fixed; left: 50%; bottom: calc(120px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #000d; color: #fff; padding: 10px 16px; border-radius: 12px; font-size: .9em; z-index: 3000; display: none; max-width: 88%; text-align: center; pointer-events: none; }
 </style>
 </head>
 <body>
 
+<!-- ============ 0. РЕЕСТР ДЕЛЯНОК ============ -->
+<div class="screen" id="s-plots">
+  <header class="glass-header">
+    <div class="logo-container"><img src="logo.jpeg" alt="БГ Отвод" class="header-logo" onerror="this.style.display='none'"><div><h1>Делянки <span class="test-pill">ТЕСТ</span></h1><div class="header-seo-text">Вахтовый архив • Сохраняется локально</div></div></div>
+    <div class="header-right"><button class="hbtn" id="b-plots-back">← К текущей</button><button class="hbtn" data-act="theme">Тема</button></div>
+  </header>
+  <div class="wrap ym-hide-content">
+    <div class="row2">
+      <button class="btn go" id="b-plot-new" style="margin:0;padding:12px;font-size:1em">+ Новая делянка</button>
+      <button class="btn" id="b-archive-import" style="padding:12px">📥 Загрузить JSON</button>
+    </div>
+    <input type="file" id="inp-archive-json" accept=".json,application/json" style="display:none">
+    <div class="row2" style="margin-top:8px">
+      <button class="btn" id="b-archive-share">📤 Отправить все в офис</button>
+      <button class="btn sec" id="b-archive-dl">⬇ Архив JSON</button>
+    </div>
+    <div class="note" id="plots-summary" style="margin-top:10px"></div>
+    <div class="filters" id="plots-filters">
+      <button class="fchip on" data-filter="all">Все</button>
+      <button class="fchip" data-filter="active">В работе</button>
+      <button class="fchip" data-filter="done">Готовы</button>
+      <button class="fchip" data-filter="unsent">Не отправлены</button>
+    </div>
+    <div id="plots-list"></div>
+  </div>
+</div>
+
 <!-- ============ 1. ПРОЕКТ ============ -->
 <div class="screen on" id="s-proj">
   <header class="glass-header">
-    <div class="logo-container"><img src="logo.jpeg" alt="БГ Отвод" class="header-logo" onerror="this.style.display='none'"><div><h1>БГ Отвод</h1><div class="header-seo-text">Вынос проекта в натуру • Отвод делянки</div></div></div>
-    <div class="header-right"><button class="hbtn" data-act="help" aria-label="Инструкция">? Инструкция</button><button class="hbtn" data-act="theme">Тема</button></div>
+    <div class="logo-container"><img src="logo.jpeg" alt="БГ Отвод" class="header-logo" onerror="this.style.display='none'"><div><h1>БГ Отвод <span class="test-pill">ТЕСТ</span></h1><div class="header-seo-text">Вынос проекта в натуру • Отвод делянки</div></div></div>
+    <div class="header-right"><button class="hbtn" id="b-open-plots">📁 Делянки (<span id="plots-cnt">1</span>)</button><button class="hbtn" data-act="help" aria-label="Инструкция">?</button><button class="hbtn" data-act="theme">Тема</button></div>
   </header>
   <div class="wrap">
+    <div class="active-plot-bar ym-hide-content">
+      <div style="min-width:0;flex:1">
+        <div class="title"><span id="cur-plot-name">Делянка 1</span> <span id="cur-plot-badge" class="badge draft">Проект</span></div>
+        <div class="sub" id="cur-plot-meta">Локальный архив</div>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button class="btn sec sm" id="b-edit-meta" style="margin:0">✎ Имя</button>
+        <button class="btn sec sm" id="b-open-plots-2" style="margin:0">Все</button>
+      </div>
+    </div>
+
     <h2>Стороны по проекту</h2>
-    <p class="note">По одной стороне в строке: <b>румб или азимут и длина</b>. Например: <code>ЮВ 42°30′ 85</code>, <code>СВ 14 20 120</code>, <code>137,5 85</code>, <code>З 60</code>. Можно вставить таблицу целиком.</p>
-    <textarea id="txt" spellcheck="false" placeholder="СВ 45 100&#10;ЮВ 45 100&#10;ЮЗ 45 100&#10;СЗ 45 100"></textarea>
-    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+    <p class="note">По одной стороне в строке: <b>румб или азимут и длина</b>. Например: <code>ЮВ 42°30′ 85</code>, <code>СВ 14 20 120</code>, <code>137,5 85</code>, <code>З 60</code>. Можно вставить таблицу целиком или загрузить файл (Word, Excel, МойОфис, CSV, JSON, Абрис).</p>
+    <div class="toolbar">
+      <button class="btn" id="b-import-file">📂 Загрузить файл</button>
+      <button class="btn" id="b-import-abris">📥 Из Абриса</button>
       <button class="btn sec" id="b-sample">Пример</button>
       <button class="btn sec" id="b-clear">Очистить</button>
+    </div>
+    <input type="file" id="inp-proj-file" accept=".txt,.csv,.tsv,.json,.xlsx,.xls,.ods,.docx,.odt,.doc" style="display:none">
+    <textarea id="txt" class="ym-hide-content" style="margin-top:8px" spellcheck="false" placeholder="СВ 45 100&#10;ЮВ 45 100&#10;ЮЗ 45 100&#10;СЗ 45 100"></textarea>
+    <div id="txt-warn" class="warn-banner">
+      В этой делянке уже есть пройденные стороны (<b id="txt-warn-n">0</b>). Изменение текста не стирает их автоматически.
+      <div style="margin-top:6px"><button class="btn sec sm warn-txt" id="b-apply-reset" style="margin:0">Сбросить пройденные стороны и начать проект заново</button></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
       <button class="btn sec" id="b-proj-map">🗺 Контур и GPS</button>
     </div>
-    <div id="list"></div>
-    <div id="clos" class="clos" style="display:none"></div>
-    <div id="proj-map-box" class="map-box">
+    <div id="list" class="ym-hide-content"></div>
+    <div id="clos" class="clos ym-hide-content" style="display:none"></div>
+    <div id="proj-map-box" class="map-box ym-hide-content">
       <div class="map-layers">
         <label><input type="checkbox" id="pm-l-proj" checked><span class="sw proj"></span> Проект</label>
         <label><input type="checkbox" id="pm-l-walk" checked><span class="sw walk"></span> Компас + шаги</label>
@@ -225,7 +732,15 @@ body.ok #s-walk .shade { box-shadow:inset 0 0 0 8px #1E9E4A; }
     </div>
     <div style="margin-top:8px"><button class="btn" id="b-cal" style="width:100%;padding:10px">📏 Откалибровать шаг</button></div>
 
-    <div class="start-gps-card">
+    <label class="toggle-row" for="f-use-gps">
+      <div>
+        <strong>Координаты столбов (GPS)</strong>
+        <small>Выключено — максимально быстрый отвод в одно касание. Включено — тихий прогрев GPS за последние 5 м перед столбом без задержки на ходу.</small>
+      </div>
+      <input type="checkbox" id="f-use-gps">
+    </label>
+
+    <div class="start-gps-card ym-hide-content">
       <div class="start-gps-row">
         <button class="btn" id="b-start-gps" style="flex:1;padding:10px">📍 Отметить старт (Столб 1)</button>
         <button class="btn sec" id="b-start-gps-clear" style="display:none;padding:10px 12px;color:var(--warn)" title="Сбросить координаты старта">✕</button>
@@ -236,7 +751,7 @@ body.ok #s-walk .shade { box-shadow:inset 0 0 0 8px #1E9E4A; }
     <button class="btn go" id="b-start">▶ НАЧАТЬ ОТВОД</button>
     <button class="btn-instruction" data-act="help">📖 Инструкция для отводчика</button>
     <button class="btn sec" id="b-resume" style="display:none;width:100%;margin-top:8px"></button>
-    <p class="note" style="margin-top:14px">Телефон держите вертикально и целитесь камерой в перекрестие. Пока стрелка не стала зелёной, направление ещё не совпало. Расстояние считается по шагам, поэтому один раз откалибруйте шаг на отмеренной длине. Координаты снимаются разово на старте (Столб 1) и в момент нажатия «Столб поставлен» (требуется HTTPS).</p>
+    <p class="note" style="margin-top:14px">Телефон держите вертикально и целитесь длинной нитью и перекрестием. Пока стрелка не стала зелёной, направление ещё не совпало. Для визуальной сверки сторон света в углу есть переключаемый круглый мини-лимб. Расстояние считается по шагам, поэтому один раз откалибруйте шаг на отмеренной длине. Все делянки сохраняются на устройстве (для передачи в офис — JSON или CSV).</p>
   </div>
   <footer>
     <div class="footer-content">
@@ -259,23 +774,41 @@ body.ok #s-walk .shade { box-shadow:inset 0 0 0 8px #1E9E4A; }
 <div class="screen" id="s-walk">
   <video id="vid" playsinline muted autoplay></video>
   <div class="shade"></div>
-  <div class="cross"></div>
+  <div class="cross" id="w-cross">
+    <div class="cross-v" id="w-cross-v"></div>
+    <div class="cross-h"></div>
+    <div class="cross-dot"></div>
+  </div>
+  <div class="limb-box" id="limb-box" aria-hidden="true">
+    <svg viewBox="-60 -60 120 120" id="limb-svg">
+      <circle cx="0" cy="0" r="55" fill="rgba(12,18,15,0.82)" stroke="rgba(255,255,255,0.35)" stroke-width="1.5"/>
+      <g id="limb-dial"></g>
+      <polygon class="limb-lubber" points="0,-46 -4.5,-57 4.5,-57" fill="#EF4444" stroke="#000" stroke-width="0.6"/>
+      <circle cx="0" cy="0" r="18" fill="rgba(10,16,13,0.9)" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
+      <text class="limb-val" id="limb-val" x="0" y="4.5" text-anchor="middle" font-size="11.5" font-weight="800" fill="#FFFFFF">—</text>
+    </svg>
+  </div>
   <div class="hud t">
     <div class="sidehead">
-      <div><div class="n" id="w-n">Сторона 1 из 1</div><div class="big" id="w-t">—</div><div class="sub" id="w-sub"></div></div>
-      <button class="xbtn" id="b-menu">⚙ К проекту</button>
+      <div style="min-width:0"><div class="n" id="w-n">Сторона 1 из 1</div><div class="big" id="w-t">—</div><div class="sub" id="w-sub"></div></div>
+      <div class="head-btns">
+        <button class="xbtn" id="b-limb" aria-label="Показать или скрыть лимб">🧭 Лимб</button>
+        <button class="xbtn" id="b-menu">⚙ Проект</button>
+      </div>
     </div>
   </div>
   <div class="warnline" id="w-warn"></div>
-  <div class="guide">
+  <div class="guide" id="w-guide">
     <div class="delta" id="w-delta">—</div>
     <div class="bar"><i id="w-mark"></i></div>
+    <div class="live-az" id="w-az">От севера: —</div>
     <div class="hint" id="w-hint"></div>
   </div>
   <div class="hud b">
     <div class="dist">
       <div class="line"><div class="rem" id="w-rem">—<small> м осталось</small></div><div class="walked" id="w-walked"></div></div>
       <div class="prog" id="w-prog"><i id="w-bar"></i></div>
+      <div class="gps-pill" id="w-gps-pill"></div>
       <div class="mini"><button id="b-m1">− 1 м</button><button id="b-p1">+ 1 м</button><button id="b-set">Ввести метры</button><button id="b-zero">Сброс шагов</button></div>
     </div>
     <button class="post" id="b-post">✔ СТОЛБ ПОСТАВЛЕН</button>
@@ -286,14 +819,21 @@ body.ok #s-walk .shade { box-shadow:inset 0 0 0 8px #1E9E4A; }
 <!-- ============ 3. ИТОГ ============ -->
 <div class="screen" id="s-sum">
   <header class="glass-header">
-    <div class="logo-container"><img src="logo.jpeg" alt="БГ Отвод" class="header-logo" onerror="this.style.display='none'"><div><h1>БГ Отвод</h1><div class="header-seo-text">Итог отвода: <span id="sum-sub"></span></div></div></div>
-    <div class="header-right"><button class="hbtn" data-act="help" aria-label="Инструкция">? Инструкция</button><button class="hbtn" data-act="theme">Тема</button></div>
+    <div class="logo-container"><img src="logo.jpeg" alt="БГ Отвод" class="header-logo" onerror="this.style.display='none'"><div><h1>БГ Отвод</h1><div class="header-seo-text">Итог: <span id="sum-sub"></span></div></div></div>
+    <div class="header-right"><button class="hbtn" id="b-sum-plots">📁 Делянки</button><button class="hbtn" data-act="help" aria-label="Инструкция">?</button><button class="hbtn" data-act="theme">Тема</button></div>
   </header>
-  <div class="wrap res">
+  <div class="wrap res ym-hide-content">
+    <div class="active-plot-bar">
+      <div style="min-width:0;flex:1">
+        <div class="title"><span id="sum-plot-name">Делянка 1</span> <span id="sum-plot-badge" class="badge done">Завершена</span></div>
+        <div class="sub" id="sum-plot-meta"></div>
+      </div>
+      <button class="btn sec sm" id="b-mark-sent" style="margin:0">✓ Отмечено: отправлено</button>
+    </div>
     <div id="sum-box"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">
       <button class="btn sec" id="b-sum-map">🗺 Показать/скрыть контур</button>
-      <select id="sum-coord" style="padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font-weight:600">
+      <select id="sum-coord" style="padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font-weight:600;width:auto;flex:1">
         <option value="dec">Координаты: десятичные (°)</option>
         <option value="dm">Координаты: градусы и минуты (° ′)</option>
       </select>
@@ -312,10 +852,11 @@ body.ok #s-walk .shade { box-shadow:inset 0 0 0 8px #1E9E4A; }
       <div class="map-stats" id="sum-map-info"></div>
     </div>
     <table class="sides" id="sum-tab"></table>
-    <div class="row2" style="margin-top:12px"><button class="btn" id="b-copy">📋 Скопировать</button><button class="btn" id="b-csv">⬇ CSV (для Абриса)</button></div>
+    <div class="row2" style="margin-top:12px"><button class="btn go" id="b-share-office" style="margin:0;padding:12px;font-size:.98em">📤 Отправить в офис</button><button class="btn" id="b-json-dl">⬇ JSON делянки</button></div>
+    <div class="row2" style="margin-top:8px"><button class="btn" id="b-copy">📋 Скопировать</button><button class="btn" id="b-csv">⬇ CSV (для Абриса)</button></div>
     <button class="btn sec" id="b-csv-pts" style="width:100%;margin-top:8px">⬇ Точки столбов GPS (CSV)</button>
     <div class="row2" style="margin-top:8px"><button class="btn sec" id="b-toproj">← К проекту</button><button class="btn sec" id="b-resume2">▶ Продолжить отвод</button></div>
-    <button class="btn sec" id="b-reset" style="width:100%;margin-top:8px;color:var(--warn)">Начать заново</button>
+    <button class="btn sec warn-txt" id="b-reset" style="width:100%;margin-top:8px">Сбросить результаты этой делянки</button>
   </div>
 </div>
 
@@ -324,25 +865,25 @@ body.ok #s-walk .shade { box-shadow:inset 0 0 0 8px #1E9E4A; }
   <button class="popup-close" data-act="helpx">&times;</button>
   <h3>Инструкция отводчика (БГ Отвод)</h3>
   <ol class="instruction-steps">
-    <li><strong>Стороны проекта.</strong> Впишите или вставьте стороны по одной в строку: румб или азимут и длина, например <em>ЮВ 42°30′ 85</em>, <em>СВ 14 20 120</em>, <em>137,5 85</em>, <em>З 60</em>. Таблицу из Excel можно вставить целиком. Ниже проверьте разбор: ошибочные строки красные, невязка проекта показана сразу.</li>
+    <li><strong>Несколько делянок (вахтовый режим).</strong> Нажмите «📁 Делянки», чтобы создать, переименовать или выбрать нужную делянку. У каждой свои стороны, шаги, координаты, статус (Проект / В работе / Завершена / Отправлено). Всё хранится на телефоне локально.</li>
+    <li><strong>Стороны проекта и загрузка файлов.</strong> Впишите стороны вручную, вставьте таблицу из Excel или загрузите файл (<strong>Word .docx, МойОфис .odt/.ods, Excel .xlsx/.xls, CSV/TSV/TXT, JSON</strong>). Кнопка «📥 Из Абриса» принимает выгрузку из Абрис ПРО (файл или текст). Ошибочные строки подсвечиваются красным. <em>В тестовом онлайн-режиме парсеры Word/Excel/ODT загружаются по сети; в полевой сборке будут вшиты в оффлайн-кэш.</em></li>
     <li><strong>Поправка.</strong> Если направления в проекте магнитные и склонение с момента съёмки изменилось, впишите разницу в градусах (она прибавится к направлениям). Если в проекте истинные азимуты, выберите «истинные» и впишите склонение района (восточное со знаком +).</li>
-    <li><strong>Длина шага.</strong> Нажмите «📏 Откалибровать шаг», отмерьте ровный участок 20–30 м, нажмите «Старт», пройдите его рабочим шагом и нажмите «Стоп». Шаг запомнится. Калибровку повторяйте при смене обуви, снега или рельефа.</li>
-    <li><strong>Начальный столб (Столб 1).</strong> Нажмите «📍 Отметить старт (Столб 1)» на первом угле делянки (или приложение предложит снять его автоматически при нажатии «▶ НАЧАТЬ ОТВОД»). Спутник ловится до 15 секунд и сразу выключается перед ходьбой.</li>
-    <li><strong>Начать отвод.</strong> Разрешите доступ к датчикам и камере. Телефон держите <strong>вертикально</strong> и целитесь камерой в перекрестие. Подсказка «◀ 6°» или «6° ▶» показывает, куда довернуть. При совпадении экран зеленеет: «✓ ТОЧНО».</li>
-    <li><strong>Идите по направлению.</strong> Выберите ориентир по линии прицела и идите на него. Шаги считаются сами, вверху видно «осталось … м». За 5 м телефон вибрирует и пикает, на нуле даёт длинный сигнал: ставьте столб.</li>
-    <li><strong>✔ Столб поставлен.</strong> Одно касание открывает окно разового замера GPS (до 15 с, можно принять пойманную точку или пропустить) и переводит к следующей стороне. «◀ Назад» возвращает на предыдущую сторону без потери данных. Если шагомер сбился, поправьте кнопками «−1 м», «+1 м», «Ввести метры» (например, по ленте или дальномеру) или «Сброс шагов».</li>
-    <li><strong>Контур и 3 слоя.</strong> Нажмите «🗺 Контур и GPS» на экране «Проект» или «Итог и контур» после остановки. На чертеже включаются отдельно: <em>Проект</em> (пунктир), <em>Компас + шаги</em> (зелёная сплошная) и <em>GPS столбов</em> (голубая линия с точками П1, П2…). GPS всегда привязан к истинному северу: если стороны магнитные, можно указать склонение района для поворота GPS прямо под чертежом.</li>
-    <li><strong>Итог, пересъёмка и экспорт.</strong> В таблице видно «проект и факт» по каждой стороне, расхождение по длине (до 3% отмечено зелёным), координаты каждого столба и кнопки «📍 Снять / Переснять». Формат переключается между десятичными градусами (по умолчанию) и градусами с минутами. Доступны копирование текста, CSV для Абрис ПРО и отдельный CSV точек столбов GPS.</li>
-    <li><strong>Точность.</strong> Направление надёжно, когда экран зелёный и написано «Идите по этому направлению» (пока там «Держите ровно…», датчик ещё успокаивается). Горизонтальное положение телефона годится только как ориентир, для прицеливания берите вертикальное. На крутом склоне шаги дают длину пути, а не горизонтальное проложение: на таких сторонах лучше мерить лентой или дальномером и вводить метры. Геолокация работает только при открытии сайта по <strong>HTTPS</strong>.</li>
-    <li><strong>Выход из режима.</strong> «⚙ К проекту» возвращает к списку сторон, прогресс сохраняется. Кнопка «Продолжить» откроет отвод с того места, где вы остановились.</li>
+    <li><strong>Длина шага.</strong> Нажмите «📏 Откалибровать шаг», отмерьте ровный участок 20–30 м, нажмите «Старт», пройдите его рабочим шагом и нажмите «Стоп». Шаг запомнится сразу для всех делянок.</li>
+    <li><strong>Координаты столбов (GPS) и скорость.</strong> По умолчанию переключатель GPS выключен для максимально быстрого отвода. Если включить «Координаты столбов (GPS)», спутник остаётся выключенным на маршруте и тихо прогревается только за последние <strong>5 м</strong> перед столбом — при нажатии «✔ СТОЛБ ПОСТАВЛЕН» свежая точка сохраняется без паузы (и без смещения вперёд по следующей линии).</li>
+    <li><strong>Прицел и круглый мини-лимб.</strong> Телефон держите <strong>вертикально</strong> и визируйте длинной вертикальной нитью и поднятым перекрестием. Под шкалой поворота всегда видны живые градусы от севера и румб. Кнопка «🧭 Лимб» в углу открывает круглый мини-лимб (С/В/Ю/З и метка цели), чтобы мгновенно проверить, не сбился ли компас.</li>
+    <li><strong>✔ Столб поставлен и «◀ Назад».</strong> Одно касание фиксирует сторону и переводит к следующей. «◀ Назад» просит подтверждение, если на предыдущей стороне уже были данные, и очищает их перед повторным прохождением. Шаги можно поправить кнопками «−1 м», «+1 м», «Ввести метры» или «Сброс шагов».</li>
+    <li><strong>Контур и 3 слоя.</strong> На экранах «Проект» и «Итог» отдельно включаются <em>Проект</em> (пунктир), <em>Компас + шаги</em> (зелёная сплошная) и <em>GPS столбов</em> (голубая линия с точками П1, П2…). GPS всегда от истинного севера — при магнитном проекте можно задать склонение для совмещения. Помните, что «невязка по GPS» носит ориентировочный характер из-за погрешности телефона (±5–15 м).</li>
+    <li><strong>Возвращение в балок и отправка в офис.</strong> Нажмите «📤 Отправить в офис» на итоге одной делянки или в реестре для архива всех делянок. Даже без интернета файл <code>.json</code> сохраняется или передаётся на другое устройство через системное меню (Bluetooth / Quick Share), а как только появится связь — уходит в почту или мессенджер. Доступны также копирование текста, CSV для Абрис ПРО и отдельный CSV точек столбов GPS.</li>
   </ol>
   <button class="btn go" data-act="helpx" style="margin:0">Понятно, к отводу</button>
 </div></div>
+
 <div class="modal" id="m-num"><div class="box">
   <h3 id="mn-t">Сколько метров?</h3><p class="note" id="mn-d"></p>
   <input id="mn-i" type="text" inputmode="decimal" style="width:100%;padding:14px;font-size:1.4em;border:1px solid var(--line);border-radius:12px">
   <div class="row2" style="margin-top:12px"><button class="btn sec" id="mn-no">Отмена</button><button class="btn go" id="mn-ok" style="margin:0;padding:12px">ОК</button></div>
 </div></div>
+
 <div class="modal" id="m-cal"><div class="box">
   <h3>Калибровка шага</h3>
   <p class="note">Отмерьте ровный участок известной длины (лучше 20–30 м), нажмите «Старт», пройдите его обычным рабочим шагом и нажмите «Стоп». Телефон держите так, как будете ходить в лесу.</p>
@@ -351,65 +892,73 @@ body.ok #s-walk .shade { box-shadow:inset 0 0 0 8px #1E9E4A; }
   <div class="row2"><button class="btn go" id="cal-go" style="margin:0;padding:12px">Старт</button><button class="btn sec" id="cal-x">Закрыть</button></div>
   <p class="note" id="cal-r"></p>
 </div></div>
-<div class="modal" id="m-gps"><div class="box">
+
+<div class="modal ym-hide-content" id="m-gps"><div class="box">
   <h3 id="gps-t">Определение координат</h3>
   <p class="note" id="gps-stat">Ищем спутники…</p>
   <div class="gps-best" id="gps-best"></div>
-  <div class="gps-time" id="gps-time">0 с / 15 с</div>
+  <div class="gps-time" id="gps-time">0 с / 12 с</div>
   <div class="row2">
     <button class="btn go" id="gps-ok" style="margin:0;padding:12px" disabled>Записать сейчас</button>
     <button class="btn sec" id="gps-skip">Пропустить</button>
   </div>
 </div></div>
+
+<div class="modal" id="m-abris"><div class="box">
+  <h3>Загрузка «Из Абриса»</h3>
+  <p class="note">Выберите выгруженный из Абрис ПРО файл (<code>.csv</code>, <code>.txt</code> или <code>.json</code>) либо вставьте строки сюда. Столбцы координат и названия линий отфильтруются автоматически.</p>
+  <button class="btn" id="b-abris-file" style="width:100%;margin-bottom:8px">📂 Выбрать файл Абриса</button>
+  <input type="file" id="inp-abris-file" accept=".csv,.txt,.tsv,.json" style="display:none">
+  <textarea id="abris-txt" class="ym-hide-content" style="min-height:110px" placeholder="Линия;Азимут;Длина (м)&#10;Делянка;45,0;100,0&#10;Делянка;135,0;100,0"></textarea>
+  <div class="row2" style="margin-top:10px">
+    <button class="btn sec" id="b-abris-cancel">Отмена</button>
+    <button class="btn go" id="b-abris-ok" style="margin:0;padding:12px">Загрузить стороны</button>
+  </div>
+</div></div>
+
+<div class="modal" id="m-plot-meta"><div class="box">
+  <h3>Данные делянки</h3>
+  <label class="f">Название (лесничество, кв., выд., делянка)<input id="pm-name" type="text" placeholder="Например: Корткеросское, кв. 12, выд. 4"></label>
+  <label class="f" style="margin-top:8px">Примечание / заметка<textarea id="pm-notes" style="min-height:70px;margin-top:4px;font-family:inherit" placeholder="Подъезд, особенности, смена, ФИО отводчика"></textarea></label>
+  <div class="row2" style="margin-top:12px">
+    <button class="btn sec" id="pm-cancel">Отмена</button>
+    <button class="btn go" id="pm-save" style="margin:0;padding:12px">Сохранить</button>
+  </div>
+</div></div>
+
 <div id="toast"></div>
 
 <script>
 (function () {
 'use strict';
 var $ = function (id) { return document.getElementById(id); };
-var KEY = 'bgo_v1';
+var LEGACY_KEY = 'bgo_v1';
+var FALLBACK_KEY = 'bgo_plots_fallback_v1';
+var ACTIVE_KEY = 'bgo_active_plot_id';
+var GLOBAL_STEP_KEY = 'bgo_global_step';
+var LIMB_KEY = 'bgo_show_limb';
+var DB_NAME = 'bgo_plots_db', DB_VER = 1, STORE = 'plots';
 
-/* ===================== состояние ===================== */
-var st = {
-    text: '',
-    mode: 'mag',
-    adj: 0,
-    gpsDecl: 0,
-    stepLen: 0.75,
-    coordFmt: 'dec',
-    startFix: null,
-    layers: { proj: true, walk: true, gps: true },
-    idx: 0,
-    done: []
-};
-try {
-    var sv = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (sv) {
-        for (var k in sv) {
-            if (k === 'layers' && sv.layers && typeof sv.layers === 'object') {
-                st.layers = {
-                    proj: sv.layers.proj !== false,
-                    walk: sv.layers.walk !== false,
-                    gps: sv.layers.gps !== false
-                };
-            } else {
-                st[k] = sv[k];
-            }
-        }
-    }
-} catch (e) { }
-if (st.coordFmt !== 'dm') st.coordFmt = 'dec';
-if (!Array.isArray(st.done)) st.done = [];
-if (typeof st.gpsDecl !== 'number' || isNaN(st.gpsDecl)) st.gpsDecl = 0;
-
-function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { } }
+/* ===================== общие переменные ===================== */
+var plots = [];
+var st = null;           // активная делянка (объект внутри plots)
 var sides = [];          // разобранные стороны проекта
 var steps = 0, adjM = 0; // шаги текущей стороны и ручная поправка, м
 var flags = { near: false, zero: false };
 var projMapOpen = false, sumMapOpen = true;
+var plotFilter = 'all';
 var rafId = null;
+var lastCrossTop = null, lastGuideH = -1, lastCrossH = -1, lastLimbDeg = -999;
+var showLimb = false;
+try { showLimb = localStorage.getItem(LIMB_KEY) === '1'; } catch (e) { }
+var globalStepLen = 0.75;
+try {
+    var gs = parseFloat(localStorage.getItem(GLOBAL_STEP_KEY) || '');
+    if (gs > 0.2 && gs < 1.6) globalStepLen = gs;
+} catch (e) { }
 
 /* ===================== утилиты ===================== */
+function uid() { return 'plot_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7); }
 function norm(a) { a = a % 360; return a < 0 ? a + 360 : a; }
 function angDiff(t, h) { return ((t - h + 540) % 360) - 180; }
 function f1(x) { return (Math.round(x * 10) / 10).toString().replace('.', ','); }
@@ -452,29 +1001,695 @@ function fmtLatLngPair(fix, fmt) {
 }
 function fmtTime(ts) {
     if (!ts) return '';
-    try { return new Date(ts).toLocaleString('ru-RU'); } catch (e) { return ''; }
+    try { return new Date(ts).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' }); } catch (e) { return ''; }
 }
-function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function safeFileName(s) { return String(s || 'delyanka').toLowerCase().replace(/[^a-zа-яё0-9]+/gi, '_').replace(/^_+|_+$/g, '').slice(0, 40) || 'delyanka'; }
+function esc(s) { return String(s || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 var tt = null;
 function toast(m, ms) { var t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(tt); tt = setTimeout(function () { t.style.display = 'none'; }, ms || 2800); }
 function show(id) {
-    ['s-proj', 's-walk', 's-sum'].forEach(function (s) { $(s).classList.toggle('on', s === id); });
+    ['s-plots', 's-proj', 's-walk', 's-sum'].forEach(function (s) { $(s).classList.toggle('on', s === id); });
     document.body.classList.remove('ok');
-    if (id !== 's-walk') stopTick();
+    if (id !== 's-walk') { stopTick(); warmGpsStop(true); }
 }
 
-/* ===================== разовый GPS (только по кнопке, до 15 с) ===================== */
-var gpsSession = null;
-function stopGpsSession() {
-    if (!gpsSession) return;
-    if (gpsSession.wid !== null && navigator.geolocation && navigator.geolocation.clearWatch) {
-        try { navigator.geolocation.clearWatch(gpsSession.wid); } catch (e) { }
-    }
-    clearInterval(gpsSession.iv);
-    clearTimeout(gpsSession.to);
-    gpsSession = null;
-    $('m-gps').classList.remove('on');
+/* ===================== хранилище: реестр делянок (IndexedDB + fallback) ===================== */
+function statusLabel(s) {
+    return { draft: 'Проект', active: 'В работе', done: 'Завершена', sent: 'Отправлено' }[s] || 'Проект';
 }
+function createPlot(ov) {
+    var now = Date.now();
+    var p = {
+        id: uid(),
+        name: 'Делянка ' + (plots.length + 1),
+        notes: '',
+        status: 'draft',
+        createdAt: now,
+        updatedAt: now,
+        sentAt: null,
+        text: '',
+        mode: 'mag',
+        adj: 0,
+        gpsDecl: 0,
+        stepLen: globalStepLen,
+        coordFmt: 'dec',
+        useGps: false,
+        startFix: null,
+        layers: { proj: true, walk: true, gps: true },
+        idx: 0,
+        done: []
+    };
+    if (ov && typeof ov === 'object') {
+        for (var k in ov) {
+            if (k === 'layers' && ov.layers && typeof ov.layers === 'object') {
+                p.layers = { proj: ov.layers.proj !== false, walk: ov.layers.walk !== false, gps: ov.layers.gps !== false };
+            } else if (ov[k] !== undefined) {
+                p[k] = ov[k];
+            }
+        }
+    }
+    if (p.coordFmt !== 'dm') p.coordFmt = 'dec';
+    if (!Array.isArray(p.done)) p.done = [];
+    if (typeof p.gpsDecl !== 'number' || isNaN(p.gpsDecl)) p.gpsDecl = 0;
+    if (typeof p.adj !== 'number' || isNaN(p.adj)) p.adj = 0;
+    if (!(p.stepLen > 0.2 && p.stepLen < 1.6)) p.stepLen = globalStepLen;
+    p.useGps = !!p.useGps;
+    return p;
+}
+
+var db = null;
+function openDB(cb) {
+    if (!('indexedDB' in window)) { cb(null); return; }
+    try {
+        var req = indexedDB.open(DB_NAME, DB_VER);
+        req.onupgradeneeded = function (e) {
+            var d = e.target.result;
+            if (!d.objectStoreNames.contains(STORE)) d.createObjectStore(STORE, { keyPath: 'id' });
+        };
+        req.onsuccess = function (e) { db = e.target.result; cb(db); };
+        req.onerror = function () { cb(null); };
+    } catch (e) { cb(null); }
+}
+function saveFallback() {
+    try { localStorage.setItem(FALLBACK_KEY, JSON.stringify(plots)); } catch (e) { }
+}
+function persistPlot(p) {
+    if (!p) return;
+    p.updatedAt = Date.now();
+    saveFallback();
+    if (db) {
+        try { db.transaction(STORE, 'readwrite').objectStore(STORE).put(p); } catch (e) { }
+    }
+}
+function deletePlotFromStore(id) {
+    saveFallback();
+    if (db) {
+        try { db.transaction(STORE, 'readwrite').objectStore(STORE).delete(id); } catch (e) { }
+    }
+}
+var saveTimer = null;
+function save(immediate) {
+    if (!st) return;
+    try { localStorage.setItem(ACTIVE_KEY, st.id); } catch (e) { }
+    try { localStorage.setItem(GLOBAL_STEP_KEY, String(globalStepLen)); } catch (e) { }
+    if (immediate) { clearTimeout(saveTimer); persistPlot(st); }
+    else { clearTimeout(saveTimer); saveTimer = setTimeout(function () { persistPlot(st); }, 250); }
+}
+function loadAllPlots(cb) {
+    openDB(function (d) {
+        function finish(arr) {
+            plots = (arr || []).filter(function (x) { return x && x.id; }).map(function (x) { return createPlot(x); });
+            if (!plots.length) {
+                // Миграция старой единственной делянки bgo_v1
+                try {
+                    var leg = JSON.parse(localStorage.getItem(LEGACY_KEY) || 'null');
+                    if (leg && !localStorage.getItem('bgo_migrated_v2')) {
+                        var mp = createPlot({
+                            name: 'Делянка 1 (перенесена)',
+                            text: leg.text || '',
+                            mode: leg.mode || 'mag',
+                            adj: Number(leg.adj) || 0,
+                            gpsDecl: Number(leg.gpsDecl) || 0,
+                            stepLen: Number(leg.stepLen) || globalStepLen,
+                            coordFmt: leg.coordFmt === 'dm' ? 'dm' : 'dec',
+                            useGps: !!leg.useGps,
+                            startFix: leg.startFix || null,
+                            layers: leg.layers || { proj: true, walk: true, gps: true },
+                            idx: Number(leg.idx) || 0,
+                            done: Array.isArray(leg.done) ? leg.done : []
+                        });
+                        if (mp.done.some(Boolean)) mp.status = 'active';
+                        plots.push(mp);
+                        persistPlot(mp);
+                        localStorage.setItem('bgo_migrated_v2', '1');
+                    }
+                } catch (e) { }
+            }
+            if (!plots.length) {
+                var fresh = createPlot({ name: 'Делянка 1' });
+                plots.push(fresh);
+                persistPlot(fresh);
+            }
+            plots.sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
+            var aid = null; try { aid = localStorage.getItem(ACTIVE_KEY); } catch (e) { }
+            st = plots.find(function (x) { return x.id === aid; }) || plots[0];
+            cb();
+        }
+        if (d) {
+            try {
+                var req = d.transaction(STORE, 'readonly').objectStore(STORE).getAll();
+                req.onsuccess = function () {
+                    var res = req.result || [];
+                    if (!res.length) {
+                        try {
+                            var fb = JSON.parse(localStorage.getItem(FALLBACK_KEY) || '[]');
+                            if (Array.isArray(fb) && fb.length) res = fb;
+                        } catch (e) { }
+                    }
+                    finish(res);
+                };
+                req.onerror = function () {
+                    try { finish(JSON.parse(localStorage.getItem(FALLBACK_KEY) || '[]')); } catch (e) { finish([]); }
+                };
+            } catch (e) { finish([]); }
+        } else {
+            try { finish(JSON.parse(localStorage.getItem(FALLBACK_KEY) || '[]')); } catch (e) { finish([]); }
+        }
+    });
+}
+function selectPlot(id) {
+    var found = plots.find(function (x) { return x.id === id; });
+    if (!found) return;
+    save(true);
+    st = found;
+    try { localStorage.setItem(ACTIVE_KEY, st.id); } catch (e) { }
+    fillFields();
+    renderList();
+}
+function refreshPlotBars() {
+    if (!st) return;
+    $('plots-cnt').textContent = String(plots.length);
+    var doneCnt = st.done.filter(Boolean).length;
+    var p = parseAll(st.text);
+    var sCnt = p.rows.filter(function (r) { return !r.err; }).length;
+    var meta = 'Сторон: ' + sCnt + (doneCnt ? ' · пройдено: ' + doneCnt : '') + (st.useGps ? ' · GPS вкл.' : ' · быстрый режим');
+    $('cur-plot-name').textContent = st.name;
+    $('cur-plot-badge').className = 'badge ' + st.status;
+    $('cur-plot-badge').textContent = statusLabel(st.status);
+    $('cur-plot-meta').textContent = meta;
+
+    $('sum-plot-name').textContent = st.name;
+    $('sum-plot-badge').className = 'badge ' + st.status;
+    $('sum-plot-badge').textContent = statusLabel(st.status);
+    $('sum-plot-meta').textContent = (st.sentAt ? 'Отправлено: ' + fmtTime(st.sentAt) : 'Обновлено: ' + fmtTime(st.updatedAt)) + (st.notes ? ' • ' + st.notes : '');
+    $('b-mark-sent').textContent = st.status === 'sent' ? '✓ Отправлено (снять)' : 'Отметить: отправлено';
+}
+
+/* ===================== экран реестра делянок ===================== */
+function renderPlotsScreen() {
+    plots.sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
+    var total = plots.length, doneN = 0, unsentN = 0;
+    plots.forEach(function (p) {
+        if (p.status === 'done' || p.status === 'sent') doneN++;
+        if (p.status !== 'sent') unsentN++;
+    });
+    $('plots-summary').innerHTML = 'Всего делянок: <b>' + total + '</b> · Завершено/отправлено: <b>' + doneN + '</b> · Не отправлено: <b>' + unsentN + '</b>';
+    $('plots-cnt').textContent = String(total);
+
+    var list = plots.filter(function (p) {
+        if (plotFilter === 'active') return p.status === 'active' || p.status === 'draft';
+        if (plotFilter === 'done') return p.status === 'done' || p.status === 'sent';
+        if (plotFilter === 'unsent') return p.status !== 'sent';
+        return true;
+    });
+    if (!list.length) {
+        $('plots-list').innerHTML = '<p class="note" style="margin-top:16px;text-align:center">Нет делянок в этом фильтре.</p>';
+        return;
+    }
+    var h = '';
+    list.forEach(function (p) {
+        var parsed = parseAll(p.text);
+        var sCount = parsed.rows.filter(function (r) { return !r.err; }).length;
+        var dCount = p.done.filter(Boolean).length;
+        var gCount = (hasFix(p.startFix) ? 1 : 0) + p.done.filter(function (d) { return d && hasFix(d.fix); }).length;
+        h += '<div class="plot-card' + (st && p.id === st.id ? ' cur' : '') + '" data-pid="' + esc(p.id) + '">';
+        h += '<div class="plot-card-head"><div class="plot-card-title">' + esc(p.name) + '</div><span class="badge ' + p.status + '">' + statusLabel(p.status) + '</span></div>';
+        h += '<div class="plot-card-meta">Сторон: ' + sCount + ' · пройдено: ' + dCount + ' · GPS точек: ' + gCount + '<br>Обновлено: ' + fmtTime(p.updatedAt) + (p.sentAt ? ' · Отправлено: ' + fmtTime(p.sentAt) : '') + (p.notes ? '<br>' + esc(p.notes) : '') + '</div>';
+        h += '<div class="plot-card-actions">';
+        h += '<button class="btn sm" data-pact="open">Открыть</button>';
+        h += '<button class="btn sec sm" data-pact="sum">Итог</button>';
+        h += '<button class="btn sec sm" data-pact="share">📤 В офис</button>';
+        h += '<button class="btn sec sm" data-pact="dup">Копия</button>';
+        h += '<button class="btn sec sm warn-txt" data-pact="del">Удалить</button>';
+        h += '</div></div>';
+    });
+    $('plots-list').innerHTML = h;
+}
+$('plots-filters').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-filter]'); if (!b) return;
+    plotFilter = b.getAttribute('data-filter');
+    [].forEach.call($('plots-filters').querySelectorAll('.fchip'), function (c) { c.classList.toggle('on', c === b); });
+    renderPlotsScreen();
+});
+$('plots-list').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-pact]'); if (!b) return;
+    var card = b.closest('[data-pid]'); if (!card) return;
+    var id = card.getAttribute('data-pid'), act = b.getAttribute('data-pact');
+    var p = plots.find(function (x) { return x.id === id; }); if (!p) return;
+    if (act === 'open') { selectPlot(id); show('s-proj'); }
+    else if (act === 'sum') { selectPlot(id); showSummary(); }
+    else if (act === 'share') { sharePlotPackage(p); }
+    else if (act === 'dup') {
+        var copy = JSON.parse(JSON.stringify(p));
+        copy.id = uid(); copy.name = p.name + ' (копия)'; copy.status = 'draft'; copy.sentAt = null; copy.createdAt = copy.updatedAt = Date.now();
+        plots.unshift(createPlot(copy)); persistPlot(plots[0]); renderPlotsScreen(); toast('Создана копия делянки');
+    } else if (act === 'del') {
+        if (!confirm('Удалить делянку «' + p.name + '»? Это действие необратимо.')) return;
+        plots = plots.filter(function (x) { return x.id !== id; });
+        deletePlotFromStore(id);
+        if (!plots.length) {
+            var np = createPlot({ name: 'Делянка 1' });
+            plots.push(np); persistPlot(np);
+        }
+        if (st && st.id === id) { st = plots[0]; fillFields(); renderList(); }
+        renderPlotsScreen();
+        toast('Делянка удалена');
+    }
+});
+$('b-open-plots').onclick = $('b-open-plots-2').onclick = $('b-sum-plots').onclick = function () { save(true); renderPlotsScreen(); show('s-plots'); };
+$('b-plots-back').onclick = function () { fillFields(); renderList(); show('s-proj'); };
+$('b-plot-new').onclick = function () {
+    save(true);
+    var np = createPlot({ name: 'Делянка ' + (plots.length + 1), stepLen: globalStepLen });
+    plots.unshift(np);
+    st = np;
+    persistPlot(np);
+    try { localStorage.setItem(ACTIVE_KEY, st.id); } catch (e) { }
+    fillFields(); renderList(); show('s-proj');
+    openPlotMetaModal();
+};
+
+function openPlotMetaModal() {
+    $('pm-name').value = st.name || '';
+    $('pm-notes').value = st.notes || '';
+    $('m-plot-meta').classList.add('on');
+    setTimeout(function () { $('pm-name').focus(); }, 60);
+}
+$('b-edit-meta').onclick = openPlotMetaModal;
+$('pm-cancel').onclick = function () { $('m-plot-meta').classList.remove('on'); };
+$('pm-save').onclick = function () {
+    var nm = $('pm-name').value.trim();
+    if (nm) st.name = nm;
+    st.notes = $('pm-notes').value.trim();
+    save(true); refreshPlotBars();
+    $('m-plot-meta').classList.remove('on');
+};
+
+/* ===================== экспорт / передача в офис (JSON-пакет) ===================== */
+function downloadBlob(filename, content, mime) {
+    var b = new Blob([content], { type: mime }), a = document.createElement('a');
+    a.href = URL.createObjectURL(b); a.download = filename;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+function buildPlotJsonObj(p) {
+    var cleanSides = parseAll(p.text).rows.filter(function (r) { return !r.err; }).map(function (r) { return { az: r.az, len: r.len }; });
+    return {
+        format: 'bg-otvod-plot',
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        plot: p,
+        sides: cleanSides
+    };
+}
+function buildArchiveJsonObj() {
+    return {
+        format: 'bg-otvod-archive',
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        plots: plots
+    };
+}
+function shareOrDownloadFile(filename, jsonStr, title, onShared) {
+    var mime = 'application/json;charset=utf-8';
+    try {
+        if (typeof File !== 'undefined' && navigator.share && navigator.canShare) {
+            var file = new File([jsonStr], filename, { type: 'application/json' });
+            if (navigator.canShare({ files: [file] })) {
+                navigator.share({ files: [file], title: title, text: title }).then(function () {
+                    if (onShared) onShared();
+                }, function (err) {
+                    if (!err || err.name !== 'AbortError') {
+                        downloadBlob(filename, jsonStr, mime);
+                        toast('Файл сохранён — отправьте его в офис вручную', 3200);
+                    }
+                });
+                return;
+            }
+        }
+    } catch (e) { }
+    downloadBlob(filename, jsonStr, mime);
+    toast('Файл ' + filename + ' скачан — отправьте в офис при появлении связи', 3500);
+}
+function sharePlotPackage(p) {
+    var fn = 'otvod_' + safeFileName(p.name) + '.json';
+    var json = JSON.stringify(buildPlotJsonObj(p), null, 2);
+    shareOrDownloadFile(fn, json, 'БГ Отвод: ' + p.name, function () {
+        p.status = 'sent'; p.sentAt = Date.now(); persistPlot(p);
+        if (st && p.id === st.id) refreshPlotBars();
+        if ($('s-plots').classList.contains('on')) renderPlotsScreen();
+        toast('Отмечено: отправлено в офис');
+    });
+}
+$('b-share-office').onclick = function () { sharePlotPackage(st); };
+$('b-json-dl').onclick = function () {
+    var fn = 'otvod_' + safeFileName(st.name) + '.json';
+    downloadBlob(fn, JSON.stringify(buildPlotJsonObj(st), null, 2), 'application/json;charset=utf-8');
+    toast('JSON делянки скачан');
+};
+$('b-archive-share').onclick = function () {
+    var fn = 'otvod_arhiv_' + new Date().toISOString().slice(0, 10) + '.json';
+    shareOrDownloadFile(fn, JSON.stringify(buildArchiveJsonObj(), null, 2), 'БГ Отвод — архив делянок (' + plots.length + ')', function () {
+        plots.forEach(function (p) { if (p.status === 'done') { p.status = 'sent'; p.sentAt = Date.now(); persistPlot(p); } });
+        renderPlotsScreen();
+        toast('Архив отправлен');
+    });
+};
+$('b-archive-dl').onclick = function () {
+    var fn = 'otvod_arhiv_' + new Date().toISOString().slice(0, 10) + '.json';
+    downloadBlob(fn, JSON.stringify(buildArchiveJsonObj(), null, 2), 'application/json;charset=utf-8');
+    toast('Архив скачан');
+};
+$('b-mark-sent').onclick = function () {
+    if (st.status === 'sent') {
+        st.status = (getWalkArr().length === sides.length && sides.length > 0) ? 'done' : (st.done.some(Boolean) ? 'active' : 'draft');
+        st.sentAt = null;
+    } else {
+        st.status = 'sent'; st.sentAt = Date.now();
+    }
+    save(true); refreshPlotBars();
+};
+
+/* ===================== импорт файлов: Word, Excel, МойОфис, CSV, JSON, Абрис ===================== */
+function decodeTextBuffer(buf) {
+    var u = '';
+    try { u = new TextDecoder('utf-8').decode(buf); } catch (e) { }
+    var bad = (u.match(/\uFFFD/g) || []).length;
+    if (bad > 0 || !u) {
+        try { var w = new TextDecoder('windows-1251').decode(buf); if ((w.match(/\uFFFD/g) || []).length <= bad) return w; } catch (e) { }
+    }
+    return u;
+}
+function splitCsvLine(line, sep) {
+    var res = [], cur = '', inQ = false;
+    for (var i = 0; i < line.length; i++) {
+        var c = line.charAt(i);
+        if (c === '"') {
+            if (inQ && line.charAt(i + 1) === '"') { cur += '"'; i++; }
+            else inQ = !inQ;
+        } else if (c === sep && !inQ) { res.push(cur.trim()); cur = ''; }
+        else cur += c;
+    }
+    res.push(cur.trim());
+    return res;
+}
+function textToRows(txt) {
+    var lines = String(txt || '').replace(/^\ufeff/, '').split(/\r?\n/).filter(function (l) { return l.trim(); });
+    if (!lines.length) return [];
+    var sample = lines.slice(0, 5).join('\n');
+    var sep = sample.indexOf('\t') !== -1 ? '\t' : (sample.split(';').length >= sample.split(',').length && sample.indexOf(';') !== -1 ? ';' : null);
+    return lines.map(function (l) { return sep ? splitCsvLine(l, sep) : [l.trim()]; });
+}
+function findCol(hdr, keys) {
+    for (var i = 0; i < hdr.length; i++) {
+        var h = String(hdr[i] || '').toLowerCase();
+        for (var j = 0; j < keys.length; j++) if (h.indexOf(keys[j]) !== -1) return i;
+    }
+    return -1;
+}
+function extractSidesTextFromRows(rows) {
+    if (!rows || !rows.length) return '';
+    // Поиск строки заголовка среди первых 3 строк
+    var hIdx = -1, azC = -1, rumbC = -1, degC = -1, minC = -1, lenC = -1;
+    for (var r = 0; r < Math.min(3, rows.length); r++) {
+        var hdr = rows[r].map(function (c) { return String(c || '').toLowerCase(); });
+        var lC = findCol(hdr, ['длин', 'расстоян', 'протяж', 'метр', 'len', 'dist']);
+        var aC = findCol(hdr, ['азимут', 'направлен', 'угол', 'az', 'bearing']);
+        var ruC = findCol(hdr, ['румб', 'rumb', 'четверт']);
+        var dC = findCol(hdr, ['град', 'deg']);
+        var mC = findCol(hdr, ['мин', 'min']);
+        if (lC !== -1 && (aC !== -1 || ruC !== -1 || dC !== -1)) {
+            hIdx = r; lenC = lC; azC = aC; rumbC = ruC; degC = dC; minC = mC; break;
+        }
+    }
+    var out = [];
+    if (hIdx !== -1) {
+        for (var i = hIdx + 1; i < rows.length; i++) {
+            var row = rows[i]; if (!row || !row.length) continue;
+            var dirParts = [];
+            var rumbVal = (rumbC !== -1 && row[rumbC] != null) ? String(row[rumbC]).trim() : '';
+            if (rumbVal) dirParts.push(rumbVal);
+            var rumbHasDigits = /\d/.test(rumbVal);
+            if (!rumbHasDigits && azC !== -1 && azC !== rumbC && row[azC] != null && String(row[azC]).trim()) dirParts.push(String(row[azC]).trim());
+            if (!rumbHasDigits && degC !== -1 && degC !== azC && degC !== rumbC && row[degC] != null && String(row[degC]).trim()) dirParts.push(String(row[degC]).trim());
+            if (!rumbHasDigits && minC !== -1 && row[minC] != null && String(row[minC]).trim()) dirParts.push(String(row[minC]).trim() + '′');
+            var lv = row[lenC] != null ? String(row[lenC]).trim() : '';
+            if (!dirParts.length || !lv) continue;
+            out.push(dirParts.join(' ') + ' ' + lv);
+        }
+        return out.join('\n');
+    }
+    // Без явного заголовка: пробуем разобрать строки как есть, либо отбрасывая лишние столбцы (как в выгрузке Абриса)
+    rows.forEach(function (row) {
+        if (!row || !row.length) return;
+        var clean = row.map(function (c) { return String(c == null ? '' : c).trim(); }).filter(Boolean);
+        if (!clean.length) return;
+        var joined = clean.join(' ');
+        if (clean.length === 1) { out.push(clean[0]); return; }
+        var p0 = parseSide(clean.join('\t'));
+        if (p0 && !p0.err) { out.push(clean.join('\t')); return; }
+        if (clean.length >= 3) {
+            var p1 = parseSide(clean[1] + ' ' + clean[2]);
+            if (p1 && !p1.err) { out.push(clean[1] + ' ' + clean[2]); return; }
+            var p2 = parseSide(clean[0] + ' ' + clean[1]);
+            if (p2 && !p2.err) { out.push(clean[0] + ' ' + clean[1]); return; }
+            if (clean.length >= 4) {
+                var p3 = parseSide(clean[1] + ' ' + clean[2] + ' ' + clean[3]);
+                if (p3 && !p3.err) { out.push(clean[1] + ' ' + clean[2] + ' ' + clean[3]); return; }
+            }
+        }
+        out.push(joined);
+    });
+    return out.join('\n');
+}
+function importPlotObjects(arr, modeLabel) {
+    if (!arr || !arr.length) { toast('В файле нет делянок'); return; }
+    var added = 0, updated = 0;
+    arr.forEach(function (raw) {
+        if (!raw || typeof raw !== 'object') return;
+        var normP = createPlot(raw);
+        var idx = plots.findIndex(function (x) { return x.id === normP.id; });
+        if (idx !== -1) {
+            if (confirm('Делянка «' + plots[idx].name + '» уже есть. ОК — обновить её, Отмена — добавить как новую копию.')) {
+                plots[idx] = normP; persistPlot(normP); updated++;
+            } else {
+                normP.id = uid(); normP.name = normP.name + ' (импорт)'; plots.unshift(normP); persistPlot(normP); added++;
+            }
+        } else {
+            plots.unshift(normP); persistPlot(normP); added++;
+        }
+    });
+    if (added || updated) {
+        st = plots[0]; fillFields(); renderList(); renderPlotsScreen();
+        toast((modeLabel || 'Импорт') + ': добавлено ' + added + (updated ? ', обновлено ' + updated : ''), 3200);
+    }
+}
+function tryParseJsonImport(txt, intoCurrentOnly) {
+    var obj;
+    try { obj = JSON.parse(txt); } catch (e) { return { handled: false, err: 'Некорректный JSON' }; }
+    if (!obj) return { handled: false, err: 'Пустой JSON' };
+    if (obj.format === 'bg-otvod-archive' && Array.isArray(obj.plots)) {
+        importPlotObjects(obj.plots, 'Архив'); return { handled: true };
+    }
+    if (obj.format === 'bg-otvod-plot' && obj.plot) {
+        importPlotObjects([obj.plot], 'Делянка'); return { handled: true };
+    }
+    if (Array.isArray(obj.plots)) {
+        importPlotObjects(obj.plots, 'Архив'); return { handled: true };
+    }
+    // Универсальный формат массива сторон (в т.ч. JSON из Абриса)
+    var sidesArr = Array.isArray(obj) ? obj : (Array.isArray(obj.sides) ? obj.sides : (Array.isArray(obj.lines) ? obj.lines : null));
+    if (sidesArr && sidesArr.length) {
+        var lines = [];
+        sidesArr.forEach(function (it) {
+            if (typeof it === 'string') lines.push(it);
+            else if (it && typeof it === 'object') {
+                var a = (it.az !== undefined) ? it.az : (it.azimuth !== undefined ? it.azimuth : (it.bearing !== undefined ? it.bearing : null));
+                var l = (it.len !== undefined) ? it.len : (it.length !== undefined ? it.length : (it.dist !== undefined ? it.dist : null));
+                if (it.rumb && l != null && a === null) lines.push(String(it.rumb) + ' ' + String(l));
+                else if (a !== null && l != null) lines.push(String(a).replace('.', ',') + ' ' + String(l).replace('.', ','));
+            }
+        });
+        if (lines.length) {
+            applyImportedSidesText(lines.join('\n'), 'JSON');
+            return { handled: true };
+        }
+    }
+    if (!intoCurrentOnly && obj.text !== undefined) {
+        importPlotObjects([obj], 'Делянка'); return { handled: true };
+    }
+    return { handled: false, err: 'Структура JSON не распознана' };
+}
+function applyImportedSidesText(txt, srcLabel) {
+    var clean = String(txt || '').trim();
+    if (!clean) { toast('Не удалось найти стороны в файле'); return; }
+    var p = parseAll(clean);
+    var okCount = p.rows.filter(function (r) { return !r.err; }).length;
+    if (!okCount) {
+        toast('Файл прочитан, но строки не распознаны — проверьте формат', 3800);
+    }
+    $('txt').value = clean;
+    renderList();
+    toast('Загружено (' + srcLabel + '): сторон ' + okCount + (p.bad ? ', ошибок ' + p.bad : ''), 3400);
+}
+function parseOdtXml(xmlStr) {
+    var doc = new DOMParser().parseFromString(xmlStr, 'application/xml');
+    var lines = [];
+    var rows = doc.getElementsByTagName('table:table-row');
+    if (rows && rows.length) {
+        for (var i = 0; i < rows.length; i++) {
+            var cells = rows[i].getElementsByTagName('table:table-cell');
+            var vals = [];
+            for (var j = 0; j < cells.length; j++) vals.push((cells[j].textContent || '').trim());
+            if (vals.some(Boolean)) lines.push(vals.join('\t'));
+        }
+    }
+    if (!lines.length) {
+        var ps = doc.getElementsByTagName('text:p');
+        for (var k = 0; k < ps.length; k++) {
+            var t = (ps[k].textContent || '').trim();
+            if (t) lines.push(t);
+        }
+    }
+    return lines.join('\n');
+}
+function parseDocxFallbackXml(xmlStr) {
+    var doc = new DOMParser().parseFromString(xmlStr, 'application/xml');
+    var lines = [];
+    var trs = doc.getElementsByTagName('w:tr');
+    if (trs && trs.length) {
+        for (var i = 0; i < trs.length; i++) {
+            var tcs = trs[i].getElementsByTagName('w:tc'), vals = [];
+            for (var j = 0; j < tcs.length; j++) vals.push((tcs[j].textContent || '').replace(/\s+/g, ' ').trim());
+            if (vals.some(Boolean)) lines.push(vals.join('\t'));
+        }
+    }
+    if (!lines.length) {
+        var ps = doc.getElementsByTagName('w:p');
+        for (var k = 0; k < ps.length; k++) {
+            var t = (ps[k].textContent || '').trim();
+            if (t) lines.push(t);
+        }
+    }
+    return lines.join('\n');
+}
+function handleProjectFile(file, fromAbris) {
+    if (!file) return;
+    var name = file.name || '', ext = (name.split('.').pop() || '').toLowerCase();
+    if (ext === 'doc') {
+        alert('Старый бинарный формат .doc (Word 97–2003) не читается напрямую в браузере.\nСохраните файл как .docx, .odt или .xlsx либо скопируйте таблицу в текстовое поле.');
+        return;
+    }
+    var reader = new FileReader();
+    reader.onerror = function () { toast('Не удалось прочитать файл'); };
+    reader.onload = function (ev) {
+        var buf = ev.target.result;
+        if (ext === 'json') {
+            var jTxt = decodeTextBuffer(buf);
+            var jr = tryParseJsonImport(jTxt, !!fromAbris);
+            if (!jr.handled) toast(jr.err || 'JSON не распознан', 3600);
+            if (fromAbris) $('m-abris').classList.remove('on');
+            return;
+        }
+        if (ext === 'txt' || ext === 'csv' || ext === 'tsv') {
+            var txt = decodeTextBuffer(buf);
+            var rows = textToRows(txt);
+            var res = extractSidesTextFromRows(rows);
+            applyImportedSidesText(res, fromAbris ? 'Абрис' : ext.toUpperCase());
+            if (fromAbris) $('m-abris').classList.remove('on');
+            return;
+        }
+        if (ext === 'xlsx' || ext === 'xls' || ext === 'ods') {
+            if (typeof XLSX === 'undefined') {
+                toast('Библиотека Excel не загрузилась (проверьте интернет в тестовом режиме)', 4200);
+                return;
+            }
+            try {
+                var wb = XLSX.read(buf, { type: 'array' });
+                var bestRows = [];
+                for (var si = 0; si < wb.SheetNames.length; si++) {
+                    var sh = wb.Sheets[wb.SheetNames[si]];
+                    var rws = XLSX.utils.sheet_to_json(sh, { header: 1, raw: false, defval: '' });
+                    if (rws && rws.length) { bestRows = rws; break; }
+                }
+                applyImportedSidesText(extractSidesTextFromRows(bestRows), ext.toUpperCase());
+            } catch (e) { toast('Ошибка чтения таблицы: ' + (e.message || e), 4000); }
+            return;
+        }
+        if (ext === 'docx') {
+            function fallbackDocx() {
+                if (typeof JSZip === 'undefined') {
+                    toast('Библиотека Word не загрузилась (проверьте интернет в тестовом режиме)', 4200);
+                    return;
+                }
+                JSZip.loadAsync(buf).then(function (z) {
+                    var entry = z.file('word/document.xml');
+                    if (!entry) { toast('В файле .docx нет document.xml'); return; }
+                    return entry.async('string').then(function (xml) {
+                        var rows = textToRows(parseDocxFallbackXml(xml));
+                        applyImportedSidesText(extractSidesTextFromRows(rows), 'DOCX');
+                    });
+                }, function () { toast('Ошибка чтения .docx'); });
+            }
+            if (typeof mammoth !== 'undefined' && mammoth.extractRawText) {
+                mammoth.extractRawText({ arrayBuffer: buf }).then(function (out) {
+                    var rows = textToRows(out.value || '');
+                    applyImportedSidesText(extractSidesTextFromRows(rows), 'DOCX');
+                }, fallbackDocx);
+            } else fallbackDocx();
+            return;
+        }
+        if (ext === 'odt') {
+            if (typeof JSZip === 'undefined') {
+                toast('Библиотека ODT (JSZip) не загрузилась — проверьте интернет в тестовом режиме', 4200);
+                return;
+            }
+            JSZip.loadAsync(buf).then(function (z) {
+                var entry = z.file('content.xml');
+                if (!entry) { toast('В файле .odt нет content.xml'); return; }
+                return entry.async('string').then(function (xml) {
+                    var rows = textToRows(parseOdtXml(xml));
+                    applyImportedSidesText(extractSidesTextFromRows(rows), 'ODT');
+                });
+            }, function () { toast('Ошибка чтения .odt'); });
+            return;
+        }
+        // Неизвестное расширение — пробуем как текст
+        applyImportedSidesText(extractSidesTextFromRows(textToRows(decodeTextBuffer(buf))), 'файл');
+    };
+    reader.readAsArrayBuffer(file);
+}
+$('b-import-file').onclick = function () { $('inp-proj-file').value = ''; $('inp-proj-file').click(); };
+$('inp-proj-file').addEventListener('change', function () { if (this.files && this.files[0]) handleProjectFile(this.files[0], false); });
+$('b-archive-import').onclick = function () { $('inp-archive-json').value = ''; $('inp-archive-json').click(); };
+$('inp-archive-json').addEventListener('change', function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function (ev) {
+        var res = tryParseJsonImport(decodeTextBuffer(ev.target.result), false);
+        if (!res.handled) toast(res.err || 'Не удалось импортировать JSON', 3600);
+    };
+    r.readAsArrayBuffer(f);
+});
+$('b-import-abris').onclick = function () { $('abris-txt').value = ''; $('m-abris').classList.add('on'); };
+$('b-abris-cancel').onclick = function () { $('m-abris').classList.remove('on'); };
+$('b-abris-file').onclick = function () { $('inp-abris-file').value = ''; $('inp-abris-file').click(); };
+$('inp-abris-file').addEventListener('change', function () { if (this.files && this.files[0]) handleProjectFile(this.files[0], true); });
+$('b-abris-ok').onclick = function () {
+    var t = $('abris-txt').value.trim();
+    if (!t) { toast('Вставьте текст из Абриса или выберите файл'); return; }
+    if (t.charAt(0) === '{' || t.charAt(0) === '[') {
+        var jr = tryParseJsonImport(t, true);
+        if (jr.handled) { $('m-abris').classList.remove('on'); return; }
+    }
+    applyImportedSidesText(extractSidesTextFromRows(textToRows(t)), 'Абрис');
+    $('m-abris').classList.remove('on');
+};
+
+/* ===================== GPS: разовый прогрев за 5 м + модальное окно ===================== */
+var gpsSession = null;
+var warmWid = null, warmFix = null, warmFixAt = 0, warmActive = false;
+
 function geoErrText(err) {
     if (!err) return 'нет сигнала';
     if (err.code === 1) return 'нет доступа к геолокации (разрешите в настройках браузера)';
@@ -490,19 +1705,76 @@ function isGeoAllowedEnv() {
     if (!navigator.geolocation) return { ok: false, msg: 'браузер не поддерживает геолокацию' };
     return { ok: true, msg: '' };
 }
-function grabFixModal(title, cb) {
+function normPos(p) {
+    var c = p.coords;
+    return {
+        lat: c.latitude,
+        lng: c.longitude,
+        acc: (typeof c.accuracy === 'number' && !isNaN(c.accuracy)) ? c.accuracy : null,
+        alt: (typeof c.altitude === 'number' && !isNaN(c.altitude)) ? c.altitude : null,
+        ts: p.timestamp || Date.now()
+    };
+}
+function updateGpsPill() {
+    var pill = $('w-gps-pill');
+    if (!pill) return;
+    if (!st || !st.useGps || !warmActive) { pill.classList.remove('on'); return; }
+    pill.classList.add('on');
+    pill.textContent = warmFix ? ('📍 GPS готов: ' + fmtAcc(warmFix)) : '📍 Прогрев GPS перед столбом…';
+}
+function warmGpsStart() {
+    if (warmActive || !st || !st.useGps) return;
+    if (!isGeoAllowedEnv().ok) return;
+    warmActive = true; warmFix = null; warmFixAt = 0;
+    updateGpsPill();
+    try {
+        warmWid = navigator.geolocation.watchPosition(
+            function (p) {
+                if (!warmActive) return;
+                var fx = normPos(p);
+                if (!warmFix || warmFix.acc === null || (fx.acc !== null && fx.acc <= warmFix.acc) || (Date.now() - warmFixAt > 8000)) {
+                    warmFix = fx; warmFixAt = Date.now();
+                    updateGpsPill();
+                }
+            },
+            function () { },
+            { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 }
+        );
+    } catch (e) { warmActive = false; updateGpsPill(); }
+}
+function warmGpsStop(clearFix) {
+    if (warmWid !== null && navigator.geolocation && navigator.geolocation.clearWatch) {
+        try { navigator.geolocation.clearWatch(warmWid); } catch (e) { }
+    }
+    warmWid = null; warmActive = false;
+    if (clearFix) { warmFix = null; warmFixAt = 0; }
+    updateGpsPill();
+}
+
+function stopGpsSession() {
+    if (!gpsSession) return;
+    if (gpsSession.wid !== null && navigator.geolocation && navigator.geolocation.clearWatch) {
+        try { navigator.geolocation.clearWatch(gpsSession.wid); } catch (e) { }
+    }
+    clearInterval(gpsSession.iv);
+    clearTimeout(gpsSession.to);
+    gpsSession = null;
+    $('m-gps').classList.remove('on');
+}
+function grabFixModal(title, cb, maxMs, goodAcc) {
     stopGpsSession();
     var env = isGeoAllowedEnv();
     if (!env.ok) { cb(null, env.msg); return; }
 
-    var best = null, lastErr = '', startAt = Date.now(), MAX_MS = 15000, GOOD_ACC = 10;
+    var best = null, lastErr = '', startAt = Date.now();
+    var MAX_MS = maxMs || 12000, GOOD_ACC = goodAcc || 20;
     var active = { wid: null, iv: null, to: null, done: false };
     gpsSession = active;
 
     $('gps-t').textContent = title || 'Определение координат';
     $('gps-stat').textContent = 'Ищем спутники… держите телефон открыто.';
     $('gps-best').textContent = '';
-    $('gps-time').textContent = '0 с / 15 с';
+    $('gps-time').textContent = '0 с / ' + Math.round(MAX_MS / 1000) + ' с';
     $('gps-ok').disabled = true;
     $('gps-ok').style.opacity = '.45';
     $('m-gps').classList.add('on');
@@ -513,17 +1785,9 @@ function grabFixModal(title, cb) {
         stopGpsSession();
         cb(fix || null, msg || '');
     }
-
     function onPos(p) {
         if (active.done) return;
-        var c = p.coords;
-        var fix = {
-            lat: c.latitude,
-            lng: c.longitude,
-            acc: (typeof c.accuracy === 'number' && !isNaN(c.accuracy)) ? c.accuracy : null,
-            alt: (typeof c.altitude === 'number' && !isNaN(c.altitude)) ? c.altitude : null,
-            ts: p.timestamp || Date.now()
-        };
+        var fix = normPos(p);
         if (!best || best.acc === null || (fix.acc !== null && fix.acc < best.acc)) best = fix;
         $('gps-stat').textContent = 'Сигнал пойман. Уточняем точность…';
         $('gps-best').textContent = fmtCoord(best, st.coordFmt);
@@ -531,7 +1795,6 @@ function grabFixModal(title, cb) {
         $('gps-ok').style.opacity = '1';
         if (best.acc !== null && best.acc <= GOOD_ACC) complete(best, '');
     }
-
     function onErr(err) {
         if (active.done) return;
         lastErr = geoErrText(err);
@@ -544,26 +1807,23 @@ function grabFixModal(title, cb) {
 
     active.iv = setInterval(function () {
         if (active.done) return;
-        var s = Math.min(15, Math.floor((Date.now() - startAt) / 1000));
-        $('gps-time').textContent = s + ' с / 15 с';
+        var s = Math.min(Math.round(MAX_MS / 1000), Math.floor((Date.now() - startAt) / 1000));
+        $('gps-time').textContent = s + ' с / ' + Math.round(MAX_MS / 1000) + ' с';
     }, 250);
 
     active.to = setTimeout(function () {
         if (active.done) return;
         if (best) complete(best, '');
-        else complete(null, lastErr || 'таймаут ожидания спутника (15 с)');
+        else complete(null, lastErr || 'таймаут ожидания спутника (' + Math.round(MAX_MS / 1000) + ' с)');
     }, MAX_MS);
 
     try {
         if (navigator.geolocation.watchPosition) {
-            var w = navigator.geolocation.watchPosition(onPos, onErr, { enableHighAccuracy: true, maximumAge: 3000, timeout: 14000 });
-            if (active.done) {
-                try { navigator.geolocation.clearWatch(w); } catch (e) { }
-            } else {
-                active.wid = w;
-            }
+            var w = navigator.geolocation.watchPosition(onPos, onErr, { enableHighAccuracy: true, maximumAge: 3000, timeout: MAX_MS });
+            if (active.done) { try { navigator.geolocation.clearWatch(w); } catch (e) { } }
+            else active.wid = w;
         } else {
-            navigator.geolocation.getCurrentPosition(onPos, onErr, { enableHighAccuracy: true, maximumAge: 3000, timeout: 14000 });
+            navigator.geolocation.getCurrentPosition(onPos, onErr, { enableHighAccuracy: true, maximumAge: 3000, timeout: MAX_MS });
         }
     } catch (e) {
         complete(null, geoErrText(e));
@@ -586,18 +1846,14 @@ function gpsToLocal(fix, origin) {
 function rotLocal(pt, declDeg) {
     if (!declDeg) return pt;
     var r = declDeg * Math.PI / 180;
-    return {
-        x: pt.x * Math.cos(r) - pt.y * Math.sin(r),
-        y: pt.x * Math.sin(r) + pt.y * Math.cos(r)
-    };
+    return { x: pt.x * Math.cos(r) - pt.y * Math.sin(r), y: pt.x * Math.sin(r) + pt.y * Math.cos(r) };
 }
 function contourPoints(arr) {
     var pts = [{ x: 0, y: 0 }], x = 0, y = 0;
     (arr || []).forEach(function (s) {
         if (!s) return;
         var r = s.az * Math.PI / 180;
-        x += s.len * Math.sin(r);
-        y += s.len * Math.cos(r);
+        x += s.len * Math.sin(r); y += s.len * Math.cos(r);
         pts.push({ x: x, y: y });
     });
     return pts;
@@ -634,6 +1890,13 @@ function getGpsNodes() {
     }
     return nodes;
 }
+function avgGpsAcc(nodes) {
+    var sum = 0, cnt = 0;
+    (nodes || []).forEach(function (n) {
+        if (n.fix && typeof n.fix.acc === 'number' && !isNaN(n.fix.acc)) { sum += n.fix.acc; cnt++; }
+    });
+    return cnt ? sum / cnt : null;
+}
 function drawContour(canvas, projArr, walkArr, gpsNodes, opts) {
     opts = opts || {};
     var showP = opts.proj !== false && projArr.length > 0;
@@ -665,7 +1928,6 @@ function drawContour(canvas, projArr, walkArr, gpsNodes, opts) {
     ctx.clearRect(0, 0, w, h);
     ctx.fillStyle = '#141d19'; ctx.fillRect(0, 0, w, h);
 
-    // Сетка ориентации
     ctx.strokeStyle = 'rgba(255,255,255,0.05)'; ctx.lineWidth = 1;
     for (var gx = 40; gx < w; gx += 40) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke(); }
     for (var gy = 40; gy < h; gy += 40) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke(); }
@@ -698,8 +1960,6 @@ function drawContour(canvas, projArr, walkArr, gpsNodes, opts) {
         pts.forEach(function (pt, i) { var p = toPx(pt); if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
         ctx.stroke(); ctx.restore();
     }
-
-    // 1. Проект (пунктир)
     if (showP && pPts.length >= 2) {
         strokePath(pPts, '#8FBC8F', [8, 6], 2.2);
         if (!showW && !showG) {
@@ -711,8 +1971,6 @@ function drawContour(canvas, projArr, walkArr, gpsNodes, opts) {
             }
         }
     }
-
-    // 2. Компас + шаги (зелёная сплошная + линия невязки)
     if (showW && wPts.length >= 2) {
         strokePath(wPts, '#5CFF8E', [], 3);
         if (walkArr.length === projArr.length && projArr.length >= 3) {
@@ -727,8 +1985,6 @@ function drawContour(canvas, projArr, walkArr, gpsNodes, opts) {
             ctx.beginPath(); ctx.arc(wp.x, wp.y, wi === wPts.length - 1 ? 5 : 3.5, 0, Math.PI * 2); ctx.fill();
         }
     }
-
-    // 3. GPS столбов (голубая линия + пронумерованные точки П1, П2...)
     if (showG && gPts.length >= 1) {
         if (gPts.length >= 2) strokePath(gPts, '#38BDF8', [], 2.8);
         if (hasFix(st.startFix) && projArr.length >= 3 && st.done[projArr.length - 1] && hasFix(st.done[projArr.length - 1].fix) && gPts.length >= 2) {
@@ -746,14 +2002,11 @@ function drawContour(canvas, projArr, walkArr, gpsNodes, opts) {
             ctx.fillStyle = '#E0F2FE'; ctx.fillText(gp.label, px.x + 8, px.y - 6);
         });
     }
-
-    // Маркер старта (0,0) для проекта / шагов
     if (showP || showW) {
         var p0 = toPx({ x: 0, y: 0 });
         ctx.fillStyle = '#DC2626'; ctx.beginPath(); ctx.arc(p0.x, p0.y, 5.5, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.5; ctx.stroke();
     }
-
     return { pPts: pPts, wPts: wPts, gPts: gPts, gOriginLabel: gOriginLabel };
 }
 function buildMapStatsHtml(res, projArr, walkArr, gpsNodes) {
@@ -771,36 +2024,30 @@ function buildMapStatsHtml(res, projArr, walkArr, gpsNodes) {
     } else {
         lines.push('<div class="muted"><span class="sw walk"></span> Компас + шаги: пока нет пройденных сторон.</div>');
     }
-
     var totalPosts = projArr.length + (projArr.length ? 1 : 0);
     if (gpsNodes.length) {
         var decl = (st.mode === 'mag') ? (st.gpsDecl || 0) : 0;
         var origin = hasFix(st.startFix) ? st.startFix : gpsNodes[0].fix;
         var gp = gpsNodes.map(function (n) { return rotLocal(gpsToLocal(n.fix, origin), decl); });
-        var gLen = pathLen(gp);
-        var gArea = gp.length >= 3 ? ', S ≈ ' + f2(polyAreaHa(gp)) + ' га' : '';
-        var gClose = '';
+        var gLen = pathLen(gp), gArea = gp.length >= 3 ? ', S ≈ ' + f2(polyAreaHa(gp)) + ' га' : '';
+        var gClose = '', av = avgGpsAcc(gpsNodes);
         if (hasFix(st.startFix) && projArr.length >= 3 && st.done[projArr.length - 1] && hasFix(st.done[projArr.length - 1].fix)) {
             var gd = Math.hypot(gp[gp.length - 1].x - gp[0].x, gp[gp.length - 1].y - gp[0].y);
             var gpct = gLen ? gd / gLen * 100 : 0;
-            gClose = ', невязка ' + f1(gd) + ' м (' + f2(gpct) + '%)';
+            gClose = ', невязка ориентир. ' + f1(gd) + ' м (' + f2(gpct) + '%)';
         }
-        var note = '';
-        if (!hasFix(st.startFix)) note += ' • Столб 1 не отмечен, привязано от ' + res.gOriginLabel;
-        if (st.mode === 'mag') note += decl ? ' • повёрнут на ' + (decl > 0 ? '+' : '') + f1(decl) + '°' : ' • истинный север (для точного совмещения с магн. задайте склонение)';
+        var note = av !== null ? ' • ср. точность точек ±' + Math.round(av) + ' м' : '';
+        if (!hasFix(st.startFix)) note += ' • привязано от ' + res.gOriginLabel;
+        if (st.mode === 'mag') note += decl ? ' • повёрнут на ' + (decl > 0 ? '+' : '') + f1(decl) + '°' : ' • истинный север (для совмещения с магн. задайте склонение)';
         lines.push('<div><span class="sw gps"></span> <b>GPS столбов:</b> ' + gpsNodes.length + ' из ' + totalPosts + ' точек' + (gp.length >= 2 ? ', путь ' + f1(gLen) + ' м' : '') + gClose + gArea + '<span class="muted">' + esc(note) + '</span></div>');
     } else {
-        lines.push('<div class="muted"><span class="sw gps"></span> GPS столбов: 0 из ' + totalPosts + ' точек (отметьте Столб 1 или зафиксируйте столб при отводе).</div>');
+        lines.push('<div class="muted"><span class="sw gps"></span> GPS столбов: 0 из ' + totalPosts + ' точек.</div>');
     }
     return lines.join('');
 }
 function syncMapControls() {
-    $('pm-l-proj').checked = !!st.layers.proj;
-    $('pm-l-walk').checked = !!st.layers.walk;
-    $('pm-l-gps').checked = !!st.layers.gps;
-    $('sm-l-proj').checked = !!st.layers.proj;
-    $('sm-l-walk').checked = !!st.layers.walk;
-    $('sm-l-gps').checked = !!st.layers.gps;
+    $('pm-l-proj').checked = !!st.layers.proj; $('pm-l-walk').checked = !!st.layers.walk; $('pm-l-gps').checked = !!st.layers.gps;
+    $('sm-l-proj').checked = !!st.layers.proj; $('sm-l-walk').checked = !!st.layers.walk; $('sm-l-gps').checked = !!st.layers.gps;
     var showDecl = st.mode === 'mag';
     $('proj-gps-decl-wrap').classList.toggle('on', showDecl);
     $('sum-gps-decl-wrap').classList.toggle('on', showDecl);
@@ -828,24 +2075,21 @@ function renderStartGps() {
     var el = $('start-gps-info'), clr = $('b-start-gps-clear'), btn = $('b-start-gps');
     if (hasFix(st.startFix)) {
         el.textContent = 'Столб 1 (Старт): ' + fmtCoord(st.startFix, st.coordFmt);
-        el.className = 'start-gps-info ok';
-        clr.style.display = '';
-        btn.textContent = '📍 Переснять старт (Столб 1)';
+        el.className = 'start-gps-info ok'; clr.style.display = ''; btn.textContent = '📍 Переснять старт (Столб 1)';
     } else {
         el.textContent = 'Столб 1 (Старт): не отмечен.';
-        el.className = 'start-gps-info';
-        clr.style.display = 'none';
-        btn.textContent = '📍 Отметить старт (Столб 1)';
+        el.className = 'start-gps-info'; clr.style.display = 'none'; btn.textContent = '📍 Отметить старт (Столб 1)';
     }
 }
 
 /* ===================== разбор строки проекта ===================== */
 function parseSide(line) {
-    var cells = line.split('\t'); if (cells.length >= 3 && /^\d{1,3}[.)]?$/.test(cells[0].trim())) cells.shift();
+    var cells = String(line || '').split('\t'); if (cells.length >= 3 && /^\d{1,3}[.)]?$/.test(cells[0].trim())) cells.shift();
     var s = cells.join(' ').toUpperCase().replace(/,/g, '.').replace(/[°′’'″"]/g, ' ')
         .replace(/[NSEW]/g, function (c) { return { N: 'С', S: 'Ю', E: 'В', W: 'З' }[c]; })
         .replace(/[МM](?=\s|$)/g, ' ').replace(/[;|:–—-]/g, ' ').replace(/\s+/g, ' ').trim();
     if (!s) return null;
+    s = s.replace(/^\d{1,3}[.)]\s+(?=[СЮВЗ\d])/, '');
     var q = null, m = s.match(/^(СВ|СЗ|ЮВ|ЮЗ|С|Ю|В|З)(?=[\s\d.]|$)/);
     if (m) { q = m[1]; s = s.slice(q.length).trim(); }
     if (/[A-ZА-ЯЁ]/.test(s)) return { err: 'не понял строку' };
@@ -866,7 +2110,7 @@ function parseSide(line) {
 }
 function parseAll(text) {
     var out = [], bad = 0;
-    text.split(/\r?\n/).forEach(function (l) {
+    String(text || '').split(/\r?\n/).forEach(function (l) {
         var r = parseSide(l); if (r === null) return;
         if (r.err) { bad++; out.push({ line: l.trim(), err: r.err }); } else { r.line = l.trim(); out.push(r); }
     });
@@ -885,8 +2129,9 @@ function adjText() {
 function readFields() {
     st.text = $('txt').value; st.mode = $('f-mode').value;
     st.coordFmt = $('f-coord').value === 'dm' ? 'dm' : 'dec';
+    st.useGps = !!$('f-use-gps').checked;
     var a = parseDeg($('f-adj').value); st.adj = isNaN(a) ? 0 : a;
-    var sl = num($('f-step').value); if (sl > 0.2 && sl < 1.6) st.stepLen = sl;
+    var sl = num($('f-step').value); if (sl > 0.2 && sl < 1.6) { st.stepLen = sl; globalStepLen = sl; }
 }
 function renderList() {
     readFields(); var p = parseAll(st.text); sides = p.rows.filter(function (r) { return !r.err; });
@@ -904,70 +2149,123 @@ function renderList() {
     var c = $('clos');
     if (sides.length >= 3) { var k = closure(sides); c.style.display = 'block'; c.className = 'clos' + (k.pct > 1 ? ' warn' : ''); c.innerHTML = 'Сторон: <b>' + sides.length + '</b>, периметр <b>' + f1(k.p) + ' м</b>. Проект замыкается с невязкой <b>' + f1(k.f) + ' м</b> (' + f2(k.pct) + '%).' + (k.pct > 1 ? ' Это уже в проекте, проверьте строки.' : ''); }
     else c.style.display = 'none';
+    var doneCnt = st.done.filter(Boolean).length;
+    $('txt-warn').classList.toggle('on', doneCnt > 0);
+    $('txt-warn-n').textContent = String(doneCnt);
     renderStartGps();
     renderProjMap();
+    refreshPlotBars();
     var ok = sides.length > 0 && p.bad === 0; $('b-start').disabled = !ok; $('b-start').style.opacity = ok ? 1 : .45;
     var rs = $('b-resume');
     if (ok && st.idx > 0 && st.idx < sides.length) { rs.style.display = 'block'; rs.textContent = 'Продолжить со стороны ' + (st.idx + 1) + ' из ' + sides.length; } else rs.style.display = 'none';
-    save();
+    save(false);
 }
 function fillFields() {
     $('txt').value = st.text; $('f-mode').value = st.mode; $('f-coord').value = st.coordFmt; $('sum-coord').value = st.coordFmt;
+    $('f-use-gps').checked = !!st.useGps;
     $('f-adj').value = st.adj ? String(st.adj).replace('.', ',') : '';
     $('f-step').value = String(st.stepLen).replace('.', ',');
-    adjText();
-    syncMapControls();
-    renderStartGps();
+    adjText(); syncMapControls(); renderStartGps(); refreshPlotBars();
 }
-$('txt').addEventListener('input', function () { st.idx = 0; st.done = []; renderList(); });
+$('txt').addEventListener('input', function () {
+    // Пройденные стороны НЕ стираются автоматически!
+    renderList();
+});
+$('b-apply-reset').onclick = function () {
+    if (!confirm('Стереть пройденные стороны и координаты старта для делянки «' + st.name + '»?')) return;
+    st.idx = 0; st.done = []; st.startFix = null; st.status = 'draft'; st.sentAt = null;
+    $('txt-warn').classList.remove('on');
+    save(true); renderList(); toast('Прогресс делянки сброшен');
+};
 $('f-mode').addEventListener('change', function () { st.mode = $('f-mode').value; adjText(); renderList(); if ($('s-sum').classList.contains('on')) renderSumMap(); });
-$('f-coord').addEventListener('change', function () { st.coordFmt = $('f-coord').value === 'dm' ? 'dm' : 'dec'; $('sum-coord').value = st.coordFmt; renderStartGps(); save(); });
-$('sum-coord').addEventListener('change', function () { st.coordFmt = $('sum-coord').value === 'dm' ? 'dm' : 'dec'; $('f-coord').value = st.coordFmt; renderStartGps(); save(); showSummary(); });
+$('f-coord').addEventListener('change', function () { st.coordFmt = $('f-coord').value === 'dm' ? 'dm' : 'dec'; $('sum-coord').value = st.coordFmt; renderStartGps(); save(true); });
+$('sum-coord').addEventListener('change', function () { st.coordFmt = $('sum-coord').value === 'dm' ? 'dm' : 'dec'; $('f-coord').value = st.coordFmt; renderStartGps(); save(true); showSummary(); });
+$('f-use-gps').addEventListener('change', function () { st.useGps = !!this.checked; refreshPlotBars(); save(true); toast(st.useGps ? 'GPS столбов включён (прогрев за 5 м)' : 'Быстрый режим: GPS на столбах выключен'); });
 $('f-adj').addEventListener('input', renderList);
-$('f-step').addEventListener('change', function () { renderList(); $('f-step').value = String(st.stepLen).replace('.', ','); });
-$('b-sample').onclick = function () { $('txt').value = 'СВ 45 100\nЮВ 45 100\nЮЗ 45 100\nСЗ 45 100'; st.idx = 0; st.done = []; st.startFix = null; renderList(); };
-$('b-clear').onclick = function () { $('txt').value = ''; st.idx = 0; st.done = []; st.startFix = null; renderList(); };
+$('f-step').addEventListener('change', function () { renderList(); $('f-step').value = String(st.stepLen).replace('.', ','); save(true); });
+$('b-sample').onclick = function () {
+    if (st.done.some(Boolean) && !confirm('Заменить стороны на пример и сбросить пройденные стороны?')) return;
+    $('txt').value = 'СВ 45 100\nЮВ 45 100\nЮЗ 45 100\nСЗ 45 100'; st.idx = 0; st.done = []; st.startFix = null; st.status = 'draft'; renderList(); save(true);
+};
+$('b-clear').onclick = function () {
+    if (st.done.some(Boolean) && !confirm('Очистить текст и сбросить пройденные стороны?')) return;
+    $('txt').value = ''; st.idx = 0; st.done = []; st.startFix = null; st.status = 'draft'; renderList(); save(true);
+};
 $('b-proj-map').onclick = function () { projMapOpen = !projMapOpen; renderProjMap(); };
 $('b-sum-map').onclick = function () { sumMapOpen = !sumMapOpen; renderSumMap(); };
 
 function bindLayerToggle(id, key) {
     $(id).addEventListener('change', function () {
-        st.layers[key] = !!this.checked;
-        save();
-        renderProjMap();
-        if ($('s-sum').classList.contains('on')) renderSumMap();
+        st.layers[key] = !!this.checked; save(true);
+        renderProjMap(); if ($('s-sum').classList.contains('on')) renderSumMap();
     });
 }
 bindLayerToggle('pm-l-proj', 'proj'); bindLayerToggle('pm-l-walk', 'walk'); bindLayerToggle('pm-l-gps', 'gps');
 bindLayerToggle('sm-l-proj', 'proj'); bindLayerToggle('sm-l-walk', 'walk'); bindLayerToggle('sm-l-gps', 'gps');
 
 function onDeclInput() {
-    var v = parseDeg(this.value);
-    st.gpsDecl = isNaN(v) ? 0 : v;
-    save();
-    renderProjMap();
-    if ($('s-sum').classList.contains('on')) renderSumMap();
+    var v = parseDeg(this.value); st.gpsDecl = isNaN(v) ? 0 : v; save(false);
+    renderProjMap(); if ($('s-sum').classList.contains('on')) renderSumMap();
 }
 $('proj-gps-decl').addEventListener('input', onDeclInput);
 $('sum-gps-decl').addEventListener('input', onDeclInput);
 
 $('b-start-gps').onclick = function () {
     grabFixModal('Столб 1 — точка старта (GPS)', function (fix, errMsg) {
-        if (fix) {
-            st.startFix = fix;
-            save();
-            renderStartGps();
-            renderProjMap();
-            toast('✓ Столб 1 записан: GPS ' + fmtAcc(fix), 3200);
-        } else {
-            toast('Столб 1 без GPS' + (errMsg ? ': ' + errMsg : ''), 3800);
-        }
-    });
+        if (fix) { st.startFix = fix; save(true); renderStartGps(); renderProjMap(); toast('✓ Столб 1 записан: GPS ' + fmtAcc(fix), 3200); }
+        else toast('Столб 1 без GPS' + (errMsg ? ': ' + errMsg : ''), 3800);
+    }, 12000, 20);
 };
 $('b-start-gps-clear').onclick = function () {
-    if (confirm('Удалить координаты старта (Столб 1)?')) {
-        st.startFix = null; save(); renderStartGps(); renderProjMap();
+    if (confirm('Удалить координаты старта (Столб 1)?')) { st.startFix = null; save(true); renderStartGps(); renderProjMap(); }
+};
+
+/* ===================== круглый мини-лимб (SVG) ===================== */
+function buildLimbDial() {
+    var dial = $('limb-dial'); if (!dial || dial.childNodes.length) return;
+    var ns = 'http://www.w3.org/2000/svg';
+    function el(tag, attrs) {
+        var n = document.createElementNS(ns, tag);
+        for (var k in attrs) n.setAttribute(k, attrs[k]);
+        return n;
     }
+    for (var d = 0; d < 360; d += 5) {
+        var maj = (d % 30 === 0), med = (d % 10 === 0);
+        dial.appendChild(el('line', {
+            x1: 0, y1: -53, x2: 0, y2: maj ? -43 : (med ? -47 : -50),
+            stroke: d === 0 ? '#EF4444' : (maj ? '#FFFFFF' : 'rgba(255,255,255,0.65)'),
+            'stroke-width': maj ? 1.8 : (med ? 1.1 : 0.7),
+            transform: 'rotate(' + d + ')'
+        }));
+        if (maj) {
+            var card = { 0: 'С', 90: 'В', 180: 'Ю', 270: 'З' }[d];
+            var txt = el('text', {
+                x: 0, y: card ? -32 : -33.5,
+                'text-anchor': 'middle',
+                'font-size': card ? '10.5' : '7.5',
+                'font-weight': card ? '800' : '600',
+                fill: d === 0 ? '#EF4444' : (card ? '#FFFFFF' : 'rgba(255,255,255,0.72)'),
+                transform: 'rotate(' + d + ')'
+            });
+            txt.textContent = card || String(d);
+            dial.appendChild(txt);
+        }
+    }
+    // Метка целевого азимута текущей стороны (на ободе лимба)
+    var tg = el('g', { id: 'limb-target' });
+    tg.appendChild(el('polygon', { points: '0,-42 -4.5,-51 4.5,-51', fill: '#F59E0B', stroke: '#000', 'stroke-width': '0.5' }));
+    dial.appendChild(tg);
+}
+function applyLimbVisibility() {
+    $('limb-box').classList.toggle('on', showLimb);
+    $('b-limb').classList.toggle('on', showLimb);
+    lastLimbDeg = -999;
+    layoutWalk(true);
+}
+$('b-limb').onclick = function () {
+    showLimb = !showLimb;
+    try { localStorage.setItem(LIMB_KEY, showLimb ? '1' : '0'); } catch (e) { }
+    applyLimbVisibility();
 };
 
 /* ===================== ввод числа ===================== */
@@ -1022,7 +2320,8 @@ function onMotion(e) {
     var t = Date.now(), thr = Math.max(0.7, Math.min(3, peakAvg * 0.5));
     if (p1 > thr && p1 > p2 && p1 >= sm && t - lastStep > 300) {
         lastStep = t; peakAvg = 0.8 * peakAvg + 0.2 * p1;
-        if (counting) { steps++; } if (calMode) { calSteps++; $('cal-n').textContent = calSteps + ' ' + plural(calSteps); }
+        if (counting) steps++;
+        if (calMode) { calSteps++; $('cal-n').textContent = calSteps + ' ' + plural(calSteps); }
     }
     p2 = p1; p1 = sm;
 }
@@ -1065,64 +2364,158 @@ function buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e
 
 /* ===================== экран «Идём» ===================== */
 function curSide() { return sides[st.idx] || null; }
-function startTick() {
-    if (rafId !== null) return;
-    rafId = requestAnimationFrame(tick);
+function layoutWalk(force) {
+    var walk = $('s-walk');
+    if (!walk || !walk.classList.contains('on')) return;
+    var hudT = walk.querySelector('.hud.t'), hudB = walk.querySelector('.hud.b');
+    var guide = $('w-guide'), cross = $('w-cross'), crossV = $('w-cross-v'), limbBox = $('limb-box');
+    if (!hudT || !hudB || !guide || !cross || !crossV) return;
+
+    var topPx = Math.ceil(hudT.getBoundingClientRect().bottom + 4);
+    if (force || guide.style.top !== topPx + 'px') guide.style.top = topPx + 'px';
+
+    var freeTop = guide.getBoundingClientRect().bottom;
+    var freeBot = hudB.getBoundingClientRect().top;
+    var freeH = Math.max(40, freeBot - freeTop);
+
+    // Перекрестие поднято в верхнюю треть чистого окна (34%)
+    var targetTop = Math.round(freeTop + Math.min(Math.max(24, freeH * 0.34), freeH - 22));
+    // Вертикальная визирная нить почти на всю высоту чистого окна камеры
+    var vStart = Math.round(freeTop + 6);
+    var vEnd = Math.round(freeBot - 6);
+    var vH = Math.max(56, vEnd - vStart);
+    var vTopRel = vStart - targetTop;
+
+    if (force || lastCrossTop !== targetTop || lastCrossH !== vH) {
+        cross.style.top = targetTop + 'px';
+        crossV.style.top = vTopRel + 'px';
+        crossV.style.height = vH + 'px';
+        lastCrossTop = targetTop; lastCrossH = vH;
+    }
+    if (limbBox && showLimb) {
+        var sz = freeH < 126 ? 86 : 108;
+        limbBox.style.width = sz + 'px';
+        limbBox.style.height = sz + 'px';
+        limbBox.style.top = Math.round(freeTop + 6) + 'px';
+    }
+    lastGuideH = guide.offsetHeight;
 }
-function stopTick() {
-    if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
-}
+window.addEventListener('resize', function () { layoutWalk(true); });
+window.addEventListener('orientationchange', function () { setTimeout(function () { layoutWalk(true); }, 180); });
+if (window.visualViewport) window.visualViewport.addEventListener('resize', function () { layoutWalk(true); });
+
+function startTick() { if (rafId === null) rafId = requestAnimationFrame(tick); }
+function stopTick() { if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; } }
 function enterSide() {
     steps = 0; adjM = 0; flags = { near: false, zero: false }; lastAim = null;
+    warmGpsStop(true);
     var s = curSide(); if (!s) return;
     $('w-n').textContent = 'Сторона ' + (st.idx + 1) + ' из ' + sides.length;
     $('w-t').textContent = rumbFmt(s.az) + ' · ' + f1(s.len) + ' м';
     var th = targetHeading(s.az);
     $('w-sub').textContent = 'азимут ' + f1(s.az) + '°' + (st.adj ? ' → по компасу ' + f1(th) + '°' : '');
-    counting = true; save();
+    var tg = $('limb-target');
+    if (tg) tg.setAttribute('transform', 'rotate(' + th.toFixed(1) + ')');
+    counting = true; save(true);
+    layoutWalk(true);
 }
 function tick() {
     rafId = null;
     var s = curSide();
     if (!s || !$('s-walk').classList.contains('on')) return;
-    var th = targetHeading(s.az), d = hd == null ? null : angDiff(th, hd), el = $('w-delta');
-    if (d === null) { el.innerHTML = '<small>ждём датчики…</small>'; $('w-hint').textContent = 'Подвигайте телефоном восьмёркой, если компас молчит'; document.body.classList.remove('ok'); }
-    else {
+    var th = targetHeading(s.az), d = hd == null ? null : angDiff(th, hd), el = $('w-delta'), azEl = $('w-az');
+    if (d === null) {
+        el.innerHTML = '<small>ждём датчики…</small>';
+        azEl.textContent = 'От севера: —';
+        $('w-hint').textContent = 'Подвигайте телефоном восьмёркой, если компас молчит';
+        document.body.classList.remove('ok');
+        if (showLimb) $('limb-val').textContent = '—';
+    } else {
         var ad = Math.abs(d), ok = ad <= 1.5 && vert;
         document.body.classList.toggle('ok', ok);
         if (ok) el.innerHTML = '✓<small> ТОЧНО</small>';
         else if (d < 0) el.innerHTML = '◀ ' + Math.round(ad) + '°'; else el.innerHTML = Math.round(ad) + '° ▶';
         $('w-mark').style.left = (50 + Math.max(-30, Math.min(30, d)) / 30 * 46) + '%';
-        $('w-hint').textContent = !vert ? 'Поставьте телефон вертикально и целитесь камерой в перекрестие' : ok ? (settled() ? 'Идите по этому направлению' : 'Держите ровно…') : (d < 0 ? 'поверните влево' : 'поверните вправо');
+
+        var hdDisp = norm(Math.round(hd * 10) / 10);
+        var hdStr = hdDisp.toFixed(1).replace('.', ',');
+        var azText = 'От севера: ' + hdStr + '° · ' + rumbFmt(hdDisp);
+        if (st.adj) {
+            var pAz = norm(Math.round(projAz(hd) * 10) / 10);
+            azText = (st.mode === 'true' ? 'Ист.: ' : 'Проект: ') + pAz.toFixed(1).replace('.', ',') + '° · ' + rumbFmt(pAz) + ' | Комп.: ' + hdStr + '°';
+        }
+        azEl.textContent = azText;
+        $('w-hint').textContent = !vert ? 'Поставьте телефон вертикально и целитесь нитью' : ok ? (settled() ? 'Идите по этому направлению' : 'Держите ровно…') : (d < 0 ? 'поверните влево' : 'поверните вправо');
         $('w-warn').style.display = 'none';
+
+        // Обновление круглого мини-лимба только когда он открыт
+        if (showLimb && Math.abs(angDiff(hd, lastLimbDeg)) >= 0.2) {
+            lastLimbDeg = hd;
+            var dial = $('limb-dial');
+            if (dial) dial.setAttribute('transform', 'rotate(' + (-hd).toFixed(1) + ')');
+            $('limb-val').textContent = Math.round(norm(hd)) + '°';
+        }
     }
+    var gEl = $('w-guide');
+    if (gEl && gEl.offsetHeight !== lastGuideH) layoutWalk(false);
+
     var wm = walkedM(), rem = s.len - wm;
     $('w-rem').innerHTML = (rem >= 0 ? f1(rem) : '+' + f1(-rem)) + '<small> м ' + (rem >= 0 ? 'осталось' : 'перебор') + '</small>';
     $('w-walked').textContent = 'прошли ' + f1(wm) + ' м · ' + steps + ' ' + plural(steps);
     $('w-bar').style.width = Math.max(0, Math.min(100, wm / s.len * 100)) + '%';
     $('w-prog').classList.toggle('near', rem <= 5);
+
+    // Тихий прогрев GPS только на последних 5 м (если включён переключатель GPS)
+    if (st.useGps) {
+        if (rem <= 5 && wm > 2 && !warmActive) warmGpsStart();
+        else if (rem > 10 && warmActive) warmGpsStop(true);
+    }
+
     if (!flags.near && rem <= 5 && wm > 3) { flags.near = true; buzz([120, 80, 120]); beep(880, 120); }
     if (!flags.zero && rem <= 0.5 && wm > 3) { flags.zero = true; buzz(500); beep(1200, 500); toast('Здесь ставьте столб', 2500); }
     rafId = requestAnimationFrame(tick);
 }
-$('b-m1').onclick = function () { adjM -= 1; }; $('b-p1').onclick = function () { adjM += 1; };
-$('b-zero').onclick = function () { steps = 0; adjM = 0; flags.near = flags.zero = false; toast('Шаги сброшены'); };
+$('b-m1').onclick = function () { adjM -= 1; };
+$('b-p1').onclick = function () { adjM += 1; };
+$('b-zero').onclick = function () { steps = 0; adjM = 0; flags.near = flags.zero = false; warmGpsStop(true); toast('Шаги сброшены'); };
 $('b-set').onclick = function () { askNum('Сколько метров прошли?', 'Например, по ленте или дальномеру. Шаги пересчитаются.', f1(walkedM()).replace(',', '.'), function (v) { adjM = v - steps * st.stepLen; }); };
 
 var posting = false;
+function finishPost(idx, a, d, stp, aimed, fix, noteMsg) {
+    st.done[idx] = { az: projAz(a), len: d, steps: stp, aimed: aimed, fix: fix || null };
+    buzz(60); st.idx = idx + 1;
+    if (st.idx >= sides.length && st.status !== 'sent') st.status = 'done';
+    else if (st.status === 'draft') st.status = 'active';
+    save(true); posting = false;
+    if (noteMsg) toast(noteMsg, 3200);
+    if (st.idx >= sides.length) {
+        counting = false; releaseWake(); warmGpsStop(true);
+        buzz([100, 60, 100, 60, 300]); showSummary();
+    } else {
+        enterSide();
+    }
+}
 function commitPost(d) {
     var s = curSide(); if (!s || posting) return;
     posting = true;
     var th = targetHeading(s.az), a = (lastAim != null) ? lastAim : th;
-    var idx = st.idx, stp = steps, aimed = lastAim != null;
-    var postNum = idx + 2;
+    var idx = st.idx, stp = steps, aimed = lastAim != null, postNum = idx + 2;
+
+    if (!st.useGps) {
+        warmGpsStop(true);
+        finishPost(idx, a, d, stp, aimed, null, '✓ Столб П' + postNum + ' записан');
+        return;
+    }
+    var freshWarm = (warmFix && (Date.now() - warmFixAt <= 25000)) ? warmFix : null;
+    warmGpsStop(true);
+    if (freshWarm) {
+        finishPost(idx, a, d, stp, aimed, freshWarm, '✓ Столб П' + postNum + ': GPS ' + fmtAcc(freshWarm));
+        return;
+    }
     grabFixModal('Столб П' + postNum + ' — спутник', function (fix, errMsg) {
-        st.done[idx] = { az: projAz(a), len: d, steps: stp, aimed: aimed, fix: fix };
-        buzz(60); st.idx = idx + 1; save(); posting = false;
-        if (fix) toast('✓ Столб П' + postNum + ': GPS ' + fmtAcc(fix), 3200);
-        else toast('Столб П' + postNum + ' без GPS' + (errMsg ? ': ' + errMsg : ''), 3800);
-        if (st.idx >= sides.length) { counting = false; releaseWake(); buzz([100, 60, 100, 60, 300]); showSummary(); } else enterSide();
-    });
+        var msg = fix ? ('✓ Столб П' + postNum + ': GPS ' + fmtAcc(fix)) : ('Столб П' + postNum + ' без GPS' + (errMsg ? ': ' + errMsg : ''));
+        finishPost(idx, a, d, stp, aimed, fix, msg);
+    }, 12000, 20);
 }
 $('b-post').onclick = function () {
     var s = curSide(); if (!s || posting) return;
@@ -1130,23 +2523,41 @@ $('b-post').onclick = function () {
     if (d < 1) { askNum('Расстояние почти 0', 'Если измеряли лентой, введите метры. Иначе нажмите «Отмена» и пройдите сторону.', f1(s.len).replace(',', '.'), function (v) { adjM = v - steps * st.stepLen; commitPost(Math.max(0, v)); }); return; }
     commitPost(d);
 };
-$('b-back').onclick = function () { if (st.idx > 0) { st.idx--; enterSide(); toast('Вернулись на сторону ' + (st.idx + 1)); } else toast('Это первая сторона'); };
-$('b-sum').onclick = function () { counting = false; releaseWake(); showSummary(); };
-$('b-menu').onclick = function () { counting = false; releaseWake(); stopCamera(); renderList(); show('s-proj'); };
+$('b-back').onclick = function () {
+    if (st.idx <= 0) { toast('Это первая сторона'); return; }
+    var prevIdx = st.idx - 1;
+    if (st.done[prevIdx]) {
+        if (!confirm('Вернуться к стороне ' + (prevIdx + 1) + '? Прежние данные по ней (азимут, длина, GPS) будут сброшены для повторного прохождения.')) return;
+        st.done[prevIdx] = null;
+        if (st.status === 'done') st.status = 'active';
+    }
+    st.idx = prevIdx;
+    save(true);
+    enterSide();
+    toast('Вернулись на сторону ' + (st.idx + 1));
+};
+$('b-sum').onclick = function () { counting = false; releaseWake(); warmGpsStop(true); showSummary(); };
+$('b-menu').onclick = function () { counting = false; releaseWake(); warmGpsStop(true); stopCamera(); renderList(); show('s-proj'); };
 
 /* ===================== итог ===================== */
 function showSummary() {
     var n = 0, walkArr = getWalkArr(), all = walkArr.length === sides.length && sides.length > 0;
-    var totP = 0, totA = 0;
+    var totP = 0, totA = 0, hasGap = false;
     for (var i = 0; i < sides.length; i++) {
         if (st.done[i]) { n++; totP += sides[i].len; totA += st.done[i].len; }
+        else if (i < sides.length - 1 && st.done[i + 1]) hasGap = true;
     }
+    if (all && st.status !== 'sent') st.status = 'done';
+    else if (n > 0 && st.status === 'draft') st.status = 'active';
+    save(true); refreshPlotBars();
+
     var P = closure(sides), W = closure(walkArr);
     var dev = totP ? (totA - totP) / totP * 100 : 0;
     var gpsNodes = getGpsNodes(), totalPosts = sides.length + (sides.length ? 1 : 0);
 
     var h = '<div class="sumbox">Отведено сторон: <b>' + n + ' из ' + sides.length + '</b> · ';
     h += 'GPS столбов: <b>' + gpsNodes.length + ' из ' + totalPosts + '</b><br>';
+    if (hasGap) h += '<span class="bad">Есть незаполненный пропуск между сторонами — проверьте таблицу ниже.</span><br>';
     h += 'Периметр: проект <b>' + f1(totP) + ' м</b>, по факту <b>' + f1(totA) + ' м</b> (<span class="' + (Math.abs(dev) <= 3 ? 'good' : 'bad') + '">' + (dev > 0 ? '+' : '') + f2(dev) + '%</span>)<br>';
     if (all && sides.length >= 3) {
         h += 'Невязка проекта: ' + f1(P.f) + ' м (' + f2(P.pct) + '%)<br>';
@@ -1154,10 +2565,9 @@ function showSummary() {
         if (hasFix(st.startFix) && st.done[sides.length - 1] && hasFix(st.done[sides.length - 1].fix)) {
             var decl = (st.mode === 'mag') ? (st.gpsDecl || 0) : 0;
             var gp = gpsNodes.map(function (gn) { return rotLocal(gpsToLocal(gn.fix, st.startFix), decl); });
-            var gLen = pathLen(gp);
-            var gd = Math.hypot(gp[gp.length - 1].x - gp[0].x, gp[gp.length - 1].y - gp[0].y);
-            var gpct = gLen ? gd / gLen * 100 : 0;
-            h += '<br><b class="' + (gpct <= 3 ? 'good' : 'bad') + '">Невязка по GPS (П' + (sides.length + 1) + '→П1): ' + f1(gd) + ' м (' + f2(gpct) + '%)</b>';
+            var gLen = pathLen(gp), gd = Math.hypot(gp[gp.length - 1].x - gp[0].x, gp[gp.length - 1].y - gp[0].y);
+            var gpct = gLen ? gd / gLen * 100 : 0, av = avgGpsAcc(gpsNodes);
+            h += '<br><b>Невязка по GPS (П' + (sides.length + 1) + '→П1): ' + f1(gd) + ' м (' + f2(gpct) + '%)</b> <span class="note">— ориентировочно' + (av !== null ? ', ср. точность точек ±' + Math.round(av) + ' м' : '') + '</span>';
         }
     } else if (!all) {
         h += '<span class="note">Итоговая невязка появится, когда отведены все стороны.</span>';
@@ -1167,13 +2577,11 @@ function showSummary() {
 
     var t = '<tr><th>№</th><th>Проект</th><th class="num">Факт (шаги и GPS)</th><th class="num nowrap">Δ</th></tr>';
     t += '<tr class="startrow"><td><b>П1</b></td><td>Старт</td><td class="num"><span class="coord-sub">' + esc(fmtCoord(st.startFix, st.coordFmt)) + '</span><button class="btn sec sm" data-gps-idx="start">' + (hasFix(st.startFix) ? '📍 Переснять' : '📍 Снять') + '</button></td><td></td></tr>';
-
     for (var j = 0; j < sides.length; j++) {
         var s = sides[j], d = st.done[j], pLab = 'П' + (j + 2);
         if (d) {
             var dl = (d.len - s.len) / s.len * 100;
-            var btnTxt = hasFix(d.fix) ? '📍 Переснять' : '📍 Снять';
-            t += '<tr><td>' + (j + 1) + '</td><td>' + rumbFmt(s.az) + '<br>' + f1(s.len) + ' м</td><td class="num">' + rumbFmt(d.az) + (d.aimed ? '' : '*') + '<br>' + f1(d.len) + ' м<span class="coord-sub">' + pLab + ': ' + esc(fmtCoord(d.fix, st.coordFmt)) + '</span><button class="btn sec sm" data-gps-idx="' + j + '">' + btnTxt + '</button></td><td class="num nowrap ' + (Math.abs(dl) <= 3 ? 'good' : 'bad') + '">' + (dl > 0 ? '+' : '') + f1(dl) + '%</td></tr>';
+            t += '<tr><td>' + (j + 1) + '</td><td>' + rumbFmt(s.az) + '<br>' + f1(s.len) + ' м</td><td class="num">' + rumbFmt(d.az) + (d.aimed ? '' : '*') + '<br>' + f1(d.len) + ' м<span class="coord-sub">' + pLab + ': ' + esc(fmtCoord(d.fix, st.coordFmt)) + '</span><button class="btn sec sm" data-gps-idx="' + j + '">' + (hasFix(d.fix) ? '📍 Переснять' : '📍 Снять') + '</button></td><td class="num nowrap ' + (Math.abs(dl) <= 3 ? 'good' : 'bad') + '">' + (dl > 0 ? '+' : '') + f1(dl) + '%</td></tr>';
         } else {
             t += '<tr><td>' + (j + 1) + '</td><td>' + rumbFmt(s.az) + '<br>' + f1(s.len) + ' м</td><td class="num">—</td><td></td></tr>';
         }
@@ -1183,28 +2591,28 @@ function showSummary() {
     renderSumMap();
     $('b-resume2').style.display = st.idx < sides.length ? '' : 'none';
     $('sum-sub').textContent = all ? 'готово' : 'не закончен';
-    counting = false; releaseWake(); stopCamera(); show('s-sum');
+    counting = false; releaseWake(); warmGpsStop(true); stopCamera(); show('s-sum');
 }
 $('sum-tab').addEventListener('click', function (e) {
     var b = e.target.closest('[data-gps-idx]'); if (!b) return;
     var tag = b.getAttribute('data-gps-idx');
     if (tag === 'start') {
         grabFixModal('Столб П1 — точка старта (GPS)', function (fix, errMsg) {
-            if (fix) { st.startFix = fix; save(); renderStartGps(); showSummary(); toast('✓ Столб П1 обновлён: GPS ' + fmtAcc(fix), 3000); }
+            if (fix) { st.startFix = fix; save(true); renderStartGps(); showSummary(); toast('✓ Столб П1 обновлён: GPS ' + fmtAcc(fix), 3000); }
             else toast('Не обновлено' + (errMsg ? ': ' + errMsg : ''), 3200);
-        });
+        }, 12000, 20);
     } else {
         var idx = parseInt(tag, 10);
         if (isNaN(idx) || !st.done[idx]) return;
         grabFixModal('Столб П' + (idx + 2) + ' — спутник', function (fix, errMsg) {
-            if (fix) { st.done[idx].fix = fix; save(); showSummary(); toast('✓ Столб П' + (idx + 2) + ' обновлён: GPS ' + fmtAcc(fix), 3000); }
+            if (fix) { st.done[idx].fix = fix; save(true); showSummary(); toast('✓ Столб П' + (idx + 2) + ' обновлён: GPS ' + fmtAcc(fix), 3000); }
             else toast('Не обновлено' + (errMsg ? ': ' + errMsg : ''), 3200);
-        });
+        }, 12000, 20);
     }
 });
 
 function reportText() {
-    var L = ['БГ Отвод — итог', 'П1 (Старт) | GPS: ' + fmtCoord(st.startFix, st.coordFmt), 'Сторона | Проект | Факт | GPS столба'];
+    var L = ['БГ Отвод — ' + st.name, 'П1 (Старт) | GPS: ' + fmtCoord(st.startFix, st.coordFmt), 'Сторона | Проект | Факт | GPS столба'];
     sides.forEach(function (s, i) {
         var d = st.done[i];
         L.push((i + 1) + ' | ' + rumbFmt(s.az) + ' ' + f1(s.len) + ' м | ' + (d ? rumbFmt(d.az) + ' ' + f1(d.len) + ' м | П' + (i + 2) + ': ' + fmtCoord(d.fix, st.coordFmt) : '— | —'));
@@ -1217,7 +2625,8 @@ function reportText() {
             var gpsNodes = getGpsNodes(), decl = (st.mode === 'mag') ? (st.gpsDecl || 0) : 0;
             var gp = gpsNodes.map(function (gn) { return rotLocal(gpsToLocal(gn.fix, st.startFix), decl); });
             var gLen = pathLen(gp), gd = Math.hypot(gp[gp.length - 1].x - gp[0].x, gp[gp.length - 1].y - gp[0].y);
-            L.push('Невязка по GPS (П' + (sides.length + 1) + '→П1): ' + f1(gd) + ' м (' + f2(gLen ? gd / gLen * 100 : 0) + '%)');
+            var av = avgGpsAcc(gpsNodes);
+            L.push('Невязка по GPS (П' + (sides.length + 1) + '→П1): ' + f1(gd) + ' м (' + f2(gLen ? gd / gLen * 100 : 0) + '%) — ориентировочно' + (av !== null ? ', ср. точность ±' + Math.round(av) + ' м' : ''));
         }
     }
     return L.join('\n');
@@ -1232,7 +2641,7 @@ $('b-csv').onclick = function () {
         var alt = hasFix(d.fix) && typeof d.fix.alt === 'number' ? Math.round(d.fix.alt) : '';
         L.push('Делянка;' + d.az.toFixed(2).replace('.', ',') + ';' + d.len.toFixed(1).replace('.', ',') + ';П' + (i + 2) + ';' + ll.lat + ';' + ll.lng + ';' + acc + ';' + alt + ';');
     });
-    var b = new Blob(['\ufeff' + L.join('\r\n')], { type: 'text/csv;charset=utf-8' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'otvod.csv'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+    downloadBlob('otvod_' + safeFileName(st.name) + '.csv', '\ufeff' + L.join('\r\n'), 'text/csv;charset=utf-8');
 };
 $('b-csv-pts').onclick = function () {
     var L = ['Столб;Тип;Широта;Долгота;Точность (м);Высота (м);Время;'];
@@ -1246,11 +2655,16 @@ $('b-csv-pts').onclick = function () {
         L.push('П' + (i + 2) + ';Конец стороны ' + (i + 1) + ';' + ll.lat + ';' + ll.lng + ';' + (typeof d.fix.acc === 'number' ? Math.round(d.fix.acc) : '') + ';' + (typeof d.fix.alt === 'number' ? Math.round(d.fix.alt) : '') + ';' + fmtTime(d.fix.ts) + ';');
     });
     if (L.length === 1) { toast('Нет сохранённых спутниковых точек'); return; }
-    var b = new Blob(['\ufeff' + L.join('\r\n')], { type: 'text/csv;charset=utf-8' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'otvod-gps.csv'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+    downloadBlob('otvod_gps_' + safeFileName(st.name) + '.csv', '\ufeff' + L.join('\r\n'), 'text/csv;charset=utf-8');
 };
 $('b-toproj').onclick = function () { renderList(); show('s-proj'); };
 $('b-resume2').onclick = function () { begin(true); };
-$('b-reset').onclick = function () { if (confirm('Стереть результаты отвода и точку старта и начать сначала?')) { st.idx = 0; st.done = []; st.startFix = null; save(); renderList(); show('s-proj'); } };
+$('b-reset').onclick = function () {
+    if (confirm('Стереть результаты отвода и точку старта для «' + st.name + '» и начать сначала?')) {
+        st.idx = 0; st.done = []; st.startFix = null; st.status = 'draft'; st.sentAt = null;
+        save(true); renderList(); show('s-proj');
+    }
+};
 
 /* ===================== калибровка шага ===================== */
 var calOn = false;
@@ -1261,7 +2675,9 @@ $('cal-go').onclick = function () {
         calOn = false; calMode = false; $('cal-go').textContent = 'Старт'; var L = num($('cal-l').value);
         if (!(L > 0) || calSteps < 5) { $('cal-r').textContent = 'Слишком мало шагов, попробуйте ещё раз.'; return; }
         var sl = L / calSteps; if (sl < 0.3 || sl > 1.4) { $('cal-r').textContent = 'Получилось ' + f2(sl) + ' м на шаг — похоже на ошибку. Повторите.'; return; }
-        st.stepLen = Math.round(sl * 1000) / 1000; $('f-step').value = String(st.stepLen).replace('.', ','); save(); $('cal-r').innerHTML = '<b>Шаг = ' + f2(st.stepLen) + ' м</b> (' + calSteps + ' ' + plural(calSteps) + ' на ' + f1(L) + ' м). Сохранено.';
+        st.stepLen = Math.round(sl * 1000) / 1000; globalStepLen = st.stepLen;
+        $('f-step').value = String(st.stepLen).replace('.', ','); save(true);
+        $('cal-r').innerHTML = '<b>Шаг = ' + f2(st.stepLen) + ' м</b> (' + calSteps + ' ' + plural(calSteps) + ' на ' + f1(L) + ' м). Сохранено для всех делянок.';
     }
 };
 $('cal-x').onclick = function () { calMode = false; calOn = false; $('m-cal').classList.remove('on'); };
@@ -1269,27 +2685,34 @@ $('cal-x').onclick = function () { calMode = false; calOn = false; $('m-cal').cl
 /* ===================== запуск ===================== */
 function begin(resume) {
     renderList(); if (!sides.length) return;
-    if (!resume) { st.idx = 0; st.done = []; }
+    if (!resume) { st.idx = 0; st.done = []; st.status = 'active'; st.sentAt = null; }
     if (st.idx >= sides.length) { st.idx = 0; st.done = []; }
     startSensors(function (ok) {
         if (!ok) return;
-        function enterWalk() { show('s-walk'); startCamera(); wake(); enterSide(); startTick(); }
-        if (!resume && !hasFix(st.startFix)) {
+        function enterWalk() {
+            show('s-walk');
+            buildLimbDial();
+            applyLimbVisibility();
+            startCamera();
+            wake();
+            enterSide();
+            layoutWalk(true);
+            startTick();
+            setTimeout(function () { layoutWalk(true); }, 150);
+            setTimeout(function () { layoutWalk(true); }, 500);
+        }
+        if (!resume && st.useGps && !hasFix(st.startFix)) {
             grabFixModal('Столб П1 — точка старта (GPS)', function (fix, errMsg) {
-                if (fix) {
-                    st.startFix = fix; save(); renderStartGps();
-                    toast('✓ Столб П1 записан: GPS ' + fmtAcc(fix), 3000);
-                } else {
-                    toast('Старт без GPS' + (errMsg ? ': ' + errMsg : ''), 3200);
-                }
+                if (fix) { st.startFix = fix; save(true); renderStartGps(); toast('✓ Столб П1 записан: GPS ' + fmtAcc(fix), 3000); }
+                else toast('Старт без GPS' + (errMsg ? ': ' + errMsg : ''), 3200);
                 enterWalk();
-            });
+            }, 12000, 20);
         } else {
             enterWalk();
         }
     });
 }
-$('b-start').onclick = function () { if (st.idx > 0 && !confirm('Есть незаконченный отвод. Начать сначала?')) return; begin(false); };
+$('b-start').onclick = function () { if (st.idx > 0 && !confirm('Есть незаконченный отвод в «' + st.name + '». Начать сначала?')) return; begin(false); };
 $('b-resume').onclick = function () { begin(true); };
 
 document.addEventListener('click', function (e) {
@@ -1299,10 +2722,30 @@ document.addEventListener('click', function (e) {
     else if (a === 'theme') { var d = document.documentElement.getAttribute('data-theme') === 'dark'; if (d) document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', 'dark'); try { localStorage.setItem('lesovik_theme', d ? 'light' : 'dark'); } catch (x) { } }
 });
 $('m-help').addEventListener('click', function (e) { if (e.target === this) this.classList.remove('on'); });
-try { if (!localStorage.getItem('bgo_seen') && !st.text) $('m-help').classList.add('on'); } catch (e) { }
-try { if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('/sw-bg-otvod.js', { scope: '/bg-otvod.html' }).catch(function () { }); } catch (e) { }
-fillFields(); renderList();
-window.__otvod = { st: st, parseSide: parseSide, parseAll: parseAll, closure: closure, rumbFmt: rumbFmt, orient: onOrient, motion: onMotion, setSteps: function (n) { steps = n; }, getSides: function () { return sides; }, target: targetHeading, begin: begin, showSummary: showSummary, gpsToLocal: gpsToLocal, fmtCoord: fmtCoord, drawContour: drawContour, grabFix: grabFixModal };
+
+/* ===================== инициализация ===================== */
+buildLimbDial();
+loadAllPlots(function () {
+    fillFields();
+    renderList();
+    try { if (!localStorage.getItem('bgo_seen') && !st.text && plots.length === 1) $('m-help').classList.add('on'); } catch (e) { }
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () { }); } catch (e) { }
+    window.__otvod = {
+        getPlot: function () { return st; },
+        getPlots: function () { return plots; },
+        parseSide: parseSide, parseAll: parseAll, closure: closure, rumbFmt: rumbFmt,
+        orient: onOrient, motion: onMotion, setSteps: function (n) { steps = n; },
+        getSides: function () { return sides; }, target: targetHeading,
+        begin: begin, showSummary: showSummary, gpsToLocal: gpsToLocal,
+        fmtCoord: fmtCoord, drawContour: drawContour, grabFix: grabFixModal,
+        layoutWalk: layoutWalk, handleProjectFile: handleProjectFile,
+        extractSidesTextFromRows: extractSidesTextFromRows
+    };
+});
+
+// Тестовый онлайн-режим: регистрация Service Worker временно отключена, чтобы не мешать проверке и внешним парсерам.
+// На этапе внедрения полевого оффлайн-кэша вернём регистрацию вместе с локальными копиями библиотек:
+// try { if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('/sw-bg-otvod.js', { scope: '/bg-otvod.html' }).catch(function () { }); } catch (e) { }
 })();
 </script>
 </body>
