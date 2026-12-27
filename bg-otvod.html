@@ -89,6 +89,11 @@ table.sides td { padding:6px; border-top:1px solid var(--line); }
 table.sides tr.bad td { color:var(--warn); background:var(--badbg); }
 .clos { margin-top:8px; font-size:.9em; padding:8px 10px; border-radius:10px; background:var(--soft); }
 .clos.warn { background:var(--softwarn); }
+.map-box { display:none; margin-top:10px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:10px; }
+.map-box.on { display:block; }
+.map-box canvas { width:100%; height:auto; display:block; border-radius:10px; background:#141d19; }
+.map-meta { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-top:8px; }
+.coord-sub { display:block; font-size:11px; color:var(--muted); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
 
 /* ---------- экран «Идём» ---------- */
 #s-walk { position:fixed; inset:0; background:#000; color:#fff; overflow:hidden; }
@@ -157,11 +162,19 @@ body.ok #s-walk .shade { box-shadow:inset 0 0 0 8px #1E9E4A; }
     <h2>Стороны по проекту</h2>
     <p class="note">По одной стороне в строке: <b>румб или азимут и длина</b>. Например: <code>ЮВ 42°30′ 85</code>, <code>СВ 14 20 120</code>, <code>137,5 85</code>, <code>З 60</code>. Можно вставить таблицу целиком.</p>
     <textarea id="txt" spellcheck="false" placeholder="СВ 45 100&#10;ЮВ 45 100&#10;ЮЗ 45 100&#10;СЗ 45 100"></textarea>
-    <div style="display:flex;gap:8px;margin-top:8px"><button class="btn sec" id="b-sample">Пример</button><button class="btn sec" id="b-clear">Очистить</button></div>
+    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+      <button class="btn sec" id="b-sample">Пример</button>
+      <button class="btn sec" id="b-clear">Очистить</button>
+      <button class="btn sec" id="b-proj-map">🗺 Контур проекта</button>
+    </div>
     <div id="list"></div>
     <div id="clos" class="clos" style="display:none"></div>
+    <div id="proj-map-box" class="map-box">
+      <canvas id="proj-map" width="640" height="360"></canvas>
+      <div class="map-meta"><span id="proj-map-info"></span><span>Пунктир: проект</span></div>
+    </div>
 
-    <h2>Поправка и шаг</h2>
+    <h2>Поправка, координаты и шаг</h2>
     <div class="row2">
       <label class="f">Направления в проекте
         <select id="f-mode"><option value="mag">магнитные</option><option value="true">истинные</option></select>
@@ -172,16 +185,19 @@ body.ok #s-walk .shade { box-shadow:inset 0 0 0 8px #1E9E4A; }
     </div>
     <p class="note" id="adj-note"></p>
     <div class="row2">
+      <label class="f">Формат координат столбов
+        <select id="f-coord"><option value="dec">десятичные (°)</option><option value="dm">градусы и минуты (° ′)</option></select>
+      </label>
       <label class="f">Длина вашего шага, м
         <input id="f-step" type="text" inputmode="decimal" placeholder="0,75">
       </label>
-      <label class="f">&nbsp;<button class="btn" id="b-cal" style="width:100%;margin-top:4px;padding:10px">📏 Откалибровать шаг</button></label>
     </div>
+    <div style="margin-top:8px"><button class="btn" id="b-cal" style="width:100%;padding:10px">📏 Откалибровать шаг</button></div>
 
     <button class="btn go" id="b-start">▶ НАЧАТЬ ОТВОД</button>
     <button class="btn-instruction" data-act="help">📖 Инструкция для отводчика</button>
     <button class="btn sec" id="b-resume" style="display:none;width:100%;margin-top:8px"></button>
-    <p class="note" style="margin-top:14px">Телефон держите вертикально и целитесь камерой в перекрестие. Пока стрелка не стала зелёной, направление ещё не совпало. Расстояние считается по шагам, поэтому один раз откалибруйте шаг на отмеренной длине.</p>
+    <p class="note" style="margin-top:14px">Телефон держите вертикально и целитесь камерой в перекрестие. Пока стрелка не стала зелёной, направление ещё не совпало. Расстояние считается по шагам, поэтому один раз откалибруйте шаг на отмеренной длине. Координаты снимаются один раз в момент нажатия «Столб поставлен».</p>
   </div>
   <footer>
     <div class="footer-content">
@@ -224,7 +240,7 @@ body.ok #s-walk .shade { box-shadow:inset 0 0 0 8px #1E9E4A; }
       <div class="mini"><button id="b-m1">− 1 м</button><button id="b-p1">+ 1 м</button><button id="b-set">Ввести метры</button><button id="b-zero">Сброс шагов</button></div>
     </div>
     <button class="post" id="b-post">✔ СТОЛБ ПОСТАВЛЕН</button>
-    <div class="nav"><button id="b-back">◀ Назад</button><button id="b-sum">Итог</button></div>
+    <div class="nav"><button id="b-back">◀ Назад</button><button id="b-sum">Итог и контур</button></div>
   </div>
 </div>
 
@@ -236,6 +252,17 @@ body.ok #s-walk .shade { box-shadow:inset 0 0 0 8px #1E9E4A; }
   </header>
   <div class="wrap res">
     <div id="sum-box"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">
+      <button class="btn sec" id="b-sum-map">🗺 Показать/скрыть контур</button>
+      <select id="sum-coord" style="padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font-weight:600">
+        <option value="dec">Координаты: десятичные (°)</option>
+        <option value="dm">Координаты: градусы и минуты (° ′)</option>
+      </select>
+    </div>
+    <div id="sum-map-box" class="map-box">
+      <canvas id="sum-map" width="640" height="380"></canvas>
+      <div class="map-meta"><span id="sum-map-info"></span><span>Пунктир: проект · Сплошная: факт</span></div>
+    </div>
     <table class="sides" id="sum-tab"></table>
     <div class="row2" style="margin-top:12px"><button class="btn" id="b-copy">📋 Скопировать</button><button class="btn" id="b-csv">⬇ CSV (для Абриса)</button></div>
     <div class="row2" style="margin-top:8px"><button class="btn sec" id="b-toproj">← К проекту</button><button class="btn sec" id="b-resume2">▶ Продолжить отвод</button></div>
@@ -253,8 +280,8 @@ body.ok #s-walk .shade { box-shadow:inset 0 0 0 8px #1E9E4A; }
     <li><strong>Длина шага.</strong> Нажмите «📏 Откалибровать шаг», отмерьте ровный участок 20–30 м, нажмите «Старт», пройдите его рабочим шагом и нажмите «Стоп». Шаг запомнится. Калибровку повторяйте при смене обуви, снега или рельефа.</li>
     <li><strong>Начать отвод.</strong> Разрешите доступ к датчикам и камере. Телефон держите <strong>вертикально</strong> и целитесь камерой в перекрестие. Подсказка «◀ 6°» или «6° ▶» показывает, куда довернуть. При совпадении экран зеленеет: «✓ ТОЧНО».</li>
     <li><strong>Идите по направлению.</strong> Выберите ориентир по линии прицела и идите на него. Шаги считаются сами, вверху видно «осталось … м». За 5 м телефон вибрирует и пикает, на нуле даёт длинный сигнал: ставьте столб.</li>
-    <li><strong>✔ Столб поставлен.</strong> Одно касание, и приложение переходит к следующей стороне. «◀ Назад» возвращает на предыдущую сторону. Если шагомер сбился, поправьте кнопками «−1 м», «+1 м», «Ввести метры» (например, по ленте или дальномеру) или «Сброс шагов».</li>
-    <li><strong>Итог.</strong> После последней стороны видно «проект и факт» по каждой стороне, расхождение по длине (до 3% отмечено зелёным) и невязку отвода. Результат можно скопировать или скачать в CSV, его принимает Абрис ПРО.</li>
+    <li><strong>✔ Столб поставлен.</strong> Одно касание снимает спутниковую точку (если доступен GPS) и переводит к следующей стороне. «◀ Назад» возвращает на предыдущую сторону. Если шагомер сбился, поправьте кнопками «−1 м», «+1 м», «Ввести метры» (например, по ленте или дальномеру) или «Сброс шагов».</li>
+    <li><strong>Контур и итог.</strong> Нажмите «🗺 Контур проекта» до выхода или «Итог и контур» после остановки, чтобы увидеть наложение проекта и факта. Формат координат переключается между десятичными градусами (по умолчанию) и градусами с минутами.</li>
     <li><strong>Точность.</strong> Направление надёжно, когда экран зелёный и написано «Идите по этому направлению» (пока там «Держите ровно…», датчик ещё успокаивается). Горизонтальное положение телефона годится только как ориентир, для прицеливания берите вертикальное. На крутом склоне шаги дают длину пути, а не горизонтальное проложение: на таких сторонах лучше мерить лентой или дальномером и вводить метры.</li>
     <li><strong>Выход из режима.</strong> «⚙ К проекту» возвращает к списку сторон, прогресс сохраняется. Кнопка «Продолжить» откроет отвод с того места, где вы остановились.</li>
   </ol>
@@ -282,12 +309,14 @@ var $ = function (id) { return document.getElementById(id); };
 var KEY = 'bgo_v1';
 
 /* ===================== состояние ===================== */
-var st = { text: '', mode: 'mag', adj: 0, stepLen: 0.75, idx: 0, done: [] };
+var st = { text: '', mode: 'mag', adj: 0, stepLen: 0.75, coordFmt: 'dec', idx: 0, done: [] };
 try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sv) for (var k in sv) st[k] = sv[k]; } catch (e) { }
+if (st.coordFmt !== 'dm') st.coordFmt = 'dec';
 function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { } }
 var sides = [];          // разобранные стороны проекта
 var steps = 0, adjM = 0; // шаги текущей стороны и ручная поправка, м
 var flags = { near: false, zero: false };
+var projMapOpen = false, sumMapOpen = false;
 
 /* ===================== утилиты ===================== */
 function norm(a) { a = a % 360; return a < 0 ? a + 360 : a; }
@@ -308,10 +337,109 @@ function rumbFmt(az) {
     if (!m && d === 0) return q.charAt(0); if (!m && d === 90) return q.charAt(1);
     return q + ' ' + d + '°' + (m ? (m < 10 ? '0' : '') + m + '′' : '');
 }
+function fmtCoord(fix, fmt) {
+    if (!fix || typeof fix.lat !== 'number' || typeof fix.lng !== 'number') return '—';
+    var acc = (typeof fix.acc === 'number' && !isNaN(fix.acc)) ? ' (±' + Math.round(fix.acc) + ' м)' : '';
+    if (fmt === 'dm') {
+        function dm(v, pos, neg) {
+            var h = v >= 0 ? pos : neg, a = Math.abs(v), d = Math.floor(a), m = (a - d) * 60;
+            return d + '°' + m.toFixed(3).replace('.', ',') + '′ ' + h;
+        }
+        return dm(fix.lat, 'с.ш.', 'ю.ш.') + ', ' + dm(fix.lng, 'в.д.', 'з.д.') + acc;
+    }
+    return fix.lat.toFixed(6) + ', ' + fix.lng.toFixed(6) + acc;
+}
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 var tt = null;
 function toast(m, ms) { var t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(tt); tt = setTimeout(function () { t.style.display = 'none'; }, ms || 2600); }
 function show(id) { ['s-proj', 's-walk', 's-sum'].forEach(function (s) { $(s).classList.toggle('on', s === id); }); document.body.classList.remove('ok'); }
+
+/* ===================== разовый GPS при постановке столба ===================== */
+function grabFix(cb) {
+    if (!navigator.geolocation) { cb(null); return; }
+    var done = false;
+    var timer = setTimeout(function () { if (!done) { done = true; cb(null); } }, 6000);
+    navigator.geolocation.getCurrentPosition(
+        function (p) {
+            if (done) return; done = true; clearTimeout(timer);
+            cb({ lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, alt: p.coords.altitude });
+        },
+        function () { if (done) return; done = true; clearTimeout(timer); cb(null); },
+        { enableHighAccuracy: true, timeout: 5500, maximumAge: 5000 }
+    );
+}
+
+/* ===================== контур (по запросу) ===================== */
+function contourPoints(arr) {
+    var pts = [{ x: 0, y: 0 }], x = 0, y = 0;
+    (arr || []).forEach(function (s) {
+        if (!s) return;
+        var r = s.az * Math.PI / 180;
+        x += s.len * Math.sin(r);
+        y += s.len * Math.cos(r);
+        pts.push({ x: x, y: y });
+    });
+    return pts;
+}
+function polyAreaHa(pts) {
+    if (!pts || pts.length < 4) return 0;
+    var a = 0;
+    for (var i = 0; i < pts.length - 1; i++) a += pts[i].x * pts[i + 1].y - pts[i + 1].x * pts[i].y;
+    return Math.abs(a) * 0.5 / 10000;
+}
+function drawContour(canvas, projArr, doneArr) {
+    if (!canvas) return { areaHa: 0 };
+    var ctx = canvas.getContext('2d'), w = canvas.width, h = canvas.height;
+    var pPts = contourPoints(projArr), dPts = contourPoints(doneArr);
+    var all = pPts.concat(dPts);
+    var minX = Math.min.apply(null, all.map(function (p) { return p.x; }));
+    var maxX = Math.max.apply(null, all.map(function (p) { return p.x; }));
+    var minY = Math.min.apply(null, all.map(function (p) { return p.y; }));
+    var maxY = Math.max.apply(null, all.map(function (p) { return p.y; }));
+    var span = Math.max(maxX - minX, maxY - minY, 1), pad = 34;
+    var scale = Math.min(w - pad * 2, h - pad * 2) / span;
+    var cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+    function toPx(pt) { return { x: w / 2 + (pt.x - cx) * scale, y: h / 2 - (pt.y - cy) * scale }; }
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#141d19'; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#9db3a8'; ctx.font = '600 12px Inter,sans-serif';
+    ctx.fillText('С', w / 2 - 4, 18); ctx.fillText('Ю', w / 2 - 4, h - 8);
+    ctx.fillText('З', 10, h / 2 + 4); ctx.fillText('В', w - 20, h / 2 + 4);
+
+    function strokePath(pts, color, dash, width) {
+        if (pts.length < 2) return;
+        ctx.save(); ctx.setLineDash(dash || []); ctx.lineWidth = width; ctx.strokeStyle = color;
+        ctx.beginPath();
+        pts.forEach(function (pt, i) { var p = toPx(pt); if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+        ctx.stroke(); ctx.restore();
+    }
+    strokePath(pPts, '#8FBC8F', [7, 6], 2);
+    strokePath(dPts, '#5CFF8E', [], 2.8);
+
+    var p0 = toPx({ x: 0, y: 0 });
+    ctx.fillStyle = '#DC2626'; ctx.beginPath(); ctx.arc(p0.x, p0.y, 5, 0, Math.PI * 2); ctx.fill();
+    if (dPts.length > 1) {
+        var last = toPx(dPts[dPts.length - 1]);
+        ctx.fillStyle = '#F59E0B'; ctx.beginPath(); ctx.arc(last.x, last.y, 5, 0, Math.PI * 2); ctx.fill();
+    }
+    return { areaHa: polyAreaHa(dPts.length >= 4 ? dPts : pPts) };
+}
+function renderProjMap() {
+    var box = $('proj-map-box'); box.classList.toggle('on', projMapOpen);
+    if (!projMapOpen) return;
+    var info = drawContour($('proj-map'), sides, []);
+    var k = closure(sides);
+    $('proj-map-info').textContent = 'Периметр: ' + f1(k.p) + ' м · Площадь ≈ ' + f2(info.areaHa) + ' га';
+}
+function renderSumMap() {
+    var box = $('sum-map-box'); box.classList.toggle('on', sumMapOpen);
+    if (!sumMapOpen) return;
+    var act = st.done.filter(Boolean).map(function (d) { return { az: d.az, len: d.len }; });
+    var info = drawContour($('sum-map'), sides, act);
+    var k = closure(act);
+    $('sum-map-info').textContent = 'Факт: ' + f1(k.p) + ' м · Невязка: ' + f1(k.f) + ' м · Площадь ≈ ' + f2(info.areaHa) + ' га';
+}
 
 /* ===================== разбор строки проекта ===================== */
 function parseSide(line) {
@@ -358,6 +486,7 @@ function adjText() {
 }
 function readFields() {
     st.text = $('txt').value; st.mode = $('f-mode').value;
+    st.coordFmt = $('f-coord').value === 'dm' ? 'dm' : 'dec';
     var a = parseDeg($('f-adj').value); st.adj = isNaN(a) ? 0 : a;
     var sl = num($('f-step').value); if (sl > 0.2 && sl < 1.6) st.stepLen = sl;
 }
@@ -377,19 +506,25 @@ function renderList() {
     var c = $('clos');
     if (sides.length >= 3) { var k = closure(sides); c.style.display = 'block'; c.className = 'clos' + (k.pct > 1 ? ' warn' : ''); c.innerHTML = 'Сторон: <b>' + sides.length + '</b>, периметр <b>' + f1(k.p) + ' м</b>. Проект замыкается с невязкой <b>' + f1(k.f) + ' м</b> (' + f2(k.pct) + '%).' + (k.pct > 1 ? ' Это уже в проекте, проверьте строки.' : ''); }
     else c.style.display = 'none';
+    renderProjMap();
     var ok = sides.length > 0 && p.bad === 0; $('b-start').disabled = !ok; $('b-start').style.opacity = ok ? 1 : .45;
     var rs = $('b-resume');
     if (ok && st.idx > 0 && st.idx < sides.length) { rs.style.display = 'block'; rs.textContent = 'Продолжить со стороны ' + (st.idx + 1) + ' из ' + sides.length; } else rs.style.display = 'none';
     save();
 }
 function fillFields() {
-    $('txt').value = st.text; $('f-mode').value = st.mode; $('f-adj').value = st.adj ? String(st.adj).replace('.', ',') : ''; $('f-step').value = String(st.stepLen).replace('.', ','); adjText();
+    $('txt').value = st.text; $('f-mode').value = st.mode; $('f-coord').value = st.coordFmt; $('sum-coord').value = st.coordFmt;
+    $('f-adj').value = st.adj ? String(st.adj).replace('.', ',') : ''; $('f-step').value = String(st.stepLen).replace('.', ','); adjText();
 }
 $('txt').addEventListener('input', function () { st.idx = 0; st.done = []; renderList(); });
 $('f-mode').addEventListener('change', function () { st.mode = $('f-mode').value; adjText(); renderList(); });
+$('f-coord').addEventListener('change', function () { st.coordFmt = $('f-coord').value === 'dm' ? 'dm' : 'dec'; $('sum-coord').value = st.coordFmt; save(); });
+$('sum-coord').addEventListener('change', function () { st.coordFmt = $('sum-coord').value === 'dm' ? 'dm' : 'dec'; $('f-coord').value = st.coordFmt; save(); showSummary(); });
 $('f-adj').addEventListener('input', renderList); $('f-step').addEventListener('change', function () { renderList(); $('f-step').value = String(st.stepLen).replace('.', ','); });
 $('b-sample').onclick = function () { $('txt').value = 'СВ 45 100\nЮВ 45 100\nЮЗ 45 100\nСЗ 45 100'; st.idx = 0; st.done = []; renderList(); };
 $('b-clear').onclick = function () { $('txt').value = ''; st.idx = 0; st.done = []; renderList(); };
+$('b-proj-map').onclick = function () { projMapOpen = !projMapOpen; renderProjMap(); };
+$('b-sum-map').onclick = function () { sumMapOpen = !sumMapOpen; renderSumMap(); };
 
 /* ===================== ввод числа ===================== */
 var numCb = null;
@@ -520,15 +655,21 @@ function tick() {
 $('b-m1').onclick = function () { adjM -= 1; }; $('b-p1').onclick = function () { adjM += 1; };
 $('b-zero').onclick = function () { steps = 0; adjM = 0; flags.near = flags.zero = false; toast('Шаги сброшены'); };
 $('b-set').onclick = function () { askNum('Сколько метров прошли?', 'Например, по ленте или дальномеру. Шаги пересчитаются.', f1(walkedM()).replace(',', '.'), function (v) { adjM = v - steps * st.stepLen; }); };
+var posting = false;
 function commitPost(d) {
-    var s = curSide(); if (!s) return;
+    var s = curSide(); if (!s || posting) return;
+    posting = true;
     var th = targetHeading(s.az), a = (lastAim != null) ? lastAim : th;
-    st.done[st.idx] = { az: projAz(a), len: d, steps: steps, aimed: lastAim != null };
-    buzz(60); st.idx++; save();
-    if (st.idx >= sides.length) { counting = false; releaseWake(); buzz([100, 60, 100, 60, 300]); showSummary(); } else enterSide();
+    var idx = st.idx, stp = steps;
+    toast('Снимаем координаты столба…', 2000);
+    grabFix(function (fix) {
+        st.done[idx] = { az: projAz(a), len: d, steps: stp, aimed: lastAim != null, fix: fix };
+        buzz(60); st.idx = idx + 1; save(); posting = false;
+        if (st.idx >= sides.length) { counting = false; releaseWake(); buzz([100, 60, 100, 60, 300]); showSummary(); } else enterSide();
+    });
 }
 $('b-post').onclick = function () {
-    var s = curSide(); if (!s) return;
+    var s = curSide(); if (!s || posting) return;
     var d = walkedM();
     if (d < 1) { askNum('Расстояние почти 0', 'Если измеряли лентой, введите метры. Иначе нажмите «Отмена» и пройдите сторону.', f1(s.len).replace(',', '.'), function (v) { adjM = v - steps * st.stepLen; commitPost(Math.max(0, v)); }); return; }
     commitPost(d);
@@ -554,23 +695,37 @@ function showSummary() {
     var t = '<tr><th>№</th><th>Проект</th><th class="num">Факт</th><th class="num">Δ</th></tr>';
     for (var j = 0; j < sides.length; j++) {
         var s = sides[j], d = st.done[j];
-        if (d) { var dl = (d.len - s.len) / s.len * 100; t += '<tr><td>' + (j + 1) + '</td><td>' + rumbFmt(s.az) + '<br>' + f1(s.len) + ' м</td><td class="num">' + rumbFmt(d.az) + (d.aimed ? '' : '*') + '<br>' + f1(d.len) + ' м</td><td class="num ' + (Math.abs(dl) <= 3 ? 'good' : 'bad') + '">' + (dl > 0 ? '+' : '') + f1(dl) + '%</td></tr>'; }
-        else t += '<tr><td>' + (j + 1) + '</td><td>' + rumbFmt(s.az) + '<br>' + f1(s.len) + ' м</td><td class="num">—</td><td></td></tr>';
+        if (d) {
+            var dl = (d.len - s.len) / s.len * 100;
+            t += '<tr><td>' + (j + 1) + '</td><td>' + rumbFmt(s.az) + '<br>' + f1(s.len) + ' м</td><td class="num">' + rumbFmt(d.az) + (d.aimed ? '' : '*') + '<br>' + f1(d.len) + ' м<span class="coord-sub">' + esc(fmtCoord(d.fix, st.coordFmt)) + '</span></td><td class="num ' + (Math.abs(dl) <= 3 ? 'good' : 'bad') + '">' + (dl > 0 ? '+' : '') + f1(dl) + '%</td></tr>';
+        } else t += '<tr><td>' + (j + 1) + '</td><td>' + rumbFmt(s.az) + '<br>' + f1(s.len) + ' м</td><td class="num">—</td><td></td></tr>';
     }
     $('sum-tab').innerHTML = t + '<tr><td colspan="4" class="note">* направление взято по проекту: в момент записи камера не была наведена на цель.</td></tr>';
+    $('sum-coord').value = st.coordFmt;
+    renderSumMap();
     $('b-resume2').style.display = st.idx < sides.length ? '' : 'none';
     $('sum-sub').textContent = all ? 'готово' : 'не закончен';
     counting = false; releaseWake(); stopCamera(); show('s-sum');
 }
 function reportText() {
-    var L = ['БГ Отвод — итог', 'Сторона | Проект | Факт'];
-    sides.forEach(function (s, i) { var d = st.done[i]; L.push((i + 1) + ' | ' + rumbFmt(s.az) + ' ' + f1(s.len) + ' м | ' + (d ? rumbFmt(d.az) + ' ' + f1(d.len) + ' м' : '—')); });
+    var L = ['БГ Отвод — итог', 'Сторона | Проект | Факт | Координаты'];
+    sides.forEach(function (s, i) {
+        var d = st.done[i];
+        L.push((i + 1) + ' | ' + rumbFmt(s.az) + ' ' + f1(s.len) + ' м | ' + (d ? rumbFmt(d.az) + ' ' + f1(d.len) + ' м | ' + fmtCoord(d.fix, st.coordFmt) : '— | —'));
+    });
     var n = st.done.filter(Boolean).length; if (n === sides.length && n >= 3) { var A = closure(st.done.map(function (d) { return { az: d.az, len: d.len }; })); L.push('Невязка отвода: ' + f1(A.f) + ' м (' + f2(A.pct) + '%)'); }
     return L.join('\n');
 }
 $('b-copy').onclick = function () { var t = reportText(); if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { toast('Скопировано'); }, function () { toast('Не удалось скопировать'); }); else toast('Копирование недоступно'); };
 $('b-csv').onclick = function () {
-    var L = ['Линия;Азимут;Длина (м);']; st.done.forEach(function (d) { if (d) L.push('Делянка;' + d.az.toFixed(2).replace('.', ',') + ';' + d.len.toFixed(1).replace('.', ',') + ';'); });
+    var L = ['Линия;Азимут;Длина (м);Широта;Долгота;Точность (м);'];
+    st.done.forEach(function (d, i) {
+        if (!d) return;
+        var lat = d.fix && typeof d.fix.lat === 'number' ? d.fix.lat.toFixed(6).replace('.', ',') : '';
+        var lng = d.fix && typeof d.fix.lng === 'number' ? d.fix.lng.toFixed(6).replace('.', ',') : '';
+        var acc = d.fix && typeof d.fix.acc === 'number' ? Math.round(d.fix.acc) : '';
+        L.push((i + 1) + ';' + d.az.toFixed(2).replace('.', ',') + ';' + d.len.toFixed(1).replace('.', ',') + ';' + lat + ';' + lng + ';' + acc + ';');
+    });
     var b = new Blob(['\ufeff' + L.join('\r\n')], { type: 'text/csv;charset=utf-8' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'otvod.csv'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 800);
 };
 $('b-toproj').onclick = function () { renderList(); show('s-proj'); };
