@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Генератор договоров купли-продажи лесных насаждений · «Лесовик PRO» (lesovik-pro.ru)
-  Автор: ИП Худяков Николай Сергеевич, ИНН 111801576622. Все права защищены.
+  Автор: ИП ____________ (впишите), ИНН ____________ (впишите). Все права защищены.
   Если вы читаете код и хотите использовать его у себя — договоритесь с автором.
   Если инструмент оказался полезен — поддержать автора можно переводом на СберБанк
   по номеру телефона 8 904 861-67-17. Спасибо!
@@ -284,8 +284,6 @@ table.st input{min-width:46px;width:62px}table.st input[data-st$=".sp"]{width:90
       <option value="citizen">Гражданин (в т.ч. индивидуальный предприниматель)</option>
       <option value="legal">Юридическое лицо</option>
     </select>
-    <label>Найти покупателя из прошлых договоров (подставит данные)</label>
-    <input id="buyer-find" list="dl-buyers" placeholder="начните вводить ФИО, паспорт, ИНН или название" autocomplete="off"><datalist id="dl-buyers"></datalist>
     <div class="row2">
       <div><label>Номер договора</label><input data-k="num" placeholder="например 3/2"><div id="num-hint" style="font-size:12px;margin-top:2px"></div></div>
       <div><label>Дата договора</label><input type="date" data-k="date"></div>
@@ -316,7 +314,7 @@ table.st input{min-width:46px;width:62px}table.st input[data-st$=".sp"]{width:90
   </div></details>
 
   <details open><summary>2. Покупатель</summary><div class="in" id="buyer-citizen">
-    <label>Фамилия, имя, отчество</label><input data-k="bFio">
+    <label>Фамилия, имя, отчество</label><input data-k="bFio" list="dl-fio" autocomplete="off" placeholder="начните вводить — предложим из прошлых договоров"><datalist id="dl-fio"></datalist>
     <label>Документ, удостоверяющий личность</label>
     <select data-k="bDocType"><option>паспорт гражданина РФ</option><option>паспорт иностранного гражданина</option><option>временное удостоверение личности гражданина РФ</option><option>военный билет</option><option>вид на жительство</option><option value="manual">иной документ (ввести вручную)</option></select>
     <div id="doc-struct">
@@ -334,7 +332,7 @@ table.st input{min-width:46px;width:62px}table.st input[data-st$=".sp"]{width:90
     <label>Адрес регистрации по месту жительства</label><input data-k="bAddrLive">
     <label>Адрес регистрации по месту пребывания (если есть)</label><input data-k="bAddrStay">
     <div class="row3">
-      <div id="f-inn"><label>ИНН (при наличии)</label><input data-k="bInn"></div><div id="f-snils"><label>СНИЛС</label><input data-k="bSnils" placeholder="000-000-000 00" inputmode="numeric"></div>
+      <div id="f-inn"><label>ИНН (при наличии)</label><input data-k="bInn"></div><div id="f-snils"><label>СНИЛС</label><input data-k="bSnils" placeholder="000-000-000 00" inputmode="numeric" list="dl-snils" autocomplete="off"><datalist id="dl-snils"></datalist></div>
       <div></div>
       <div><label>Телефон</label><input data-k="bPhone"></div>
     </div>
@@ -344,7 +342,7 @@ table.st input{min-width:46px;width:62px}table.st input[data-st$=".sp"]{width:90
     </div></details>
   </div>
   <div class="in" id="buyer-legal" style="display:none">
-    <label>Полное и (или) сокращенное наименование</label><input data-k="bName">
+    <label>Полное и (или) сокращенное наименование</label><input data-k="bName" list="dl-bname" autocomplete="off"><datalist id="dl-bname"></datalist>
     <label>Адрес в пределах места нахождения</label><input data-k="bAddrLegal">
     <label>Адрес для почтовой корреспонденции</label><input data-k="bAddrPost">
     <div class="row3"><div><label>ИНН</label><input data-k="blInn"></div><div><label>КПП</label><input data-k="bKpp"></div><div><label>ОГРН</label><input data-k="bOgrn"></div></div>
@@ -479,6 +477,7 @@ table.st input{min-width:46px;width:62px}table.st input[data-st$=".sp"]{width:90
     <div><label>По дату заключения</label><input type="date" id="su-to"></div>
     <div><label>Участковое лесничество</label><select id="su-uch"><option value="">Все</option></select></div>
     <div><label>Год</label><select id="su-year"><option value="">Все годы</option></select></div>
+    <div><label>Заголовок при печати</label><input id="su-title" list="dl-sutitle" placeholder="Сводная ведомость" autocomplete="off"><datalist id="dl-sutitle"><option value="Сводная ведомость"><option value="Отчёт"><option value="Промежуточный отчёт"><option value="Итоговый отчёт"><option value="Отчёт о заключённых договорах"></datalist></div>
     <div><label>Раздел</label><select id="su-type"><option value="">Все разделы</option><option value="W30">Граждане (ст. 30)</option><option value="E">Ели</option><option value="AUC">Аукцион</option><option value="W29">Прочие по ст. 29.1</option></select></div>
   </div>
   <div class="row3" style="max-width:720px">
@@ -1129,11 +1128,13 @@ let TITLE0=null;
 function titleBlank(){if(TITLE0===null)TITLE0=document.title;document.title='\u00a0'}
 function titleBack(){if(TITLE0!==null){document.title=TITLE0;TITLE0=null}}
 window.addEventListener('afterprint',titleBack);
-function safePrint(){try{if(typeof window.print!=='function')throw 0;window.print()}catch(e){titleBack();document.body.classList.remove('print-su');const x=$('#su-page');if(x)x.remove();alert('В этом браузере печать из страницы недоступна. Откройте страницу в Chrome, Яндекс.Браузере, Edge или Safari. Для Word есть кнопка «Скачать для Word (.doc)», для ведомости — выгрузка CSV.')}}
+function safePrint(){try{toast('В окне печати отключите «Колонтитулы» (Дополнительные настройки), если они появятся');if(typeof window.print!=='function')throw 0;window.print()}catch(e){titleBack();document.body.classList.remove('print-su');const x=$('#su-page');if(x)x.remove();alert('В этом браузере печать из страницы недоступна. Откройте страницу в Chrome, Яндекс.Браузере, Edge или Safari. Для Word есть кнопка «Скачать для Word (.doc)», для ведомости — выгрузка CSV.')}}
+try{const t0=localStorage.getItem('dg_sutitle');if(t0)setTimeout(()=>{const i=document.getElementById('su-title');if(i&&!i.value)i.value=t0},0)}catch(e){}
 function suPrint(){const recs=suRecs();if(!recs.length)return toast('Нет договоров для печати');
  const so=SEOWN||SE,a=$('#su-from').value,b=$('#su-to').value;
  const per=(a||b)?('за период '+(a?'с '+dmy(a):'')+(b?' по '+dmy(b):'')):'за весь период';
- let h='<h3>СВОДНАЯ ВЕДОМОСТЬ<br>договоров купли-продажи лесных насаждений</h3><div class="sh">'+esc(so.org||'')+(F.locLes||so.defLes?', '+esc(F.locLes||so.defLes):'')+'<br>'+per+' · дата формирования: '+dmy(todayISO())+(lotOn()?'<br>Участок: '+esc(lotNote()):'')+'</div>';
+ const ttl=String(($('#su-title')||{}).value||'').trim()||'Сводная ведомость';try{localStorage.setItem('dg_sutitle',ttl)}catch(e){}
+ let h='<h3>'+esc(ttl.toUpperCase())+'<br>договоров купли-продажи лесных насаждений</h3><div class="sh">'+esc(so.org||'')+(F.locLes||so.defLes?', '+esc(F.locLes||so.defLes):'')+'<br>'+per+' · дата формирования: '+dmy(todayISO())+(lotOn()?'<br>Участок: '+esc(lotNote()):'')+'</div>';
  KIND_ORDER.forEach(k=>{const rs=recs.filter(r=>kindOf(r.F)===k);if(!rs.length)return;const D=suData(k,rs);
   const V=suView(k,D);h+='<h4>'+esc(KIND_T[k])+' (договоров: '+rs.length+')</h4><table><tr>'+V.head.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr>';
   D.rows.forEach(r=>{const fc=V.full(r);fc[fc.length-2]=ILT[r.il]||'';fc[fc.length-1]=dmy(r.ild);h+='<tr>'+V.vis.map(i=>'<td style="'+(i>=13?'text-align:right;':'')+(NOWRAP_COL.test(D.head[i])?'white-space:nowrap':'')+'">'+esc(fc[i])+'</td>').join('')+'</tr>'});
@@ -1328,13 +1329,29 @@ document.addEventListener('input',e=>{const el=e.target;if(!el||!(el.tagName==='
 /* ---------- поиск покупателя среди прошлых договоров ---------- */
 const BUY_C=['bFio','bBirth','bDocType','bSer','bNum','bDocDate','bDocOrg','bDocCode','bDoc','bPass','bSnils','bInn','bAddrLive','bAddrStay','bPhone','bBank','bRs','bKs','bBik'];
 const BUY_L=['bName','bAddrLegal','bAddrPost','blInn','bKpp','bOgrn','bOkpo','blBank','blRs','blKs','blBik','blPhone','bRepPos','bRepFioGen','bRepFio','bRepBasis'];
-let BUYMAP=new Map();
-function buyLabel(f){return f.buyerType==='legal'?(f.bName+(f.blInn?' · ИНН '+f.blInn:'')):(f.bFio+(f.bBirth?' · '+String(f.bBirth).split('-').reverse().join('.'):'')+((f.bSer||f.bNum)?' · паспорт '+[f.bSer,f.bNum].filter(Boolean).join(' '):''))}
-function fillBuyers(){const dl=$('#dl-buyers');if(!dl)return;BUYMAP=new Map();[...REC].sort(recCmp).forEach(r=>{const f=r.F;const nm=f.buyerType==='legal'?f.bName:f.bFio;if(!String(nm||'').trim())return;const key=f.buyerType==='legal'?'L'+(f.blInn||nm):'C'+String(f.bFio).toLowerCase().replace(/\s+/g,' ').trim()+'|'+(f.bBirth||'');BUYMAP.set(key,f)});
- const lab=new Map();BUYMAP.forEach(f=>lab.set(buyLabel(f),f));BUYMAP=lab;dl.innerHTML=[...lab.keys()].map(k=>'<option value="'+esc(k)+'">').join('')}
-document.addEventListener('input',e=>{if(e.target.id!=='buyer-find')return;const f=BUYMAP.get(e.target.value);if(!f)return;
- const leg=f.buyerType==='legal';F.buyerType=f.buyerType||'citizen';(leg?BUY_L:BUY_C).forEach(k=>{if(k in f)F[k]=f[k]});
- try{setFormToUI()}catch(x){}try{composeDoc()}catch(x){}e.target.value='';refresh();toast('Данные покупателя подставлены из прошлого договора — проверьте актуальность паспорта и адреса')});
+let BYFIO=new Map(),BYSN=new Map(),BYNAME=new Map();
+function dmyS(d){return String(d||'').split('-').reverse().join('.')}
+function buyDesc(f){return f.buyerType==='legal'?[f.blInn&&'ИНН '+f.blInn].filter(Boolean).join(' · '):[f.bBirth&&'р. '+dmyS(f.bBirth),(f.bSer||f.bNum)&&'паспорт '+[f.bSer,f.bNum].filter(Boolean).join(' '),f.bSnils&&'СНИЛС '+f.bSnils].filter(Boolean).join(' · ')}
+function fillBuyers(){BYFIO=new Map();BYSN=new Map();BYNAME=new Map();
+ [...REC].sort(recCmp).reverse().forEach(r=>{const f=r.F;if(f.buyerType==='legal'){const n=String(f.bName||'').trim();if(!n)return;const k=n.toLowerCase();const a=BYNAME.get(k)||[];if(!a.some(x=>(x.blInn||'')===(f.blInn||'')))a.push(f);BYNAME.set(k,a);return}
+  const n=String(f.bFio||'').trim().replace(/\s+/g,' ');if(!n)return;const k=n.toLowerCase();const a=BYFIO.get(k)||[];if(!a.some(x=>(x.bBirth||'')===(f.bBirth||'')&&(x.bSer||'')+(x.bNum||'')===(f.bSer||'')+(f.bNum||'')))a.push(f);BYFIO.set(k,a);
+  if(f.bSnils&&String(f.bSnils).replace(/\D/g,'').length>=11)BYSN.set(String(f.bSnils).trim(),f)});
+ const o=(v,l)=>'<option value="'+esc(v)+'" label="'+esc(l||'')+'">';
+ const d1=$('#dl-fio'),d2=$('#dl-snils'),d3=$('#dl-bname');
+ if(d1)d1.innerHTML=[...BYFIO.values()].map(a=>a.map(f=>o(f.bFio,buyDesc(f))).join('')).join('');
+ if(d2)d2.innerHTML=[...BYSN.entries()].map(([k,f])=>o(k,f.bFio)).join('');
+ if(d3)d3.innerHTML=[...BYNAME.values()].map(a=>a.map(f=>o(f.bName,buyDesc(f))).join('')).join('')}
+function buyApply(f){const leg=f.buyerType==='legal';F.buyerType=f.buyerType||'citizen';(leg?BUY_L:BUY_C).forEach(k=>{if(k in f)F[k]=f[k]});if(leg)F.bName=f.bName;else F.bFio=f.bFio;
+ try{setFormToUI()}catch(x){}try{composeDoc()}catch(x){}refresh();toast('Данные покупателя подставлены из прошлого договора — проверьте актуальность паспорта и адреса')}
+function buyPick(c){if(c.length===1)return c[0];const t=c.map((f,i)=>(i+1)+') '+(f.bFio||f.bName)+' — '+(buyDesc(f)||'без данных')).join('\n');const n=parseInt(prompt('Найдено несколько человек с таким именем. Введите номер:\n'+t,'1'),10);return c[n-1]||null}
+function buyTry(el){const k=el.dataset&&el.dataset.k;if(!k||!['bFio','bSnils','bName'].includes(k))return;const v=String(el.value||'').trim();if(!v)return;
+ let c=null;if(k==='bFio')c=BYFIO.get(v.replace(/\s+/g,' ').toLowerCase());else if(k==='bName')c=BYNAME.get(v.toLowerCase());else{const f=BYSN.get(v);c=f?[f]:null}
+ if(!c||!c.length)return;
+ const filled=k==='bName'?(F.blInn||F.bOgrn):(F.bBirth||F.bSer||F.bNum||F.bSnils&&k!=='bSnils');
+ if(filled&&!confirm('Подставить сохранённые данные «'+v+'» и заменить уже введённые?'))return;
+ const f=buyPick(c);if(f)buyApply(f)}
+document.addEventListener('change',e=>buyTry(e.target));
+document.addEventListener('input',e=>{if(e.inputType&&/^insert(Text|CompositionText)$|^delete/.test(e.inputType))return;if(e.target&&e.target.dataset&&e.target.dataset.k&&e.inputType==='insertReplacementText')buyTry(e.target)});
 function markNeed(){const t=F.type,c=F.buyerType==='citizen';
  const rq=new Set(['num','date','place','locDistrict','locLes','locUch','locKv','locVyd','formaRubki','noCut','vyvoz','cleanMethod','cleanTerm','end']);
  if(F.basisKind==='auction'){rq.add('basisNum');rq.add('basisDate')}
@@ -1383,7 +1400,7 @@ function natCmp(a,b){const pa=String(a||'').match(/\d+|\D+/g)||[],pb=String(b||'
 function recCmp(x,y){return String(x.F.date||'').slice(0,4).localeCompare(String(y.F.date||'').slice(0,4))||natCmp(x.F.num,y.F.num)||String(x.F.date||'').localeCompare(String(y.F.date||''))}
 function yearOf(r){return String((r.F&&r.F.date)||'').slice(0,4)}
 function nextNumHint(){const yr=String(F.date||todayISO()).slice(0,4);const parse=n=>{const m=String(n||'').trim().match(/^(.*?)(\d+)(?!.*\d)/);return m?{pre:m[1],n:+m[2]}:null};
- const all=REC.map(r=>({r,p:parse(r.F.num)})).filter(x=>x.p);if(!all.length)return '';const cur=all.filter(x=>yearOf(x.r)===yr);
+ const kd=kindOf(F);const all=REC.filter(r=>kindOf(r.F)===kd).map(r=>({r,p:parse(r.F.num)})).filter(x=>x.p);if(!all.length){const any=REC.map(r=>parse(r.F.num)).filter(Boolean);return any.length?any[any.length-1].pre+'1':''}const cur=all.filter(x=>yearOf(x.r)===yr);
  if(cur.length){const best=cur.reduce((a,b)=>b.p.n>a.p.n?b:a);return best.p.pre+(best.p.n+1)}
  const last=all.sort((a,b)=>recCmp(a.r,b.r))[all.length-1];return last.p.pre+'1'}
 function uchOf(r){return String((r.F&&r.F.locUch)||'').trim()||'(участок не указан)'}
