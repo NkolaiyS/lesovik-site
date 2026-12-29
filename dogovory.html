@@ -169,6 +169,7 @@ label{font-size:.76em;font-weight:700;color:var(--m);text-transform:uppercase;le
 input::placeholder,textarea::placeholder{color:var(--m);opacity:.6;font-weight:400}
 .need{border-color:#d9a441!important;background:rgba(251,191,36,.10)!important;box-shadow:inset 3px 0 0 #d9a441}
 #sg-box{position:fixed;z-index:60;background:#fff;color:#222;border:1px solid #9bb59b;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.2);max-height:300px;overflow:auto;display:none}#sg-box .sg-i{padding:6px 10px;cursor:pointer;border-bottom:1px solid #eee;font-size:14px}#sg-box .sg-i span{display:block;font-size:12px;color:#667}#sg-box .sg-i:hover,#sg-box .sg-i.on{background:#e6f2e6}
+#bk-banner .bk{margin:8px auto;max-width:1200px;padding:10px 14px;border-radius:10px;background:#fff3cd;border:1px solid #e0b24a;color:#6b4a00;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}#bk-banner button{margin:0}
 #warns{display:none}#warns.show{display:block}#warns details>summary{display:none}
 #need-pill .wt{float:right;font-weight:600;text-decoration:underline;font-size:12px}
 #need-pill{position:sticky;top:0;z-index:20;margin:0 0 8px;padding:7px 12px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.12)}
@@ -212,7 +213,7 @@ table.st input{min-width:46px;width:62px}table.st input[data-st$=".sp"]{width:90
   html,body{height:auto;overflow:visible!important}
   main,section.view,.wrap,#sheetwrap,.rightcol{padding:0!important;margin:0!important;gap:0!important;min-height:0!important}
   #doc .pb:last-child,#doc .pg:last-child{margin-bottom:0!important;padding-bottom:0!important}
-  #toast,#ovr-banner,#seller-banner{display:none!important}
+  #toast,#ovr-banner,#seller-banner,#bk-banner{display:none!important}
   header,nav,.view:not(#v-ed),.panel,#warns,.leftcol{display:none!important}
   .wrap,.wrap.split{display:block!important;height:auto!important}
   #split{display:none!important}
@@ -252,6 +253,7 @@ table.st input{min-width:46px;width:62px}table.st input[data-st$=".sp"]{width:90
   <button id="b-doc">Скачать для Word (.doc)</button>
   <button id="b-print" class="pri">Печать / PDF</button>
 </header>
+<div id="bk-banner"></div>
 <nav>
   <button data-v="ed" class="on">Договор</button>
   <button data-v="se">Реквизиты продавца</button>
@@ -553,7 +555,8 @@ table.st input{min-width:46px;width:62px}table.st input[data-st$=".sp"]{width:90
 <section class="view" id="v-bk"><div class="panel" style="max-width:700px">
   <h3 style="margin:4px 0;color:var(--g)">Резервная копия</h3>
   <div class="hint">Данные хранятся в браузере этого компьютера. Очистка данных браузера их удалит — делайте копию.</div>
-  <p><button id="b-exp">Скачать копию (реквизиты, ставки, журнал)</button></p>
+  <p><button id="b-exp">Скачать копию (реквизиты, ставки, журнал)</button> <span id="bk-info" style="font-size:13px"></span></p>
+  <div class="hint">Новая копия содержит всё, что было в прежних, поэтому <b>старые файлы копий можно удалять</b>. Храните копию в надёжном месте (флешка, рабочая почта): в ней персональные данные покупателей.</div>
   <p><label>Загрузить файл копии (объединяется с вашими данными, ничего не стирается)</label><input type="file" id="b-imp" accept=".json"></p>
 </div></section>
 <div id="p30-modal" class="mdl"><div class="hb">
@@ -1237,17 +1240,17 @@ document.addEventListener('click',e=>{const el=e.target.closest?e.target.closest
 });
 
 $('#b-new').onclick=()=>{if(confirm('Очистить форму и начать новый договор? Несохранённые изменения будут потеряны.')){newForm()}};
-$('#b-save').onclick=async()=>{try{if(!SEOWN&&uchList().some(x=>uchName(x)===uchName(SE)))uchSave();if(!SEOWN){inspRemember();memRemember('basisS')}if(F.type!=='E')memRemember('basisF')}catch(e){}const w=checks();const rec={id:editId||('c_'+Date.now()),savedAt:Date.now(),F:JSON.parse(JSON.stringify(F)),scheme,SE:JSON.parse(JSON.stringify(SE))};editId=rec.id;const i=REC.findIndex(x=>x.id===rec.id);if(i>=0)REC[i]=rec;else REC.unshift(rec);await idbSet('records',REC);try{saveDraft()}catch(e){}toast('Сохранено в журнал'+(w.length?' (есть незаполненные поля: '+w.length+')':''))};
+$('#b-save').onclick=async()=>{try{if(!SEOWN&&uchList().some(x=>uchName(x)===uchName(SE)))uchSave();if(!SEOWN){inspRemember();memRemember('basisS')}if(F.type!=='E')memRemember('basisF')}catch(e){}const w=checks();const rec={id:editId||('c_'+Date.now()),savedAt:Date.now(),F:JSON.parse(JSON.stringify(F)),scheme,SE:JSON.parse(JSON.stringify(SE))};editId=rec.id;const i=REC.findIndex(x=>x.id===rec.id);if(i>=0)REC[i]=rec;else REC.unshift(rec);await idbSet('records',REC);try{saveDraft()}catch(e){}bkRender();toast('Сохранено в журнал'+(w.length?' (есть незаполненные поля: '+w.length+')':''))};
 $('#b-print').onclick=()=>{renderDoc();titleBlank();safePrint()};
 $('#b-doc').onclick=()=>{const css='img.sch{max-width:100%;max-height:60mm}table.reqt{font-size:8.5pt}@page{size:A4;margin:14mm 10mm 14mm 20mm}body{font:11pt "Times New Roman"}.appl-h{margin-left:95mm;text-indent:0;text-align:left}p{margin:0 0 4pt;text-align:justify;text-indent:1.25cm}p.ni,p.anh{text-indent:0}p.anh{text-align:right}h2{font-size:12pt;text-align:center}table{border-collapse:collapse;width:100%;font-size:10pt}td,th{border:1px solid #000;padding:2pt 4pt;vertical-align:top}table.nb td{border:none}.pb{page-break-before:always}.sig{width:100%}.miss{background:none}.ln{border-bottom:1px solid #000}.cap{font-size:9pt}.ttl{text-align:center;font-weight:bold}.ctr{text-align:center}.rt{text-align:right}td.h,th{font-weight:bold}.ann{margin-top:14pt;padding-top:8pt;border-top:1px dashed #999}.box{border:1px solid #000;min-height:50mm;height:50mm;text-align:center;padding:4pt;margin:6pt 0}.note{font-size:10pt;font-style:italic}.reqt td:first-child{width:42%;text-align:left}';
  let d=$('#doc').cloneNode(true);$$('.sig',d).forEach(s=>{const k=[...s.children];const t=document.createElement('table');t.className='nb';t.innerHTML='<tr><td style="width:50%">'+k[0].innerHTML+'</td><td>'+k[1].innerHTML+'</td></tr>';s.replaceWith(t)});
  $$('.pg',d).forEach((x,i)=>{if(i>0)x.insertAdjacentHTML('beforebegin','<br clear="all" style="page-break-before:always">');x.removeAttribute('class')});$$('.keep',d).forEach(x=>x.removeAttribute('class'));$$('.pb',d).forEach(x=>{x.removeAttribute('class');x.insertAdjacentHTML('beforebegin','<br clear="all" style="page-break-before:always">')});
  const html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><style>'+css+'</style></head><body>'+d.innerHTML+'</body></html>';
  const b=new Blob(['\uFEFF',html],{type:'application/msword;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Договор_'+(F.num||'б-н').replace(/[^\wА-Яа-я.-]+/g,'-')+'.doc';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
-$('#scheme-file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=1600,k=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);F.schBg=c.toDataURL('image/jpeg',.85);schOpen()};im.src=r.result};r.readAsDataURL(f);e.target.value=''};
+$('#scheme-file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=1280,k=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);F.schBg=c.toDataURL('image/jpeg',.8);schOpen()};im.src=r.result};r.readAsDataURL(f);e.target.value=''};
 $('#b-scheme-clear').onclick=()=>{scheme='';F.schBg='';F.schObj=[];$('#scheme-file').value='';refresh()};
 $('#jr-q').oninput=renderJournal;$('#jr-uch').onchange=renderJournal;$('#jr-year').onchange=renderJournal;$('#jr-ord').onchange=renderJournal;
-$('#b-exp').onclick=()=>{const b=new Blob([JSON.stringify({v:1,seller:SE,rates:RA,records:REC,stock:STOCK,manual:MAN,ls:lsPack()},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Резерв_договоров_'+todayISO()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
+$('#b-exp').onclick=()=>{const b=new Blob([JSON.stringify({v:1,seller:SE,rates:RA,records:REC,stock:STOCK,manual:MAN,ls:lsPack()},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Резерв_договоров_'+todayISO()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);try{localStorage.setItem('dg_lastbk',String(Date.now()));localStorage.removeItem('dg_bksnooze')}catch(e){}bkRender()};
 $('#b-imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const d=JSON.parse(r.result);const bad=validBackup(d);if(bad){toast('Файл копии не принят: '+bad);return}
  const inc=d.records||[];const byId=new Map(REC.map(x=>[x.id,x]));
  const newRec=inc.filter(x=>!byId.has(x.id));const updRec=inc.filter(x=>{const o=byId.get(x.id);return o&&(+x.savedAt||0)>(+o.savedAt||0)});const sameRec=inc.length-newRec.length-updRec.length;
@@ -1366,6 +1369,16 @@ document.addEventListener('keydown',e=>{if(!SG.el||e.target!==SG.el||!SG.items.l
  if(e.key==='ArrowDown'){e.preventDefault();SG.idx=(SG.idx+1)%SG.items.length;mark()}else if(e.key==='ArrowUp'){e.preventDefault();SG.idx=(SG.idx-1+SG.items.length)%SG.items.length;mark()}else if(e.key==='Enter'&&SG.idx>=0){e.preventDefault();sgPick(SG.idx)}else if(e.key==='Escape')sgHide()});
 document.addEventListener('mousedown',e=>{const d=e.target.closest&&e.target.closest('.sg-i');if(d){e.preventDefault();sgPick(+d.dataset.n)}else if(!e.target.closest||!e.target.closest('#sg-box'))sgHide()});
 document.addEventListener('scroll',()=>sgHide(),true);
+
+/* ---------- напоминание о резервной копии ---------- */
+function bkLast(){try{return +localStorage.getItem('dg_lastbk')||0}catch(e){return 0}}
+function bkRender(){const el=$('#bk-banner'),inf=$('#bk-info');const last=bkLast(),n=REC.length;const since=REC.filter(r=>(r.savedAt||0)>last).length;
+ if(inf)inf.textContent=last?('Последняя копия: '+new Date(last).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})+(since?'; с тех пор сохранено договоров: '+since:'')):'Копия ещё не скачивалась';
+ if(!el)return;let snooze=0;try{snooze=+localStorage.getItem('dg_bksnooze')||0}catch(e){}
+ const need=n>0&&Date.now()>snooze&&(!last||(since>0&&(Date.now()-last>864e5||since>=10)));
+ el.innerHTML=need?'<div class="bk"><span>💾 <b>Сохраните резервную копию.</b> '+(last?'Последняя была '+Math.max(1,Math.round((Date.now()-last)/864e5))+' дн. назад, новых договоров с тех пор: '+since+'. ':'Вы ещё ни разу не скачивали копию. ')+'Если в браузере очистят данные, договоры пропадут и их придётся вносить заново.</span><button class="pri" id="bk-now">Скачать копию сейчас</button><button class="sm" id="bk-later">Напомнить позже</button></div>':''}
+document.addEventListener('click',e=>{const t=e.target;if(!t||!t.id)return;if(t.id==='bk-now'){const b=$('#b-exp');if(b)b.click()}else if(t.id==='bk-later'){try{localStorage.setItem('dg_bksnooze',String(Date.now()+4*36e5))}catch(x){}bkRender()}});
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 function markNeed(){const t=F.type,c=F.buyerType==='citizen';
  const rq=new Set(['num','date','place','locDistrict','locLes','locUch','locKv','locVyd','formaRubki','noCut','vyvoz','cleanMethod','cleanTerm','end']);
  if(F.basisKind==='auction'){rq.add('basisNum');rq.add('basisDate')}
@@ -1587,8 +1600,8 @@ function schAct(a){const o=SO[SSEL];if(!o)return toast('Сначала выбе�
  else if(a==='rot-'||a==='rot+'){if(o.x1===undefined)o.r=((o.r||0)+(a==='rot+'?15:-15)+360)%360;else toast('Линию поворачивают, перетягивая её концы')}
  else if(a==='big'||a==='small'){const k=a==='big'?1.15:1/1.15;if(o.t==='plot'){o.w=Math.round(o.w*k);o.h=Math.round(o.h*k)}else if(o.x1!==undefined){const cx=(o.x1+o.x2)/2,cy=(o.y1+o.y2)/2;['1','2'].forEach(n=>{o['x'+n]=Math.round(cx+(o['x'+n]-cx)*k);o['y'+n]=Math.round(cy+(o['y'+n]-cy)*k)})}}
  schRender()}
-function schBgLoad(file){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=1600,k=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);SBG=c.toDataURL('image/jpeg',.85);schRender()};im.src=r.result};r.readAsDataURL(file)}
-function schPng(cb){const svg=schSvg(false);const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=2000;c.height=SCH_H*2;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);cb(SBG?c.toDataURL('image/jpeg',0.88):c.toDataURL('image/png'))};im.onerror=()=>toast('Не удалось собрать схему');im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
+function schBgLoad(file){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=1280,k=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);SBG=c.toDataURL('image/jpeg',.8);schRender()};im.src=r.result};r.readAsDataURL(file)}
+function schPng(cb){const svg=schSvg(false);const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=1600;c.height=Math.round(SCH_H*1.6);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);cb(SBG?c.toDataURL('image/jpeg',0.82):c.toDataURL('image/png'))};im.onerror=()=>toast('Не удалось собрать схему');im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
 function schApply(){SSEL=-1;const used=Object.keys(SYM).filter(t=>SO.some(o=>o.t===t));
  schPng(png=>{scheme=png;F.schObj=JSON.parse(JSON.stringify(SO));F.schBg=SBG;
   if(!F.legend||F._legAuto){F.legend=used.map(t=>t==='lep'?'ЛЭП':SYM[t].toLowerCase()).join(', ');F._legAuto=true;const el=$('[data-k="legend"]');if(el)el.value=F.legend}
@@ -1718,7 +1731,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t.id==='st-file'&&t.f
  REC=((await idbGet('records'))||[]).map(x=>{if(x&&x.F)x.F=normForm(x.F);return x});
  const d=await idbGet('draft');
  if(d&&d.F){F=normForm(d.F);scheme=d.scheme||'';editId=d.editId||null}else F=blankForm();
- fillSeller();applyPH();fillOrgPick();try{fillInsp();fillTerm();fillMem();fillUch();fillBuyers()}catch(e){}addrInit();try{$('#keep-sch').checked=keepSchOn()}catch(e){}try{$('#su-mode').value=SUMODE;renderMan()}catch(e){}setTimeout(layoutPane,50);try{$('#st-on').value=STSET.on||'';$('#st-saved').checked=!!STSET.saved}catch(e){}renderRates();spDatalist();fillCleanPick();setFormToUI();phInit();edWood();edEli();edCalc();refresh();setFormToUI();
+ fillSeller();applyPH();fillOrgPick();try{fillInsp();fillTerm();fillMem();fillUch();fillBuyers();bkRender()}catch(e){}addrInit();try{$('#keep-sch').checked=keepSchOn()}catch(e){}try{$('#su-mode').value=SUMODE;renderMan()}catch(e){}setTimeout(layoutPane,50);try{$('#st-on').value=STSET.on||'';$('#st-saved').checked=!!STSET.saved}catch(e){}renderRates();spDatalist();fillCleanPick();setFormToUI();phInit();edWood();edEli();edCalc();refresh();setFormToUI();
 })();
 })();
 </script>
