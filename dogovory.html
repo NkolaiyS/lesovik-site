@@ -1274,9 +1274,11 @@ function renderRates(){const e=$('#ra-eli');e.innerHTML=HC.map(([k,l])=>'<div><l
 function renderJournal(){fillUchFilter();try{fillBuyers()}catch(e){}const q=($('#jr-q').value||'').toLowerCase();
  let h='<tr><th><input type="checkbox" id="jr-all" title="Выбрать все"></th><th>№</th><th>Дата</th><th>Покупатель</th><th>№ ФГИС ЛК</th><th>Сумма, руб.</th><th>Отчёт ИЛ</th><th></th></tr>';
  const list=REC.filter(r=>{const f=r.F;return uchOk(r,'#jr-uch')&&yearOk(r,'#jr-year')&&(!q||[f.num,f.bFio,f.bName,KIND_T[kindOf(f)],fgisOf(f),innOf(f),snilsOf(f)].join(' ').toLowerCase().includes(q))}).sort(recCmp);if($('#jr-ord').value!=='asc')list.reverse();
- KIND_ORDER.forEach(k=>{const rs=list.filter(r=>kindOf(r.F)===k);if(!rs.length)return;
+ const yrs=[];list.forEach(r=>{const y=yearOf(r)||'—';if(!yrs.includes(y))yrs.push(y)});
+ yrs.forEach(y=>{const ly=list.filter(r=>(yearOf(r)||'—')===y);h+='<tr class="jr-year"><th colspan="8" style="text-align:left;background:#2f5a2b;color:#fff;font-size:15px">'+(y==='—'?'Без даты':y+' год')+' <span style="font-weight:normal;font-size:12px">· договоров: '+ly.length+'</span></th></tr>';
+ KIND_ORDER.forEach(k=>{const rs=ly.filter(r=>kindOf(r.F)===k);if(!rs.length)return;
   h+='<tr class="jr-sec"><th colspan="8" style="text-align:left;background:var(--g2)">'+esc(KIND_T[k])+' <span style="font-weight:normal">· договоров: '+rs.length+'</span></th></tr>';
-  rs.forEach(r=>{const f=r.F;const tot=f.calc.reduce((a,x)=>a+r2(pNum(x.q)*pNum(x.r)),0);h+='<tr><td><input type="checkbox" class="jr-sel" data-id="'+esc(r.id)+'"></td><td>'+esc(f.num)+'</td><td>'+esc(isoOk(f.date)?f.date.split('-').reverse().join('.'):'')+'</td><td>'+esc(f.buyerType==='legal'?f.bName:f.bFio)+'</td><td>'+esc(fgisOf(f))+'</td><td style="text-align:right">'+fmtMoney(r2(tot))+'</td><td><select data-il="'+esc(r.id)+'">'+Object.keys(ILT).map(v=>'<option value="'+v+'"'+(v===(f.ilStatus||'')?' selected':'')+'>'+ILT[v]+'</option>').join('')+'</select></td><td><button class="sm" data-open="'+esc(r.id)+'">Открыть</button> <button class="sm danger" data-deli="'+esc(r.id)+'">✕</button></td></tr>'})});
+  rs.forEach(r=>{const f=r.F;const tot=f.calc.reduce((a,x)=>a+r2(pNum(x.q)*pNum(x.r)),0);h+='<tr><td><input type="checkbox" class="jr-sel" data-id="'+esc(r.id)+'"></td><td>'+esc(f.num)+'</td><td>'+esc(isoOk(f.date)?f.date.split('-').reverse().join('.'):'')+'</td><td>'+esc(f.buyerType==='legal'?f.bName:f.bFio)+'</td><td>'+esc(fgisOf(f))+'</td><td style="text-align:right">'+fmtMoney(r2(tot))+'</td><td><select data-il="'+esc(r.id)+'">'+Object.keys(ILT).map(v=>'<option value="'+v+'"'+(v===(f.ilStatus||'')?' selected':'')+'>'+ILT[v]+'</option>').join('')+'</select></td><td><button class="sm" data-open="'+esc(r.id)+'">Открыть</button> <button class="sm danger" data-deli="'+esc(r.id)+'">✕</button></td></tr>'})})});
  if(!REC.length)h+='<tr><td colspan="8">Журнал пуст</td></tr>';else if(!list.length)h+='<tr><td colspan="8">Ничего не найдено</td></tr>';$('#jr-t').innerHTML=h}
 function loadRec(r){F=normForm(JSON.parse(JSON.stringify(r.F)));scheme=r.scheme||'';editId=r.id;
  if(r.SE&&JSON.stringify(r.SE)!==JSON.stringify(SEOWN||SE)){if(!SEOWN)SEOWN=SE;SE=Object.assign({},SELLER0,r.SE);fillSeller()}else if(SEOWN&&!r.SE){SE=SEOWN;SEOWN=null;fillSeller()}
@@ -1342,13 +1344,13 @@ document.addEventListener('input',e=>{const el=e.target;if(!el||!(el.tagName==='
 /* ---------- поиск покупателя среди прошлых договоров ---------- */
 const BUY_C=['bFio','bBirth','bDocType','bSer','bNum','bDocDate','bDocOrg','bDocCode','bDoc','bPass','bSnils','bInn','bAddrLive','bAddrStay','bPhone','bBank','bRs','bKs','bBik'];
 const BUY_L=['bName','bAddrLegal','bAddrPost','blInn','bKpp','bOgrn','bOkpo','blBank','blRs','blKs','blBik','blPhone','bRepPos','bRepFioGen','bRepFio','bRepBasis'];
-let BYFIO=new Map(),BYSN=new Map(),BYNAME=new Map();
+let BYFIO=new Map(),BYSN=new Map(),BYNAME=new Map(),BYPH=new Map();
 function dmyS(d){return String(d||'').split('-').reverse().join('.')}
 function buyDesc(f){return f.buyerType==='legal'?[f.blInn&&'ИНН '+f.blInn].filter(Boolean).join(' · '):[f.bBirth&&'р. '+dmyS(f.bBirth),(f.bSer||f.bNum)&&'паспорт '+[f.bSer,f.bNum].filter(Boolean).join(' '),f.bSnils&&'СНИЛС '+f.bSnils].filter(Boolean).join(' · ')}
-function fillBuyers(){BYFIO=new Map();BYSN=new Map();BYNAME=new Map();
+function fillBuyers(){BYFIO=new Map();BYSN=new Map();BYNAME=new Map();BYPH=new Map();
  [...REC].sort(recCmp).reverse().forEach(r=>{const f=r.F;if(f.buyerType==='legal'){const n=String(f.bName||'').trim();if(!n)return;const k=n.toLowerCase();const a=BYNAME.get(k)||[];if(!a.some(x=>(x.blInn||'')===(f.blInn||'')))a.push(f);BYNAME.set(k,a);return}
   const n=String(f.bFio||'').trim().replace(/\s+/g,' ');if(!n)return;const k=n.toLowerCase();const a=BYFIO.get(k)||[];if(!a.some(x=>(x.bBirth||'')===(f.bBirth||'')&&(x.bSer||'')+(x.bNum||'')===(f.bSer||'')+(f.bNum||'')))a.push(f);BYFIO.set(k,a);
-  if(f.bSnils&&String(f.bSnils).replace(/\D/g,'').length>=11)BYSN.set(String(f.bSnils).trim(),f)});
+  if(f.bSnils&&String(f.bSnils).replace(/\D/g,'').length>=11)BYSN.set(String(f.bSnils).trim(),f);const ph=String(f.bPhone||'').replace(/\D/g,'');if(ph.length>=11&&!BYPH.has(ph))BYPH.set(ph,f)});
  const o=(v,l)=>'<option value="'+esc(v)+'" label="'+esc(l||'')+'">';
  const d1=$('#dl-fio'),d2=$('#dl-snils'),d3=$('#dl-bname');
  if(d1)d1.innerHTML=[...BYFIO.values()].map(a=>a.map(f=>o(f.bFio,buyDesc(f))).join('')).join('');
@@ -1362,13 +1364,14 @@ function sgHide(){const b=$('#sg-box');if(b)b.style.display='none';SG.el=null;SG
 function sgFind(el){const k=el.dataset.k,v=String(el.value||'').trim();let out=[];
  if(k==='bFio'){if(v.length<2)return[];const q=v.toLowerCase().split(/\s+/);[...BYFIO.values()].forEach(a=>a.forEach(f=>{const nt=String(f.bFio).trim().toLowerCase().split(/\s+/);if(q.every((t,i)=>nt[i]&&nt[i].startsWith(t)))out.push({t:f.bFio,d:buyDesc(f),f})}))}
  else if(k==='bName'){if(v.length<2)return[];const q=v.toLowerCase();[...BYNAME.values()].forEach(a=>a.forEach(f=>{const n=String(f.bName).toLowerCase();if(n.startsWith(q)||n.split(/[\s«»"(),]+/).some(w=>w&&w.startsWith(q)))out.push({t:f.bName,d:buyDesc(f),f})}))}
+ else if(k==='bPhone'){let q=v.replace(/\D/g,'');if(q.startsWith('7')||q.startsWith('8'))q=q.slice(1);if(q.length<3)return[];BYPH.forEach((f,ph)=>{if(ph.slice(1).startsWith(q))out.push({t:f.bPhone,d:f.bFio,f})})}
  else if(k==='bSnils'){const q=v.replace(/\D/g,'');if(q.length<3)return[];BYSN.forEach((f,sn)=>{if(sn.replace(/\D/g,'').startsWith(q))out.push({t:sn,d:f.bFio,f})})}
  return out.slice(0,8)}
 let SGKEY='';function sgShow(el){const key=REC.length+':'+REC.reduce((m,r)=>Math.max(m,r.savedAt||0),0);if(key!==SGKEY){fillBuyers();SGKEY=key}const it=sgFind(el);SG.el=el;SG.items=it;SG.idx=-1;let b=$('#sg-box');if(!b){b=document.createElement('div');b.id='sg-box';document.body.appendChild(b)}
  if(!it.length){b.style.display='none';return}const r=el.getBoundingClientRect();b.style.cssText='display:block;left:'+r.left+'px;top:'+(r.bottom+2)+'px;min-width:'+Math.max(r.width,260)+'px';
  b.innerHTML=it.map((x,i)=>'<div class="sg-i" data-n="'+i+'"><b>'+esc(x.t)+'</b>'+(x.d?'<span>'+esc(x.d)+'</span>':'')+'</div>').join('')}
 function sgPick(i){const x=SG.items[i];if(!x)return;const f=x.f;const had=(F.bBirth||F.bSer||F.bNum||F.blInn||F.bOgrn)&&String(F.bFio||F.bName||'').trim()&&String(F.bFio||F.bName).trim()!==String(f.bFio||f.bName).trim();sgHide();if(had&&!confirm('Заменить введённые данные покупателя данными «'+(f.bFio||f.bName)+'»?'))return;buyApply(f)}
-document.addEventListener('input',e=>{const el=e.target;if(el&&el.dataset&&['bFio','bName','bSnils'].includes(el.dataset.k))sgShow(el)});
+document.addEventListener('input',e=>{const el=e.target;if(el&&el.dataset&&['bFio','bName','bSnils','bPhone'].includes(el.dataset.k))sgShow(el)});
 document.addEventListener('keydown',e=>{if(!SG.el||e.target!==SG.el||!SG.items.length)return;const b=$('#sg-box');const mark=()=>b.querySelectorAll('.sg-i').forEach((d,i)=>d.classList.toggle('on',i===SG.idx));
  if(e.key==='ArrowDown'){e.preventDefault();SG.idx=(SG.idx+1)%SG.items.length;mark()}else if(e.key==='ArrowUp'){e.preventDefault();SG.idx=(SG.idx-1+SG.items.length)%SG.items.length;mark()}else if(e.key==='Enter'&&SG.idx>=0){e.preventDefault();sgPick(SG.idx)}else if(e.key==='Escape')sgHide()});
 document.addEventListener('mousedown',e=>{const d=e.target.closest&&e.target.closest('.sg-i');if(d){e.preventDefault();sgPick(+d.dataset.n)}else if(!e.target.closest||!e.target.closest('#sg-box'))sgHide()});
